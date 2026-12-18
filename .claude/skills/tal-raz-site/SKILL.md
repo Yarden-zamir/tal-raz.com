@@ -44,12 +44,17 @@ The preview variants under `src/variants/` and `src/pages/v/` are `noindex` and 
 
 ## Previewing, verifying, and publishing
 
+**On a local computer:**
+
 ```sh
 git pull --rebase origin main
 npm run dev       # Local preview at http://localhost:4321
 ```
 
-Before pushing any change:
+**On mobile / Claude Code on the Web (cloud sandbox):**
+Do not tell Tal to open `localhost`. Instead, commit to a feature branch and open a Pull Request — `kitshn.recipe.ts` has `previews: true`, so GitHub Actions automatically deploys a live preview URL on kitshn that Tal can tap on her phone. Once she approves, merge the PR to `main` to publish live (closing/merging the PR cleans up the preview automatically).
+
+**Before pushing any change (local or cloud):**
 
 ```sh
 npm run check     # Type-checks .ts and .astro files

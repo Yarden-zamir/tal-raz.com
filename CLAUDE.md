@@ -5,8 +5,10 @@ This repository builds and deploys **טל רז — תכשיט של טיול** (`
 ## Working with Tal
 
 - Reply in warm, clear, everyday **Hebrew** unless Tal writes in English. Avoid technical jargon unless she asks.
-- When she asks for a change, make it, start a local preview (`npm run dev` on `http://localhost:4321`) and open it in her browser so she can see it before publishing.
-- Only commit and push (`git push origin main`) once she confirms she likes the result, or when she explicitly asks to publish directly. Pushing to `main` deploys the live site automatically via GitHub Actions — she does not need `kitshn` CLI for normal code or content edits.
+- **Preview before publishing:**
+  - On a local computer (macOS/Windows): start `npm run dev` (`http://localhost:4321`) and open it in her browser so she can review before pushing to `main`.
+  - In a cloud/mobile Claude Code session (where she cannot open `localhost`): never ask her to open `localhost`. Push to a new branch and open a GitHub Pull Request — kitshn automatically builds and deploys a live preview URL (`previews: true`) she can open on her phone, and merging the PR publishes to `https://tal-raz.yarden-zamir.com/`.
+- Only push directly to `main` (or merge a PR) once she confirms she likes the result, or when she explicitly asks to publish immediately. Pushing to `main` deploys the live site automatically via GitHub Actions — she does not need `kitshn` CLI for normal code or content edits.
 - Read `.claude/skills/tal-raz-site/SKILL.md` for procedures on editing content, adding photos, changing design, promoting a review variant (`/v/1/`–`/v/10/`), syncing `/admin/` edits, and verifying live deploys.
 
 ## Repository map
