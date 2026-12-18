@@ -1,0 +1,101 @@
+---
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import { site } from "../lib/data";
+
+const filters = [
+  { value: "new", label: "חדשות" },
+  { value: "replied", label: "נענו" },
+  { value: "archived", label: "בארכיון" },
+  { value: "all", label: "הכול" },
+];
+---
+
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>תיבת פניות | {site.brand.shortName}</title>
+    <meta name="theme-color" content="#5A0165" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" />
+  </head>
+  <body>
+    <div class="meadow" aria-hidden="true"></div>
+    <div class="sheet max-w-[960px]">
+      <header class="flex flex-wrap items-center justify-between gap-3 bg-purple px-4 py-3 text-white sm:px-6">
+        <a href="/" class="flex items-center gap-3 text-white no-underline">
+          <span class="rounded-md bg-parchment px-2 py-1">
+            <img src={site.brand.logo.src} width={site.brand.logo.width} height={site.brand.logo.height} alt={site.brand.logo.alt} class="h-9 w-auto" />
+          </span>
+          <span class="text-[1.15rem] font-bold">תיבת פניות</span>
+        </a>
+        <div class="flex items-center gap-2 text-sm" data-account hidden>
+          <span class="text-white/80" data-account-name></span>
+          <button type="button" class="rounded-md px-3 py-1.5 hover:bg-white/10" data-logout>יציאה</button>
+        </div>
+      </header>
+
+      <main class="p-4 sm:p-6" id="main">
+        <div role="status" aria-live="polite" class="paper p-6 text-center text-[1.05rem]" data-gate>
+          בודקים הרשאות…
+        </div>
+
+        <section data-inbox hidden aria-labelledby="inbox-heading">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 id="inbox-heading" class="page-title">פניות מהאתר</h1>
+              <p class="mt-1 text-sm text-muted" data-summary></p>
+            </div>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="סינון לפי מצב">
+              {
+                filters.map((filter, i) => (
+                  <button type="button" class="chip" data-filter={filter.value} aria-pressed={i === 0 ? "true" : "false"}>
+                    {filter.label}
+                    <span class="tabular-nums opacity-70" data-count={filter.value} />
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+          <div role="status" aria-live="polite" class="mt-3 empty:hidden" data-notice></div>
+          <ul class="mt-5 grid gap-4" role="list" data-list></ul>
+          <p class="paper mt-5 p-6 text-center text-muted" data-empty hidden>אין פניות להצגה.</p>
+        </section>
+      </main>
+    </div>
+
+    <template data-row-template>
+      <li class="paper p-4 sm:p-5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="text-[1.15rem] font-bold text-ink" data-name></p>
+            <p class="text-sm text-muted"><span data-date></span> · <span data-topic></span></p>
+          </div>
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" data-badge></span>
+        </div>
+        <p class="mt-3 text-[1.02rem] leading-relaxed whitespace-pre-line" data-message></p>
+        <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted" data-meta></dl>
+        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-parchment pt-3">
+          <a class="chip" data-email><Icon name="mail" class="size-4" />מייל</a>
+          <a class="chip" data-phone hidden><Icon name="phone" class="size-4" />חיוג</a>
+          <a class="chip" data-whatsapp target="_blank" rel="noopener" hidden><Icon name="whatsapp" class="size-4" />וואטסאפ</a>
+          <span class="ms-auto flex flex-wrap gap-1.5" role="group" aria-label="שינוי מצב">
+            <button type="button" class="chip" data-set="new">חדשה</button>
+            <button type="button" class="chip" data-set="replied">נענתה</button>
+            <button type="button" class="chip" data-set="archived">ארכיון</button>
+          </span>
+        </div>
+      </li>
+    </template>
+
+    <script>
+      import { initAdmin } from "../scripts/admin";
+      initAdmin();
+    </script>
+  </body>
+</html>

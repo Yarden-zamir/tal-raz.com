@@ -1,0 +1,75 @@
+---
+/**
+ * Paragraphs from the original pages. The old site kept lists as `* item` lines and introduced them with a line ending
+ * in a colon; this renders those as a list and a lead-in. With `routes`, a `name - description` line shows its name in
+ * bold, as on the walking-level pages.
+ */
+interface Props {
+  paragraphs: string[];
+  lead?: boolean;
+  routes?: boolean;
+  class?: string;
+}
+
+const { paragraphs, lead = false, routes = false, class: className } = Astro.props;
+
+type Block =
+  | { kind: "p"; text: string; first: boolean }
+  | { kind: "label"; text: string }
+  | { kind: "list"; items: string[] }
+  | { kind: "route"; name: string; text: string };
+
+const blocks: Block[] = [];
+paragraphs.forEach((raw, i) => {
+  const text = raw.trim();
+  if (!text) return;
+  if (/^\*\s*/.test(text)) {
+    const item = text.replace(/^\*\s*/, "");
+    const last = blocks.at(-1);
+    if (last?.kind === "list") last.items.push(item);
+    else blocks.push({ kind: "list", items: [item] });
+    return;
+  }
+  if (text.endsWith(":") && text.length < 90) {
+    blocks.push({ kind: "label", text });
+    return;
+  }
+  const split = routes ? text.match(/^(.{3,60}?)\s+-\s+(.+)$/) : null;
+  if (split?.[1] && split[2]) {
+    blocks.push({ kind: "route", name: split[1], text: split[2] });
+    return;
+  }
+  blocks.push({ kind: "p", text, first: i === 0 });
+});
+---
+
+<div class:list={["prose-he", className]}>
+  {
+    blocks.map((block) => {
+      if (block.kind === "list")
+        return (
+          <ul class="my-3 grid gap-1.5 ps-1">
+            {block.items.map((item) => (
+              <li class="flex gap-2.5">
+                <span class="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-olive" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        );
+      if (block.kind === "label") return <p class="mt-5 font-bold text-olive-dark">{block.text}</p>;
+      if (block.kind === "route")
+        return (
+          <p class="rounded-lg border-s-4 border-olive/60 bg-parchment-light/70 px-4 py-3">
+            <strong class="block font-display text-[1.15rem] text-purple">{block.name}</strong>
+            {block.text}
+          </p>
+        );
+      return lead && block.first ? (
+        <p class="font-display text-[1.3rem] leading-relaxed font-medium text-olive-dark">{block.text}</p>
+      ) : (
+        <p>{block.text}</p>
+      );
+    })
+  }
+</div>

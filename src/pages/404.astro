@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { sidebarTours, tourHref } from "../lib/data";
+---
+
+<BaseLayout title="הדף לא נמצא" noindex>
+  <section class="paper-note -rotate-[0.5deg] p-6 text-center sm:p-10">
+    <p class="font-display text-[3.5rem] leading-none font-bold text-olive">404</p>
+    <h1 class="page-title mt-3">הדף שחיפשתם לא נמצא</h1>
+    <p class="mx-auto mt-3 max-w-[46ch] text-[1.05rem] text-muted">
+      ייתכן שהקישור ישן — האתר התחדש. אפשר לחזור לדף הבית או לבחור אחד הטיולים:
+    </p>
+    <ul class="mt-5 flex flex-wrap justify-center gap-2" role="list">
+      {sidebarTours.slice(0, 6).map((tour) => <li><a href={tourHref(tour.slug)} class="chip">{tour.title}</a></li>)}
+    </ul>
+    <a href="/" class="btn btn-primary mt-6">
+      <Icon name="arrow-left" class="size-5 rotate-180" />
+      לדף הבית
+    </a>
+  </section>
+</BaseLayout>

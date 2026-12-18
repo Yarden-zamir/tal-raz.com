@@ -1,0 +1,40 @@
+---
+import Icon from "./Icon.astro";
+import { contactHref, whatsappHref } from "../lib/data";
+
+interface Props {
+  /** The subject the contact form opens with. */
+  topic: string;
+  heading?: string;
+  text?: string;
+}
+
+const {
+  topic,
+  heading = "רוצים לתאם את הטיול הזה לקבוצה שלכם?",
+  text = "כל טיול נבנה בהתאמה אישית: מסלול, משך, דרגת קושי ומפגשים. ספרו לי מי אתם ומה מעניין אתכם.",
+} = Astro.props;
+---
+
+<section
+  class="relative mt-8 overflow-hidden rounded-xl bg-gradient-to-l from-[#efe9d6] to-[#f7f3e6] p-5 shadow-[var(--shadow-paper)] ring-1 ring-olive/25 sm:p-6"
+  aria-label="תיאום טיול"
+>
+  <div class="absolute inset-y-0 start-0 w-1.5 bg-purple" aria-hidden="true"></div>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="font-display text-[1.45rem] leading-snug font-bold text-purple">{heading}</h2>
+      <p class="mt-1 text-[1rem] text-muted">{text}</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2.5">
+      <a href={contactHref(topic)} class="btn btn-primary">
+        <Icon name="calendar" class="size-5" />
+        תיאום טיול
+      </a>
+      <a href={whatsappHref(`שלום טל, אשמח לפרטים על "${topic}"`)} class="btn btn-whatsapp" target="_blank" rel="noopener">
+        <Icon name="whatsapp" class="size-5" />
+        וואטסאפ
+      </a>
+    </div>
+  </div>
+</section>

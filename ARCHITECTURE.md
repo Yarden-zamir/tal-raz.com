@@ -10,7 +10,7 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`) + custom CSS tokens in `src/styles/global.css`
 - **Interactivity**: Zero-dependency TypeScript modules (Hero slideshow, Photo lightbox with zoom/swipe/keyboard, Lazy YouTube facade, Mobile navigation & tours drawer, Active Site Contact/Inquiry form & `/admin/` owner inbox)
 - **Hosting & Backend**: kitshn v3 Active Site (`kitshn.recipe.ts`) on `place-edge` (Cloudflare R2 + SiteDO SQLite via `/_kitshn/sdk.js`)
-- **Build**: Node 24 (`npm ci && npm run build`)
+- **Build**: Node 24 (`npm ci && npm run build`). `package.json` pins `vite` to `^6` through `overrides` so `@tailwindcss/vite` shares Astro 5's Vite; without it `astro check` fails on mismatched plugin types.
 
 ## Visual Identity (Faithful to Original)
 

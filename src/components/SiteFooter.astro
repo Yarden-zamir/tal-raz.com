@@ -1,0 +1,20 @@
+---
+import { site } from "../lib/data";
+const { contact } = site;
+---
+
+<footer class="bg-purple text-white">
+  <div class="flex flex-col items-center gap-2 px-4 py-4 text-center text-[1.02rem] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3">
+    <span class="font-bold">טל רז · תכשיט של טיול</span>
+    <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
+    <a href={contact.landlineHref} class="text-white no-underline hover:underline" dir="ltr">{contact.landlineDisplay}</a>
+    <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
+    <a href={contact.mobileHref} class="text-white no-underline hover:underline" dir="ltr">{contact.mobileDisplay}</a>
+    <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
+    <a href={contact.emailHref} class="text-[#d9c6ff] no-underline hover:underline">{contact.email}</a>
+  </div>
+  <p class="border-t border-white/10 px-4 py-2 text-center text-xs text-white/55">
+    © {new Date().getFullYear()} טל רז · {contact.location} · האתר פועל על
+    <a href="https://kitshn.yarden-zamir.com" class="text-white/70 hover:text-white" target="_blank" rel="noopener">kitshn</a>
+  </p>
+</footer>

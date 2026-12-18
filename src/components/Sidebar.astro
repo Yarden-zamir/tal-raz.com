@@ -1,0 +1,70 @@
+---
+import { site, sidebarTours, tourHref } from "../lib/data";
+
+interface Props {
+  activeTour?: string | undefined;
+}
+
+const { activeTour } = Astro.props;
+const { sidebar } = site;
+---
+
+<aside class="flex flex-col gap-6" aria-label="הטיולים של טל">
+  <nav aria-labelledby="sidebar-tours-heading">
+    <h2 id="sidebar-tours-heading" class="pill-heading">{sidebar.toursHeading}</h2>
+    <ul class="mt-2.5">
+      {
+        sidebarTours.map((tour) => {
+          const current = activeTour === tour.slug;
+          return (
+            <li class="border-b border-[#cfc6a8]/80 last:border-b-0">
+              <a
+                href={tourHref(tour.slug)}
+                class:list={[
+                  "group flex min-h-10 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[1.07rem] no-underline transition-[background-color,color,padding] duration-200",
+                  current
+                    ? "bg-paper/80 font-bold text-purple shadow-sm"
+                    : "text-olive-dark hover:bg-paper/55 hover:ps-3.5 hover:text-purple",
+                ]}
+                aria-current={current ? "page" : undefined}
+              >
+                <span>{tour.title}</span>
+                <span
+                  class:list={[
+                    "size-1.5 shrink-0 rounded-full transition-colors",
+                    current ? "bg-purple" : "bg-transparent group-hover:bg-olive",
+                  ]}
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+
+  <div class="flex flex-col items-center gap-4 text-center lg:items-end lg:text-start">
+    <a href="/about/" class="tilt-hover inline-block rounded-sm" aria-label="מי אני — טל רז">
+      <img
+        src={sidebar.portrait.src}
+        width={sidebar.portrait.width}
+        height={sidebar.portrait.height}
+        alt={sidebar.portrait.alt}
+        loading="lazy"
+        class="h-auto w-[160px]"
+      />
+    </a>
+    <p class="max-w-[30ch] text-[0.98rem] leading-relaxed text-purple lg:max-w-none">{sidebar.bio}</p>
+    <a href="/recommendations/" class="tilt-hover inline-block rounded-sm">
+      <img
+        src={sidebar.recommendationsRibbon.src}
+        width={sidebar.recommendationsRibbon.width}
+        height={sidebar.recommendationsRibbon.height}
+        alt={sidebar.recommendationsRibbon.alt}
+        loading="lazy"
+        class="h-auto w-[160px]"
+      />
+    </a>
+  </div>
+</aside>

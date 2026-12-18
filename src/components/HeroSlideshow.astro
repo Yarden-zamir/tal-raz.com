@@ -1,0 +1,71 @@
+---
+import Icon from "./Icon.astro";
+import type { ImageAsset } from "../lib/data";
+
+interface Props {
+  slides: ImageAsset[];
+}
+
+const { slides } = Astro.props;
+---
+
+<section
+  class="slideshow relative bg-paper p-2 shadow-[var(--shadow-paper)] sm:p-2.5"
+  style="border-radius: 3px 5px 3px 6px"
+  aria-roledescription="מצגת"
+  aria-label="תמונות מואדי עארה"
+  data-slideshow
+>
+  <div class="relative aspect-[51/32] overflow-hidden bg-parchment-light" data-slideshow-track>
+    {
+      slides.map((slide, i) => (
+        <figure
+          class:list={["slide absolute inset-0 m-0", i === 0 && "is-active"]}
+          aria-roledescription="שקופית"
+          aria-label={`${i + 1} מתוך ${slides.length}`}
+          aria-hidden={i === 0 ? undefined : "true"}
+          data-slide
+        >
+          <img
+            src={slide.src}
+            width={slide.width}
+            height={slide.height}
+            alt={slide.alt}
+            class="size-full object-cover"
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchpriority={i === 0 ? "high" : undefined}
+            decoding="async"
+          />
+        </figure>
+      ))
+    }
+
+    <button type="button" class="slideshow-arrow right-2.5" data-slideshow-prev>
+      <Icon name="chevron-right" class="size-6" label="התמונה הקודמת" />
+    </button>
+    <button type="button" class="slideshow-arrow left-2.5" data-slideshow-next>
+      <Icon name="chevron-left" class="size-6" label="התמונה הבאה" />
+    </button>
+
+    <div class="absolute inset-x-0 bottom-0 flex justify-center gap-1.5 bg-gradient-to-t from-black/35 to-transparent pt-6 pb-2.5">
+      {
+        slides.map((slide, i) => (
+          <button
+            type="button"
+            class="group grid size-6 place-items-center"
+            aria-label={`מעבר לתמונה ${i + 1}: ${slide.alt}`}
+            aria-current={i === 0 ? "true" : undefined}
+            data-slideshow-dot={i}
+          >
+            <span class="block size-2.5 rounded-full bg-white/60 ring-1 ring-black/10 transition-all duration-300 group-hover:bg-white group-aria-[current=true]:w-5 group-aria-[current=true]:bg-white" />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSlideshows } from "../scripts/slideshow";
+  initSlideshows();
+</script>
