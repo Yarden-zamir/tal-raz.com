@@ -13,7 +13,7 @@ export function initMenu(): void {
     if (closeIcon) closeIcon.hidden = !open;
   };
 
-  toggle.addEventListener("click", () => set(panel.hidden));
+  toggle.addEventListener("click", () => set(Boolean(panel.hidden)));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !panel.hidden) {
       set(false);
