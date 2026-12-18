@@ -1,0 +1,21 @@
+---
+import Shell from "./Shell.astro";
+import TalProfile from "../light/TalProfile.astro";
+import JewelryBody from "../light/JewelryBody.astro";
+import { earrings, jewelry, rings } from "../shared";
+---
+
+<Shell sub="jewelry/" title={jewelry.title} description="טבעות ועגילים בעבודת יד מהסטודיו של טל רז בקציר.">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-24 sm:px-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">תכשיט של טיול</p>
+      <h1 class="l-display mt-1 text-[2.9rem] leading-[1.04] sm:text-[4.4rem]">{jewelry.title}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-l-muted">{rings.length} טבעות ו-{earrings.length} עגילים בעבודת יד. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.</p>
+      <TalProfile variant={5} layout="card" class="mt-6 lg:hidden" />
+      <JewelryBody variant={5} class="mt-8" />
+    </div>
+    <div class="max-lg:hidden lg:sticky lg:top-28 lg:self-start">
+      <TalProfile variant={5} layout="card" />
+    </div>
+  </div>
+</Shell>

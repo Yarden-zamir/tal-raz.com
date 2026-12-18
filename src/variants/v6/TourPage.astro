@@ -1,0 +1,42 @@
+---
+import Shell from "./Shell.astro";
+import TalProfile from "../light/TalProfile.astro";
+import TourParts from "../light/TourParts.astro";
+import { photoAlt, tourPage } from "../shared";
+import type { Tour } from "../../lib/content";
+
+interface Props {
+  tour: Tour;
+}
+
+const { tour } = Astro.props;
+const data = tourPage(tour);
+const lead = data.gallery.photos.slice(0, 3);
+const group = `v6-tour-${tour.slug}`;
+---
+
+<Shell sub={`tours/${tour.slug}/`} title={tour.title} description={data.description} preloadImage={lead[0]?.src}>
+  <TalProfile variant={6} layout="band" class="border-b border-l-gold/30 bg-l-surface" />
+
+  <div class="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
+    <TourParts variant={6} tour={tour} data={data} part="head" />
+  </div>
+
+  <div class="mx-auto mt-8 max-w-6xl px-5 sm:px-8">
+    <div class:list={["grid gap-3", lead.length > 1 && "md:grid-cols-[2fr_1fr] md:grid-rows-2"]}>
+      {lead.map((photo, i) => (
+        <a href={photo.src} class:list={["zoomable relative block overflow-hidden rounded-xl bg-l-surface", i === 0 ? "aspect-[3/2] md:row-span-2 md:aspect-auto md:min-h-[440px]" : "aspect-[3/2] max-md:hidden md:aspect-auto"]} data-lightbox-item data-lightbox-group={group} data-caption={photoAlt(photo, tour.title, i)}>
+          <img src={photo.src} width={photo.width ?? undefined} height={photo.height ?? undefined} alt={photoAlt(photo, tour.title, i)} loading="eager" fetchpriority={i === 0 ? "high" : undefined} class="absolute inset-0 size-full object-cover" />
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="mx-auto mt-14 grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <TourParts variant={6} tour={tour} data={data} part="text" />
+    <TourParts variant={6} tour={tour} data={data} part="booking" class="bg-l-tint lg:sticky lg:top-24 lg:self-start" />
+  </div>
+
+  <TourParts variant={6} tour={tour} data={data} part="gallery" gallery="grid" class="mx-auto mt-20 max-w-6xl px-5 sm:px-8" />
+  <TourParts variant={6} tour={tour} data={data} part="related" class="mx-auto mt-20 max-w-6xl px-5 pb-24 sm:px-8" />
+</Shell>

@@ -40,7 +40,7 @@ const countLabel = (card: TourCard) => (card.borrowed ? "צילום מהאזור
   <!-- Hero: a full-bleed cinematic slideshow with an editorial scrim. -->
   <section class="relative isolate h-[80svh] min-h-[560px] overflow-hidden bg-v1-ink text-white" aria-labelledby="v1-hero-title">
     <div class="absolute inset-0">
-    <div id="v1-hero" class="kb size-full" data-slideshow data-interval="6500" aria-label="תמונות מואדי עארה">
+    <div id="v1-hero" class="kb size-full" data-hero-autoplay data-interval="4000" aria-label="תמונות מואדי עארה">
       {
         slides.map((slide, i) => (
           <figure class:list={["absolute inset-0 m-0 overflow-hidden", i === 0 && "is-active"]} data-slide>
@@ -50,15 +50,15 @@ const countLabel = (card: TourCard) => (card.borrowed ? "צילום מהאזור
               height={slide.height ?? undefined}
               alt={slide.alt ?? ""}
               class="size-full object-cover"
-              loading={i === 0 ? "eager" : "lazy"}
+              loading={i < 3 ? "eager" : "lazy"}
               fetchpriority={i === 0 ? "high" : undefined}
               decoding={i === 0 ? "sync" : "async"}
             />
           </figure>
         ))
       }
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" aria-hidden="true"></div>
-      <div class="absolute end-5 bottom-7 z-10 flex items-center gap-3 sm:end-8 sm:bottom-10">
+      <div class="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-black/25 to-black/10" aria-hidden="true"></div>
+      <div class="absolute end-5 bottom-7 z-10 flex items-center gap-3 sm:end-8 sm:bottom-10" data-hero-controls>
         <button type="button" class="grid size-11 place-items-center rounded-full bg-white/15 ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/30" data-slide-prev>
           <Icon name="chevron-right" class="size-5" label="התמונה הקודמת" />
         </button>

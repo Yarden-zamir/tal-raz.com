@@ -1,0 +1,83 @@
+---
+import Shell from "./Shell.astro";
+import Icon from "../../components/Icon.astro";
+import HeroAutoplay from "../light/HeroAutoplay.astro";
+import TalProfile from "../light/TalProfile.astro";
+import TourCard from "../light/TourCard.astro";
+import WalkingLevels from "../light/WalkingLevels.astro";
+import JewelryShowcase from "../light/JewelryShowcase.astro";
+import AboutStory from "../light/AboutStory.astro";
+import LettersPress from "../light/LettersPress.astro";
+import ContactCta from "../light/ContactCta.astro";
+import { brand, home, mainTourCards, panoramaSlides, vTourHref, type TourCard as Card } from "../shared";
+
+const essayOrder = ["nature-and-encounters", "ramadan-nights", "jewelry-workshop", "cooking-in-nature"];
+const essays = essayOrder.map((slug) => mainTourCards.find((card) => card.tour.slug === slug)).filter((card): card is Card => Boolean(card));
+const rest = mainTourCards.filter((card) => !essayOrder.includes(card.tour.slug));
+---
+
+<Shell sub="" preloadImage={panoramaSlides[0]?.src}>
+  <HeroAutoplay
+    id="v8-hero"
+    slides={panoramaSlides}
+    class="h-[80svh] min-h-[620px]"
+    scrim="bg-gradient-to-b from-transparent via-transparent to-[#2b1630]/25"
+    controlsClass="end-4 top-24 text-white sm:end-8"
+  >
+    <!-- A frosted cream bar across the bottom of the photo: the headline beside Tal. -->
+    <div class="absolute inset-x-0 bottom-0 z-10 border-t border-white/60 bg-l-bg/82 backdrop-blur-md">
+      <div class="mx-auto grid max-w-7xl items-center gap-5 px-5 py-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10 lg:py-6">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.3em] text-l-rose">ואדי עארה · רכס הר אמיר</p>
+          <h1 class="l-display mt-1 text-[2.1rem] leading-[1.05] text-l-ink sm:text-[3.4rem]">{home.introTitle}</h1>
+          <p class="mt-1 text-l-muted max-sm:hidden">{brand.tagline}</p>
+        </div>
+        <TalProfile variant={8} layout="strip" class="lg:border-s lg:border-l-ink/10 lg:ps-8" />
+      </div>
+    </div>
+  </HeroAutoplay>
+
+  <section class="mx-auto max-w-4xl px-5 py-20 text-center sm:px-8" aria-labelledby="v8-intro">
+    <span class="mx-auto block h-1 w-14 rounded-full bg-l-rose" aria-hidden="true"></span>
+    <h2 id="v8-intro" class="l-display mt-6 text-[2.3rem] leading-[1.3] text-l-ink sm:text-[2.9rem]">{home.introParagraphs[0]}</h2>
+    <div class="mt-6 grid gap-4 text-[1.1rem] leading-[1.85] text-l-muted">
+      {home.introParagraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section id="tours" class="bg-l-surface py-20" aria-labelledby="v8-tours">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-rose">מסע בתמונות</p>
+      <h2 id="v8-tours" class="l-display mt-2 text-[2.7rem] leading-tight sm:text-[3.5rem]">טיולים, מפגשים וסדנאות</h2>
+      <ol class="mt-12 grid gap-14 sm:gap-20" role="list">
+        {essays.map((card, i) => (
+          <li class="grid items-center gap-6 md:grid-cols-12 md:gap-10">
+            <a href={vTourHref(8, card.tour.slug)} class:list={["group block aspect-[16/10] overflow-hidden bg-l-card md:col-span-7", i % 2 === 1 && "md:order-2"]}>
+              <img src={card.cover.src} width={card.cover.width ?? undefined} height={card.cover.height ?? undefined} alt={card.coverAlt} loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105" />
+            </a>
+            <div class="md:col-span-5">
+              <p class="l-display text-[3.4rem] leading-none text-l-rose/80">0{i + 1}</p>
+              <p class="mt-3 text-xs font-semibold tracking-[0.2em] text-l-leaf">{card.theme}</p>
+              <h3 class="l-display mt-1 text-[2.3rem] leading-tight"><a href={vTourHref(8, card.tour.slug)} class="hover:text-l-accent">{card.tour.title}</a></h3>
+              {card.tagline && <p class="l-display mt-1 text-[1.35rem] text-l-ink/70">{card.tagline}</p>}
+              <p class="mt-3 leading-[1.8] text-l-muted">{card.excerpt}</p>
+              <a href={vTourHref(8, card.tour.slug)} class="mt-5 inline-flex items-center gap-2 font-semibold text-l-accent underline decoration-l-rose/40 underline-offset-4 hover:decoration-l-rose">
+                לסיפור המלא
+                <Icon name="arrow-left" class="size-4" />
+              </a>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <ul class="mt-20 grid gap-x-8 gap-y-8 md:grid-cols-2" role="list">
+        {rest.map((card) => <li class="border-t border-l-ink/10 pt-6"><TourCard variant={8} card={card} look="row" frame="aspect-[16/10]" /></li>)}
+      </ul>
+      <WalkingLevels variant={8} class="mt-16 bg-l-card" />
+    </div>
+  </section>
+
+  <JewelryShowcase variant={8} look="grid" />
+  <AboutStory variant={8} class="border-t border-l-ink/8" />
+  <LettersPress variant={8} class="bg-l-surface" />
+  <ContactCta variant={8} />
+</Shell>

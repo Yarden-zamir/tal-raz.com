@@ -1,0 +1,18 @@
+---
+/** Variant 5 — מגזין אור וואדי: variant 1's sunlit magazine, light throughout, with Tal's card floating in the hero. */
+import LightShell from "../light/LightShell.astro";
+import type { VariantSub } from "../shared";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+---
+
+<LightShell variant={5} sub={sub} nav="glass" themeColor="#FAF7F2" title={title} description={description} preloadImage={preloadImage}>
+  <slot />
+</LightShell>

@@ -1,0 +1,57 @@
+---
+/** The jewelry on a light home page (#jewelry): a swipeable strip or a grid of the first pieces, with WhatsApp per piece. */
+import Icon from "../../components/Icon.astro";
+import { allPieces, vJewelryHref, type VariantId } from "../shared";
+
+interface Props {
+  variant: VariantId;
+  look: "strip" | "grid";
+  /** The content box of the heading and the grid; pass "" inside a column that has its own. */
+  container?: string;
+  class?: string;
+}
+
+const { variant, look, container = "mx-auto max-w-6xl px-5 sm:px-8", class: className } = Astro.props;
+const pieces = look === "grid" ? allPieces.slice(0, 8) : allPieces;
+const group = `v${variant}-home-jewelry`;
+---
+
+<section id="jewelry" class:list={["py-20 sm:py-24", className]} aria-labelledby={`v${variant}-jewelry`}>
+  <div class:list={["flex flex-wrap items-end justify-between gap-4", container]}>
+    <div>
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">תכשיט של טיול</p>
+      <h2 id={`v${variant}-jewelry`} class="l-display mt-2 text-[2.6rem] leading-tight sm:text-[3.4rem]">מהסטודיו בקציר</h2>
+      <p class="mt-3 max-w-xl text-lg text-l-muted">טבעות ועגילים בעבודת יד — כסף, ציפוי זהב, רימונים וטקסטורות מהטבע. כל תכשיט עם מספר קטלוגי להזמנה.</p>
+    </div>
+    <a href={vJewelryHref(variant)} class="inline-flex h-12 items-center gap-2 rounded-full bg-l-accent px-6 font-semibold text-white transition-colors hover:bg-l-accent-deep">
+      לגלריה המלאה
+      <Icon name="arrow-left" class="size-5" />
+    </a>
+  </div>
+  <ul
+    class:list={[
+      look === "strip" ? "no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto v-strip pb-4" : ["mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4", container],
+    ]}
+    role="list"
+  >
+    {
+      pieces.map((piece) => (
+        <li class:list={[look === "strip" && "w-[min(76vw,290px)] shrink-0 snap-start"]}>
+          <figure class="m-0 overflow-hidden rounded-[1.25rem] bg-l-card shadow-[0_16px_40px_-26px_rgb(43_22_48/0.5)] ring-1 ring-l-ink/5">
+            <a href={piece.photo.src} class="zoomable relative block aspect-square overflow-hidden" data-lightbox-item data-lightbox-group={group} data-caption={piece.name}>
+              <img src={piece.photo.src} width={piece.photo.width ?? undefined} height={piece.photo.height ?? undefined} alt={piece.alt} loading="lazy" decoding="async" class="size-full object-cover" />
+              {piece.label && <span class="absolute start-3 top-3 rounded-full bg-l-card/95 px-2.5 py-0.5 text-sm font-bold text-l-accent shadow">{piece.label}</span>}
+            </a>
+            <figcaption class="flex items-center justify-between gap-2 px-3 py-2.5">
+              <span class="l-display text-[1.2rem]">{piece.kind === "rings" ? "טבעת" : "עגילים"}</span>
+              <a href={piece.chat} target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-1.5 rounded-full bg-whatsapp/15 px-3 text-sm font-semibold text-whatsapp-ink hover:bg-whatsapp/30" aria-label={`וואטסאפ על ${piece.name}`}>
+                <Icon name="whatsapp" class="size-4" />
+                <span class="max-sm:hidden">לבירור</span>
+              </a>
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>

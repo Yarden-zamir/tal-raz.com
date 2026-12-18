@@ -1,0 +1,96 @@
+---
+/** The jewelry gallery of a light variant: how to order, the rings and earrings with order and WhatsApp per piece, pendants. */
+import Icon from "../../components/Icon.astro";
+import { earrings, jewelry, jewelryContactHref, pendants, rings, waJewelry, type JewelryPiece, type VariantId } from "../shared";
+
+interface Props {
+  variant: VariantId;
+  /** Columns of the piece grids on wide screens. */
+  columns?: 3 | 4;
+  /** Square pieces in a gallery frame, or 4:3 cards. */
+  frame?: "card" | "gallery";
+  class?: string;
+}
+
+const { variant, columns = 3, frame = "card", class: className } = Astro.props;
+const sections: { id: string; title: string; subtitle: string; pieces: JewelryPiece[] }[] = [
+  { id: "rings", title: "טבעות", subtitle: jewelry.rings.subtitle, pieces: rings },
+  { id: "earrings", title: "עגילים", subtitle: jewelry.earrings.subtitle, pieces: earrings },
+];
+const group = `v${variant}-jewelry`;
+---
+
+<div class={className}>
+  <nav class="flex flex-wrap gap-2" aria-label="קטגוריות">
+    {sections.map((section) => <a href={`#${section.id}`} class="rounded-full border border-l-ink/15 bg-l-card px-4 py-2 font-semibold hover:border-l-accent hover:text-l-accent">{section.title} · {section.pieces.length}</a>)}
+    <a href="#pendants" class="rounded-full border border-l-ink/15 bg-l-card px-4 py-2 font-semibold hover:border-l-accent hover:text-l-accent">{pendants?.title ?? "תליונים"}</a>
+  </nav>
+
+  <section class="mt-10 grid gap-6 rounded-[1.75rem] bg-l-surface p-6 sm:p-8 md:grid-cols-[1fr_2fr]" aria-labelledby={`v${variant}-order`}>
+    <h2 id={`v${variant}-order`} class="l-display text-[1.9rem] leading-tight">{jewelry.intro}</h2>
+    <ol class="grid gap-4 sm:grid-cols-2" role="list">
+      {
+        jewelry.steps.map((step, i) => (
+          <li class="flex gap-3">
+            <span class="l-display text-[2.2rem] leading-none text-l-accent">{i + 1}</span>
+            <span class="leading-relaxed text-l-ink/85">{step}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {
+    sections.map((section) => (
+      <section id={section.id} class="mt-16" aria-labelledby={`v${variant}-${section.id}`}>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id={`v${variant}-${section.id}`} class="l-display text-[2.4rem]">{section.title}</h2>
+          <p class="text-l-muted">{section.subtitle}</p>
+        </div>
+        <ul class:list={["mt-6 grid grid-cols-2 gap-3 sm:gap-5", columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]} role="list">
+          {section.pieces.map((piece, i) => (
+            <li>
+              <figure class:list={["m-0 overflow-hidden bg-l-card", frame === "gallery" ? "p-2 ring-1 ring-l-ink/8" : "rounded-[1.25rem] ring-1 ring-l-ink/6"]}>
+                <a href={piece.photo.src} class:list={["zoomable relative block overflow-hidden bg-l-surface", frame === "gallery" ? "aspect-square" : "aspect-[4/3]"]} data-lightbox-item data-lightbox-group={group} data-caption={piece.name}>
+                  <img src={piece.photo.src} width={piece.photo.width ?? undefined} height={piece.photo.height ?? undefined} alt={piece.alt} loading={i < 4 ? "eager" : "lazy"} decoding="async" class="size-full object-cover" />
+                  {piece.label && <span class="absolute start-2 top-2 rounded-full bg-l-card/95 px-2.5 py-0.5 text-sm font-bold text-l-accent shadow">{piece.label}</span>}
+                </a>
+                <figcaption class="flex items-center gap-2 p-2.5">
+                  <a href={piece.order} class="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full text-[0.92rem] font-semibold text-l-accent ring-1 ring-l-accent/25 hover:bg-l-accent hover:text-white">
+                    הזמנה / בירור
+                  </a>
+                  <a href={piece.chat} target="_blank" rel="noopener" class="grid size-11 shrink-0 place-items-center rounded-full bg-whatsapp text-whatsapp-ink hover:brightness-105" aria-label={`וואטסאפ על ${piece.name}`}>
+                    <Icon name="whatsapp" class="size-5" />
+                  </a>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  {
+    pendants && (
+      <section id="pendants" class="mt-16" aria-labelledby={`v${variant}-pendants`}>
+        <div class="grid items-center gap-8 overflow-hidden rounded-[1.75rem] bg-l-tint md:grid-cols-2">
+          <img src={pendants.cover.src} width={pendants.cover.width ?? undefined} height={pendants.cover.height ?? undefined} alt="תליון בעבודת יד" loading="lazy" class="aspect-[4/3] size-full object-cover" />
+          <div class="p-6 sm:p-10 md:ps-0">
+            <h2 id={`v${variant}-pendants`} class="l-display text-[2.4rem] text-l-accent">{pendants.title}</h2>
+            <p class="mt-3 text-lg text-l-ink/80">{pendants.subtitle}</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href={waJewelry} target="_blank" rel="noopener" class="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-whatsapp-ink">
+                <Icon name="whatsapp" class="size-5" />
+                וואטסאפ
+              </a>
+              <a href={jewelryContactHref} class="inline-flex h-12 items-center gap-2 rounded-full bg-l-card px-6 font-semibold text-l-accent ring-1 ring-l-accent/25 hover:bg-l-accent hover:text-white">
+                הזמנה אישית
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</div>

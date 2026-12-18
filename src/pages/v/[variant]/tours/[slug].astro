@@ -6,6 +6,11 @@ import V1Tour from "../../../../variants/v1/TourPage.astro";
 import V2Tour from "../../../../variants/v2/TourPage.astro";
 import V3Tour from "../../../../variants/v3/TourPage.astro";
 import V4Tour from "../../../../variants/v4/TourPage.astro";
+import V5Tour from "../../../../variants/v5/TourPage.astro";
+import V6Tour from "../../../../variants/v6/TourPage.astro";
+import V7Tour from "../../../../variants/v7/TourPage.astro";
+import V8Tour from "../../../../variants/v8/TourPage.astro";
+import V9Tour from "../../../../variants/v9/TourPage.astro";
 
 export const getStaticPaths = (() =>
   VARIANTS.flatMap((variant) =>
@@ -18,7 +23,18 @@ interface Props {
 }
 
 const { variant, tour } = Astro.props;
-const Page = { 1: V1Tour, 2: V2Tour, 3: V3Tour, 4: V4Tour }[variant];
+const pages: Record<VariantId, typeof V1Tour> = {
+  1: V1Tour,
+  2: V2Tour,
+  3: V3Tour,
+  4: V4Tour,
+  5: V5Tour,
+  6: V6Tour,
+  7: V7Tour,
+  8: V8Tour,
+  9: V9Tour,
+};
+const Page = pages[variant];
 ---
 
 <Page tour={tour} />

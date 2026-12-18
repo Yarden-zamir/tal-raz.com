@@ -1,0 +1,25 @@
+---
+import Shell from "./Shell.astro";
+import Banner from "./Banner.astro";
+import TalProfile from "../light/TalProfile.astro";
+import JewelryBody from "../light/JewelryBody.astro";
+import { earrings, jewelry, rings } from "../shared";
+
+const cover = rings[0]?.photo ?? earrings[0]?.photo;
+---
+
+<Shell sub="jewelry/" title={jewelry.title} description="טבעות ועגילים בעבודת יד מהסטודיו של טל רז בקציר." preloadImage={cover?.src}>
+  {
+    cover && (
+      <Banner photo={cover} alt="תכשיט בעבודת יד מהסטודיו בקציר">
+        <p class="text-sm font-semibold tracking-[0.25em]">תכשיט של טיול</p>
+        <h1 class="l-display mt-1 text-[2.9rem] leading-[1.04] sm:text-[4.4rem]">{jewelry.title}</h1>
+        <p class="mt-2 max-w-2xl text-lg">{rings.length} טבעות ו-{earrings.length} עגילים בעבודת יד. הזמינו לפי המספר הקטלוגי.</p>
+      </Banner>
+    )
+  }
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 pt-10 pb-24 sm:px-8 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-14">
+    <TalProfile variant={7} layout="column" class="lg:sticky lg:top-28 lg:self-start" />
+    <JewelryBody variant={7} class="min-w-0" />
+  </div>
+</Shell>

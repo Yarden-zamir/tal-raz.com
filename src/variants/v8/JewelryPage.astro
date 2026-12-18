@@ -1,0 +1,16 @@
+---
+import Shell from "./Shell.astro";
+import HostCard from "./HostCard.astro";
+import JewelryBody from "../light/JewelryBody.astro";
+import { earrings, jewelry, rings } from "../shared";
+---
+
+<Shell sub="jewelry/" title={jewelry.title} description="טבעות ועגילים בעבודת יד מהסטודיו של טל רז בקציר.">
+  <div class="mx-auto max-w-7xl px-5 pt-6 pb-24 sm:px-8 sm:pt-10">
+    <p class="text-sm font-semibold tracking-[0.25em] text-l-rose">תכשיט של טיול</p>
+    <h1 class="l-display mt-1 text-[2.9rem] leading-[1.04] sm:text-[4.4rem]">{jewelry.title}</h1>
+    <p class="mt-4 max-w-2xl text-lg text-l-muted">{rings.length} טבעות ו-{earrings.length} עגילים בעבודת יד, באור השמש של הסטודיו בקציר. הזמינו לפי המספר הקטלוגי.</p>
+    <HostCard class="mt-8" />
+    <JewelryBody variant={8} columns={4} frame="gallery" class="mt-10" />
+  </div>
+</Shell>

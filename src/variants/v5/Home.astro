@@ -1,0 +1,88 @@
+---
+import Shell from "./Shell.astro";
+import Icon from "../../components/Icon.astro";
+import HeroAutoplay from "../light/HeroAutoplay.astro";
+import TalProfile from "../light/TalProfile.astro";
+import TourCard from "../light/TourCard.astro";
+import WalkingLevels from "../light/WalkingLevels.astro";
+import JewelryShowcase from "../light/JewelryShowcase.astro";
+import AboutStory from "../light/AboutStory.astro";
+import LettersPress from "../light/LettersPress.astro";
+import ContactCta from "../light/ContactCta.astro";
+import { allPieces, brand, home, mainTourCards, panoramaSlides, tourPhotoTotal, waBooking, type TourCard as Card } from "../shared";
+
+const featuredOrder = ["nature-and-encounters", "ramadan-nights", "cooking-in-nature", "jewelry-workshop", "art-tours"];
+const bento = featuredOrder.map((slug) => mainTourCards.find((card) => card.tour.slug === slug)).filter((card): card is Card => Boolean(card));
+const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.slug));
+---
+
+<Shell sub="" preloadImage={panoramaSlides[0]?.src}>
+  <HeroAutoplay id="v5-hero" slides={panoramaSlides} class="h-[82svh] min-h-[560px]" controlsClass="end-5 bottom-[4.5rem] text-white sm:end-8 lg:bottom-6" scrim="bg-gradient-to-t from-[#2b1630]/75 via-[#2b1630]/20 to-[#2b1630]/10">
+    <div class="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl items-end gap-10 px-5 pb-36 sm:px-8 lg:pb-14">
+      <TalProfile variant={5} layout="card" class="pointer-events-auto hidden w-[340px] shrink-0 lg:block" />
+      <div class="min-w-0 text-white">
+        <p class="text-[0.85rem] font-semibold tracking-[0.3em] text-white/85">קציר · רכס הר אמיר · ואדי עארה</p>
+        <h1 class="l-display mt-3 max-w-3xl text-[3.1rem] leading-[1.02] sm:text-[4.6rem] lg:text-[5.2rem]">{home.introTitle}</h1>
+        <p class="mt-4 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{brand.tagline}</p>
+        <div class="pointer-events-auto mt-7 flex flex-wrap gap-3">
+          <a href="#tours" class="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-l-ink shadow-lg transition-transform hover:-translate-y-0.5">
+            לכל הטיולים
+            <Icon name="arrow-left" class="size-5" />
+          </a>
+          <a href={waBooking} target="_blank" rel="noopener" class="inline-flex h-12 items-center gap-2 rounded-full bg-white/15 px-6 font-semibold text-white ring-1 ring-white/45 backdrop-blur transition-colors hover:bg-white/25">
+            <Icon name="whatsapp" class="size-5" />
+            שיחה עם טל
+          </a>
+        </div>
+      </div>
+    </div>
+  </HeroAutoplay>
+
+  <!-- On phones Tal's card rises over the hero's lower edge. -->
+  <div class="relative z-10 -mt-12 px-4 lg:hidden">
+    <TalProfile variant={5} layout="card" class="mx-auto max-w-md" />
+  </div>
+
+  <section class="border-b border-l-ink/8" aria-label="בקצרה">
+    <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 px-5 py-8 sm:px-8 md:grid-cols-4">
+      <div><dt class="text-sm text-l-muted">טיולים וסדנאות</dt><dd class="l-display text-[2.4rem] leading-tight text-l-accent">{mainTourCards.length}</dd></div>
+      <div><dt class="text-sm text-l-muted">תמונות מהשטח</dt><dd class="l-display text-[2.4rem] leading-tight text-l-accent">{tourPhotoTotal}</dd></div>
+      <div><dt class="text-sm text-l-muted">תכשיטים בעבודת יד</dt><dd class="l-display text-[2.4rem] leading-tight text-l-accent">{allPieces.length}</dd></div>
+      <div><dt class="text-sm text-l-muted">מתל אביב או חיפה</dt><dd class="l-display text-[2.4rem] leading-tight text-l-accent">45 דק׳</dd></div>
+    </dl>
+  </section>
+
+  <section class="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-[1.25fr_1fr] md:py-24" aria-labelledby="v5-intro">
+    <h2 id="v5-intro" class="l-display text-[2.3rem] leading-[1.25] text-l-ink sm:text-[2.9rem]">{home.introParagraphs[0]}</h2>
+    <div class="grid content-start gap-4 text-[1.1rem] leading-[1.85] text-l-ink/85">
+      {home.introParagraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+      <p class="flex items-start gap-2 font-semibold text-l-leaf"><Icon name="map-pin" class="mt-1 size-5 shrink-0" />{home.locationLine}</p>
+    </div>
+  </section>
+
+  <section id="tours" class="mx-auto max-w-6xl px-5 pb-20 sm:px-8" aria-labelledby="v5-tours">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">בטיולים שלי</p>
+        <h2 id="v5-tours" class="l-display mt-2 text-[2.7rem] leading-tight sm:text-[3.5rem]">טיולים, מפגשים וסדנאות</h2>
+      </div>
+      <p class="max-w-sm text-l-muted">כל טיול נבנה בהתאמה אישית לקבוצה — משפחות, צוותי עבודה, בתי ספר וחברים.</p>
+    </div>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[300px_300px]" role="list">
+      {bento.map((card, i) => (
+        <li class:list={[i === 0 && "sm:col-span-2 lg:row-span-2"]}>
+          <TourCard variant={5} card={card} look="overlay" big={i === 0} frame="min-h-[300px] rounded-[1.75rem]" />
+        </li>
+      ))}
+    </ul>
+    <ul class="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {rest.map((card) => <li><TourCard variant={5} card={card} look="stacked" /></li>)}
+    </ul>
+    <WalkingLevels variant={5} class="mt-16" />
+  </section>
+
+  <JewelryShowcase variant={5} look="strip" class="bg-l-surface" />
+  <AboutStory variant={5} />
+  <LettersPress variant={5} />
+  <ContactCta variant={5} />
+</Shell>

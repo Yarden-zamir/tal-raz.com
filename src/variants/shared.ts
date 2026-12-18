@@ -1,5 +1,5 @@
 /**
- * Shared data for the four review variants at /v/1/ .. /v/4/. Every variant renders the same built content from
+ * Shared data for the review variants at /v/1/ .. /v/9/. Every variant renders the same built content from
  * src/data/*.json; this module adds only the editorial choices the variants need on top of it: a cover photo per
  * tour (including the two tours without photos of their own), tour categories for the filters, short excerpts, the
  * sharpest landscape photos for full-bleed heroes, and the variant routes.
@@ -21,7 +21,7 @@ import {
   type Tour,
 } from "../lib/data";
 
-export const VARIANTS = [1, 2, 3, 4] as const;
+export const VARIANTS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 export type VariantId = (typeof VARIANTS)[number];
 
 export const variantInfo: Record<VariantId, { name: string; mood: string }> = {
@@ -29,7 +29,15 @@ export const variantInfo: Record<VariantId, { name: string; mood: string }> = {
   2: { name: "תורמוסים ואומנות", mood: "המקור, מחודש" },
   3: { name: "גלריה וסטודיו", mood: "אטלייה כהה" },
   4: { name: "חוויית טיול", mood: "בוטיק מודרני" },
+  5: { name: "מגזין אור וואדי", mood: "כרטיס צף" },
+  6: { name: "קנבס מלא", mood: "פס מדריכה קבוע" },
+  7: { name: "תורמוסים ואור", mood: "עמודת פרופיל קבועה" },
+  8: { name: "אבן גיר ורימון", mood: "סיפור ומסע" },
+  9: { name: "גלריה פנורמית", mood: "מדריכה לצדך" },
 };
+
+/** The variants the switcher lists: the favorite of the first review and the light batch built from its feedback. */
+export const SWITCHER_VARIANTS: readonly VariantId[] = [1, 5, 6, 7, 8, 9];
 
 /** The page below a variant root: "" (home), "jewelry/" or "tours/<slug>/". */
 export type VariantSub = "" | "jewelry/" | `tours/${string}/`;
@@ -243,10 +251,35 @@ export const talCloseUp: ImageAsset = photoBySrc(
 );
 export const talBlossom: ImageAsset = heroSlides[6] ?? talCloseUp;
 
+/**
+ * The full-bleed hero of the light variants (/v/5/ .. /v/9/): the lupine field first, then the walks, the workshops,
+ * Tal guiding and the spring bloom. Mixes the home slides with the widest tour photos, skipping scanned letters.
+ */
+export const panoramaSlides: ImageAsset[] = [
+  site.brand.backdrop,
+  heroSlides[3],
+  tourPhoto("jewelry-workshop", 4),
+  heroSlides[2],
+  tourPhoto("womens-perspective", 5),
+  heroSlides[5],
+  heroSlides[7],
+  heroSlides[0],
+  heroSlides[6],
+].filter((photo): photo is ImageAsset => Boolean(photo));
+
+function tourPhoto(slug: string, index: number): ImageAsset | undefined {
+  return tours.find((tour) => tour.slug === slug)?.photos[index];
+}
+
 /** The botanical photos of the old home page (the three polaroids, cut-out PNGs) and the lupine field. */
 export const polaroids = pages.home.polaroids;
 export const mapImage = pages.home.mapImage;
 export const lupine = site.brand.backdrop;
+
+/** The recommendation ribbon of the old sidebar (a handwritten "להמלצות מטיילים"). */
+export const recommendationsRibbon: ImageAsset = site.sidebar.recommendationsRibbon;
+/** The sidebar bio as one sentence about Tal's tours ("טל משלבת בסיוריה…"). */
+export const talBioLine: string = site.sidebar.bio.split(/\.\s/).slice(1).join(". ").trim();
 
 /** The credentials in the sidebar bio, one per item. */
 export const credentials: string[] = [

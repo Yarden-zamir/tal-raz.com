@@ -1,0 +1,18 @@
+---
+/** Variant 8 — אבן גיר ורימון: Mediterranean limestone and pomegranate, a photo essay, and Tal as the host on every page. */
+import LightShell from "../light/LightShell.astro";
+import type { VariantSub } from "../shared";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+---
+
+<LightShell variant={8} sub={sub} nav="frosted" themeColor="#FFFFFF" title={title} description={description} preloadImage={preloadImage}>
+  <slot />
+</LightShell>

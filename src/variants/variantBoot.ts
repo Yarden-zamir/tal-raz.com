@@ -1,14 +1,18 @@
 /**
- * The client entry of the review variants: kitshn-cms widgets (lightbox, slideshows, YouTube facades), the mobile
+ * The client entry of the review variants: kitshn-cms widgets (lightbox, slideshows, YouTube facades), the hero
+ * autoplay, the mobile
  * drawer, the tour filters and the lazy service worker. The variants show the built content; they do not hydrate
  * published CMS edits.
  */
 import "kitshn-cms/styles.css";
 import { initLightbox, initSlideshow, initYouTubeFacades } from "kitshn-cms/widgets";
 import { markNoPrefetch, registerServiceWorker } from "../lib/speed";
+import { initHeroAutoplay } from "./heroAutoplay";
 
 initLightbox();
 initYouTubeFacades(document);
+
+for (const root of document.querySelectorAll<HTMLElement>("[data-hero-autoplay]")) initHeroAutoplay(root);
 
 // Slideshows; [data-slide-goto="n"] buttons (thumbnail filmstrips) jump to a slide and follow it.
 for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {

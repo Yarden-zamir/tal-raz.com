@@ -1,0 +1,18 @@
+---
+/** Variant 9 — גלריה פנורמית: airy gallery minimalism, a hero with a progress bar, and Tal beside you on every page. */
+import LightShell from "../light/LightShell.astro";
+import type { VariantSub } from "../shared";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+---
+
+<LightShell variant={9} sub={sub} nav="gallery" themeColor="#FEFDFA" title={title} description={description} preloadImage={preloadImage}>
+  <slot />
+</LightShell>

@@ -1,5 +1,5 @@
 /*
- * The one stylesheet of the review variants at /v/1/ .. /v/4/. Each variant has its own palette and fonts below;
+ * The one stylesheet of the review variants at /v/1/ .. /v/9/. Each variant has its own palette and fonts below;
  * the markup in src/variants/v<N>/ picks them. The public site keeps src/styles/global.css.
  */
 @import "tailwindcss" source(none);
@@ -65,6 +65,94 @@
   --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
+/*
+ * 5–9 — the light batch. They share markup (src/variants/light/) and these tokens; each body class (.v5-body ..
+ * .v9-body) sets its own palette, so `bg-l-surface` is sand on 5 and limestone on 8.
+ */
+@theme inline {
+  --color-l-bg: var(--l-bg);
+  --color-l-card: var(--l-card);
+  --color-l-surface: var(--l-surface);
+  --color-l-tint: var(--l-tint);
+  --color-l-accent: var(--l-accent);
+  --color-l-accent-deep: var(--l-accent-deep);
+  --color-l-leaf: var(--l-leaf);
+  --color-l-gold: var(--l-gold);
+  --color-l-rose: var(--l-rose);
+  --color-l-ink: var(--l-ink);
+  --color-l-muted: var(--l-muted);
+}
+
+.v5-body {
+  --l-bg: #faf7f2;
+  --l-card: #fffdf9;
+  --l-surface: #f2ece1;
+  --l-tint: #f1e9f1;
+  --l-accent: #5a0165;
+  --l-accent-deep: #3f0047;
+  --l-leaf: #5d6b42;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #1f1a1c;
+  --l-muted: #5f5658;
+}
+
+.v6-body {
+  --l-bg: #fcf9f3;
+  --l-card: #ffffff;
+  --l-surface: #f4eee2;
+  --l-tint: #edf0e6;
+  --l-accent: #681474;
+  --l-accent-deep: #4a0d53;
+  --l-leaf: #56653d;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #231c20;
+  --l-muted: #615a5c;
+}
+
+.v7-body {
+  --l-bg: #fbf8f1;
+  --l-card: #ffffff;
+  --l-surface: #f3ede1;
+  --l-tint: #f5eff8;
+  --l-accent: #5a0165;
+  --l-accent-deep: #3f0047;
+  --l-leaf: #6b7a4f;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #201b1e;
+  --l-muted: #625a5d;
+}
+
+.v8-body {
+  --l-bg: #ffffff;
+  --l-card: #ffffff;
+  --l-surface: #f5f1e8;
+  --l-tint: #eef1e6;
+  --l-accent: #640e70;
+  --l-accent-deep: #4a0853;
+  --l-leaf: #4e613c;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #22201b;
+  --l-muted: #625d52;
+}
+
+.v9-body {
+  --l-bg: #fefdfa;
+  --l-card: #ffffff;
+  --l-surface: #f3efe7;
+  --l-tint: #f6f1f7;
+  --l-accent: #5f126b;
+  --l-accent-deep: #440c4d;
+  --l-leaf: #5d6b42;
+  --l-gold: #b8924a;
+  --l-rose: #b54638;
+  --l-ink: #1e1b1d;
+  --l-muted: #5e585b;
+}
+
 :root {
   --cms-accent: #5a0165;
   --cms-accent-2: #79855d;
@@ -106,6 +194,15 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+
+    /* The hero keeps advancing with a gentle fade, without the zoom. */
+    [data-hero-autoplay] [data-slide].is-active {
+      transition-duration: 0.9s !important;
+    }
+
+    [data-hero-autoplay] [data-slide] img {
+      animation: none !important;
+    }
   }
 }
 
@@ -141,6 +238,102 @@
     to {
       transform: scale(1);
     }
+  }
+
+  /*
+   * The hero autoplay (src/variants/heroAutoplay.ts): the incoming photo fades in over the outgoing one, which stays
+   * opaque underneath until the fade ends, so there is never a dim or blank frame.
+   */
+  [data-hero-autoplay] [data-slide] {
+    z-index: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0s linear 0.9s,
+      visibility 0s linear 0.9s;
+  }
+
+  [data-hero-autoplay] [data-slide].is-active {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.9s ease;
+  }
+
+  [data-hero-autoplay].kb [data-slide].is-active img {
+    animation-duration: calc(var(--hero-interval, 4000ms) + 1.4s);
+  }
+
+  .hero-dot {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .hero-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.5;
+    transition:
+      width 0.35s var(--ease-soft),
+      opacity 0.35s;
+  }
+
+  .hero-dot[aria-current="true"]::before {
+    width: 24px;
+    opacity: 1;
+  }
+
+  .hero-progress {
+    position: absolute;
+    z-index: 3;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: rgb(255 255 255 / 0.25);
+  }
+
+  .hero-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--l-gold, #fff);
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+
+  .hero-progress.is-running > span {
+    animation: hero-progress var(--hero-interval, 4000ms) linear both;
+  }
+
+  @keyframes hero-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* 5–9: the polaroid portrait of the old sidebar, and Bellefair headings that read well in Hebrew. */
+  .l-polaroid {
+    background: #fff;
+    padding: 7px 7px 9px;
+    box-shadow:
+      0 2px 3px rgb(43 39 34 / 0.14),
+      0 14px 28px -14px rgb(43 39 34 / 0.45);
+  }
+
+  .l-display {
+    font-family: var(--font-bellefair);
+    font-weight: 400;
+    letter-spacing: 0.005em;
   }
 
   /* A full-bleed horizontal strip whose first card lines up with the page content (max-w-6xl, px-5 / sm:px-8). */
@@ -289,10 +482,14 @@
     background: rgb(255 255 255 / 0.25);
   }
 
-  /* Above variant 4's sticky WhatsApp bar on phones. */
+  /* Above variant 4's sticky WhatsApp bar on phones, and variant 9's guide pill. */
   @media (max-width: 1023.98px) {
     .v4-body {
       --vswitch-bottom: 86px;
+    }
+
+    .v9-body {
+      --vswitch-bottom: 84px;
     }
   }
 
