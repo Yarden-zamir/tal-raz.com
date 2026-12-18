@@ -1,0 +1,160 @@
+---
+/**
+ * Variant 10 — פאזל ארבעת העולמות: the light palette of variant 5 with Bellefair and Assistant, a sticky linen bar
+ * that jumps between the four worlds from any page (a swipeable row of them on phones), the footer, and Tal's mini
+ * profile pinned to the bottom of the screen on phones.
+ */
+import VariantLayout from "../VariantLayout.astro";
+import Icon from "../../components/Icon.astro";
+import TalProfile from "../light/TalProfile.astro";
+import { brand, contact, liveHref, variantHref, variantInfo, waBooking, type VariantSub } from "../shared";
+import { worldNav, worldOf, worlds } from "./worlds";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+const home = variantHref(10);
+const current = worldOf(sub);
+const fonts = ["Bellefair", "Assistant:wght@300;400;600;700"];
+const bodyClass =
+  "v10-body bg-l-bg font-assistant text-l-ink [--v-focus:var(--l-accent)] [--vp-accent:var(--l-accent)] [--vp-accent-2:var(--l-leaf)] [--vp-lead-font:var(--font-bellefair)] [--vp-route-bg:var(--l-surface)]";
+const drawerId = "v10-drawer";
+---
+
+<VariantLayout variant={10} sub={sub} title={title} description={description} fonts={fonts} themeColor="#FAF7F2" bodyClass={bodyClass} preloadImage={preloadImage}>
+  <a href="#main" class="sr-only z-[70] rounded-full bg-l-accent px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3">דילוג לתוכן</a>
+
+  <header class="sticky top-0 z-50 border-b border-l-ink/8 bg-l-bg/94 backdrop-blur-lg" data-scrolled-header>
+    <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-3 px-4 sm:px-8 xl:gap-6">
+      <a href={home} class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית של גרסה 10`}>
+        <img src={brand.logo.src} width="300" height="98" alt="" class="h-10 w-auto sm:h-11" />
+      </a>
+      <nav class="ms-auto hidden lg:block" aria-label="ארבעת העולמות">
+        <ul class="flex items-center gap-0.5 text-[0.98rem] font-semibold xl:gap-1 xl:text-[1.02rem]" role="list">
+          {
+            worldNav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={item.id === current ? "page" : undefined}
+                  class="v10-navlink relative block rounded-full px-3 py-2 whitespace-nowrap text-l-ink/75 transition-colors hover:bg-l-surface hover:text-l-accent aria-[current=page]:text-l-accent"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a href={waBooking} target="_blank" rel="noopener" class="ms-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-l-accent px-4 font-semibold text-white transition-colors hover:bg-l-accent-deep lg:ms-2 xl:px-5">
+        <Icon name="whatsapp" class="size-5" />
+        <span class="max-sm:hidden lg:max-xl:hidden">דברו עם טל</span><span class="sm:hidden">וואטסאפ</span>
+      </a>
+      <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full text-l-ink transition-colors hover:bg-l-surface lg:hidden" aria-expanded="false" aria-controls={drawerId} data-drawer-toggle>
+        <Icon name="menu" class="size-6" label="תפריט" />
+      </button>
+    </div>
+    <!-- Phones and tablets: the worlds as one swipeable row under the bar. -->
+    <nav class="border-t border-l-ink/6 lg:hidden" aria-label="ארבעת העולמות">
+      <ul data-world-row class="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2 sm:px-8" role="list">
+        {
+          worldNav.map((item) => (
+            <li class="shrink-0">
+              <a
+                href={item.href}
+                aria-current={item.id === current ? "page" : undefined}
+                class="block rounded-full bg-l-card px-3.5 py-1.5 text-[0.9rem] font-semibold whitespace-nowrap text-l-ink/80 ring-1 ring-l-ink/8 aria-[current=page]:bg-l-accent aria-[current=page]:text-white aria-[current=page]:ring-l-accent"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </header>
+
+  <div id={drawerId} class="fixed inset-0 z-[55] overflow-y-auto bg-l-bg/97 px-6 pt-24 pb-10 backdrop-blur-xl lg:hidden" data-drawer hidden>
+    <button type="button" class="absolute top-5 left-5 grid size-12 place-items-center rounded-full bg-l-surface" data-drawer-close>
+      <Icon name="close" class="size-6" label="סגירת התפריט" />
+    </button>
+    <nav aria-label="ניווט ראשי">
+      <ul class="grid gap-1" role="list">
+        <li><a href={home} class="l-display block py-1.5 text-[2rem] leading-tight text-l-ink hover:text-l-accent">דף הבית</a></li>
+        {
+          worldNav.map((item) => {
+            const world = worlds.find((candidate) => candidate.id === item.id);
+            return (
+              <li>
+                <a href={item.href} class="flex items-baseline gap-3 py-1.5 text-l-ink hover:text-l-accent">
+                  {world && <span class="text-sm font-semibold text-l-gold">{world.number}</span>}
+                  <span class="l-display text-[2rem] leading-tight">{item.label}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+    <TalProfile variant={10} layout="strip" class="mt-8 rounded-2xl bg-l-surface p-4" />
+  </div>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="border-t border-l-ink/8 bg-l-surface">
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <img src={brand.logo.src} width="300" height="98" alt={brand.name} class="h-14 w-auto" loading="lazy" />
+        <p class="l-display mt-4 max-w-sm text-[1.45rem] leading-snug text-l-ink/80">{brand.tagline}</p>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold tracking-[0.2em] text-l-leaf">ארבעת העולמות</h2>
+        <ul class="mt-4 grid gap-2.5" role="list">
+          {
+            worlds.map((world) => (
+              <li>
+                <a href={world.href} class="hover:text-l-accent">
+                  <span class="text-sm text-l-gold">{world.number}</span> {world.title}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href={`${home}#letters`} class="hover:text-l-accent">המלצות וכתבות</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold tracking-[0.2em] text-l-leaf">יצירת קשר</h2>
+        <ul class="mt-4 grid gap-2.5" role="list">
+          <li><a href={contact.mobileHref} class="hover:text-l-accent" dir="ltr">{contact.mobileDisplay}</a></li>
+          <li><a href={contact.landlineHref} class="hover:text-l-accent" dir="ltr">{contact.landlineDisplay}</a></li>
+          <li><a href={contact.emailHref} class="hover:text-l-accent">{contact.email}</a></li>
+          <li class="text-l-muted">{contact.location}</li>
+          <li><a href={liveHref(sub)} class="hover:text-l-accent">האתר הנוכחי</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="border-t border-l-ink/8 px-5 py-5 pb-28 text-center text-sm text-l-muted lg:pb-24">
+      © {new Date().getFullYear()} טל רז · תכשיט של טיול · גרסה 10 — {variantInfo[10].name} · לבדיקה, לא לאינדוקס
+    </p>
+  </footer>
+
+  <TalProfile variant={10} layout="mini" class="fixed inset-x-3 bottom-3 z-[58] justify-between lg:hidden" />
+
+  <script>
+    // Bring the current world's chip into view in the swipeable row on phones.
+    const row = document.querySelector<HTMLElement>("[data-world-row]");
+    const chip = row?.querySelector<HTMLElement>("[aria-current=page]");
+    if (row && chip) {
+      const rowBox = row.getBoundingClientRect();
+      const chipBox = chip.getBoundingClientRect();
+      row.scrollLeft += chipBox.left + chipBox.width / 2 - (rowBox.left + rowBox.width / 2);
+    }
+  </script>
+</VariantLayout>

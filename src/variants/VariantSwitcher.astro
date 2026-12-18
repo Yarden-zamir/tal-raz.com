@@ -1,9 +1,10 @@
 ---
 /**
  * A floating pill for comparing the variants: it keeps the current page (a tour, the jewelry) across versions. It lists
- * variant 1 and the light batch (SWITCHER_VARIANTS); on an older variant it adds that one, so the current page is marked.
+ * variant 1, the light batch and 10 (SWITCHER_VARIANTS); on an older variant it adds that one, so the current page is
+ * marked. Variant 10's world pages (tours hub, house, consulting) lead to the closest page elsewhere (switchHref).
  */
-import { SWITCHER_VARIANTS, liveHref, variantHref, variantInfo, type VariantId, type VariantSub } from "./shared";
+import { SWITCHER_VARIANTS, liveHref, switchHref, variantInfo, type VariantId, type VariantSub } from "./shared";
 
 interface Props {
   variant: VariantId;
@@ -18,7 +19,7 @@ const listed = SWITCHER_VARIANTS.includes(variant) ? SWITCHER_VARIANTS : [...SWI
   <span class="vswitch-label">גרסה</span>
   {
     listed.map((n) => (
-      <a href={variantHref(n, sub)} aria-current={n === variant ? "page" : undefined} title={`גרסה ${n} — ${variantInfo[n].name}`}>
+      <a href={switchHref(n, sub)} aria-current={n === variant ? "page" : undefined} title={`גרסה ${n} — ${variantInfo[n].name}`}>
         {n}
       </a>
     ))

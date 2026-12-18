@@ -69,7 +69,7 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 | 11 Tour Pages + 3 Walking-Level Pages | `/tours/[slug]/` | `/index.php/<hebrew-tour-slug>` |
 | עורך התוכן ותיבת הפניות (kitshn control) | `/admin/` | — |
 | טיול שנוסף בעורך | `/tours/<slug>/` (served by `404.html`) | — |
-| גרסאות עיצוב לבדיקה (noindex) | `/v/1/` .. `/v/9/`, `/v/<n>/tours/<slug>/`, `/v/<n>/jewelry/` | — |
+| גרסאות עיצוב לבדיקה (noindex) | `/v/1/` .. `/v/10/`, `/v/<n>/tours/<slug>/`, `/v/<n>/jewelry/`, `/v/10/tours/`, `/v/10/house/`, `/v/10/consulting/` | — |
 
 ## Active Site Features (`/_kitshn/sdk.js`)
 
@@ -106,9 +106,9 @@ How the pages render edits:
 - **Service worker** (`src/pages/sw.js.ts` → `/sw.js`): `/_astro/*` and `/images/*` are cache-first in `tal-assets-v1` (capped at 400 entries); public HTML navigations are stale-while-revalidate in `tal-pages-<build>`, keeping only complete, same-origin, non-redirected 200s. Each build changes the version, and `activate` deletes older page caches. Non-GET, cross-origin, `Range` and `text/event-stream` requests, `/_kitshn/*`, `/admin` and `/sw.js` never reach a cache, so sign-in, the Active Site API, live updates and published CMS edits always come from the network. `registerServiceWorker` registers it when the browser is idle after `load`, never on `/admin/`, then asks it to precache the top-level pages unless the visitor saves data.
 - **LCP**: the home page preloads the first hero slide (`preloadImage`), and the slide loads eagerly with `fetchpriority="high"`.
 
-## Review Variants (`/v/1/` .. `/v/9/`)
+## Review Variants (`/v/1/` .. `/v/10/`)
 
-Nine redesigns of the same built content for review, each with a home page, all 14 tour pages and the jewelry gallery. They carry `noindex, nofollow`, stay out of the sitemap, and do not hydrate published CMS edits.
+Ten redesigns of the same built content for review, each with a home page, all 14 tour pages and the jewelry gallery. They carry `noindex, nofollow`, stay out of the sitemap, and do not hydrate published CMS edits.
 
 | Variant | Direction |
 | --- | --- |
@@ -121,11 +121,13 @@ Nine redesigns of the same built content for review, each with a home page, all 
 | `/v/7/` תורמוסים ואור | A panoramic hero, then content beside a sticky profile column with quick tour links on every page |
 | `/v/8/` אבן גיר ורימון | Limestone and pomegranate: a frosted hero bar with Tal, alternating 16:10 photo-essay tours, a host card on every page |
 | `/v/9/` גלריה פנורמית | Gallery minimalism: a hero with a progress bar, a framed profile card on every page, a guide pill in the header (a bottom bar on phones) |
+| `/v/10/` פאזל ארבעת העולמות | A new information architecture: four worlds (tours, the house, tourism consulting, jewelry) as interlocking puzzle pieces under the hero, a top bar that jumps between them, and a page per world |
 
 The light batch (5–9) follows the first review: variant 1's edge-to-edge hero, variant 3's Bellefair and Assistant on light warm palettes, photos that advance on their own, and Tal's profile in the first view of every page. They share `src/variants/light/` (shell, hero, `TalProfile` with one layout per placement, tour and jewelry parts); each `.vN-body` class in `variants.css` sets the palette behind the `l-*` color tokens.
 
 - `src/variants/shared.ts` adds the editorial choices on top of `src/data/*.json`: a cover per tour (photos from related pages for `special-events` and `islam-focus`), filter categories, theme labels and excerpts.
 - `src/variants/variants.css` is their only stylesheet; `global.css` excludes `src/variants` and `src/pages/v` from its Tailwind sources, so the public site's CSS is unchanged.
-- `src/variants/variantBoot.ts` starts the kitshn-cms lightbox, slideshows and YouTube facades, the hero autoplay, the drawer, the filters and the service worker. `VariantSwitcher.astro` lists 1 and 5–9 (plus the current variant on 2–4) and keeps the current tour or the jewelry page when switching versions or returning to the current site.
-- The full-bleed heroes of 1 and 5–9 use `src/variants/heroAutoplay.ts` (`[data-hero-autoplay]`), not kitshn-cms `initSlideshow`: they advance every 4 seconds with a 0.9-second crossfade, and a pointer over the photo does not pause them. Only hovering or focusing the arrows and dots does, a manual step restarts the timer, and a hidden tab stops it. With reduced motion they keep advancing with the fade and without the zoom. The first three slides load eagerly, and each step starts loading the next.
+- `src/variants/variantBoot.ts` starts the kitshn-cms lightbox, slideshows and YouTube facades, the hero autoplay, the drawer, the filters and the service worker. `VariantSwitcher.astro` lists 1 and 5–10 (plus the current variant on 2–4) and keeps the current tour or the jewelry page when switching versions or returning to the current site.
+- Variant 10 (`src/variants/v10/`) reuses the light parts with variant 5's palette. `worlds.ts` defines the four worlds once for the navigation, the puzzle and the footer. `puzzle.ts` computes the interlocking shapes as `objectBoundingBox` clip paths: a 2×2 board from `md` up and notched stacked cards on phones. It adds `/v/10/tours/` (all tours, filters, walking levels, map), `/v/10/house/` (the "our home" text and photos, guest letters, Noam's site, visits) and `/v/10/consulting/` (a draft concept: background and projects from the about page, dashed placeholder cards for the copy Tal will write). From those three pages the switcher leads to the closest page of the other variants (`switchHref`) and of the current site (`liveHref`).
+- The full-bleed heroes of 1 and 5–10 use `src/variants/heroAutoplay.ts` (`[data-hero-autoplay]`), not kitshn-cms `initSlideshow`: they advance every 4 seconds with a 0.9-second crossfade, and a pointer over the photo does not pause them. Only hovering or focusing the arrows and dots does, a manual step restarts the timer, and a hidden tab stops it. With reduced motion they keep advancing with the fade and without the zoom. The first three slides load eagerly, and each step starts loading the next.
 

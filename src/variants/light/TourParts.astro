@@ -10,7 +10,7 @@
 import Icon from "../../components/Icon.astro";
 import VProse from "../VProse.astro";
 import TourCardView from "./TourCard.astro";
-import { contact, photoAlt, vTourHref, variantHref, walkingLevelNote, type TourPageData, type VariantId } from "../shared";
+import { contact, photoAlt, vToursHref, vTourHref, variantHref, walkingLevelNote, type TourPageData, type VariantId } from "../shared";
 import type { Tour } from "../../lib/content";
 
 interface Props {
@@ -34,7 +34,7 @@ const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.ti
       <nav aria-label="פירורי לחם" class="text-sm text-l-muted">
         <a href={variantHref(variant)} class="hover:text-l-accent">דף הבית</a>
         <span aria-hidden="true"> / </span>
-        {parent ? <a href={vTourHref(variant, parent.slug)} class="hover:text-l-accent">{parent.title}</a> : <a href={`${variantHref(variant)}#tours`} class="hover:text-l-accent">טיולים</a>}
+        {parent ? <a href={vTourHref(variant, parent.slug)} class="hover:text-l-accent">{parent.title}</a> : <a href={vToursHref(variant)} class="hover:text-l-accent">טיולים</a>}
       </nav>
       <p class="mt-5 text-sm font-semibold tracking-[0.25em] text-l-leaf">{card.theme}</p>
       <h1 class="l-display mt-1 max-w-4xl text-[2.9rem] leading-[1.04] sm:text-[4.4rem]">{tour.title}</h1>

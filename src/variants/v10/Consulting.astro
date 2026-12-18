@@ -1,0 +1,170 @@
+---
+/**
+ * Variant 10's third world, ייעוץ תיירות: a concept page for the consulting content Tal will write. Its background
+ * comes from her credentials and the about page; the service, workshop and contact sections show the proposed
+ * structure with placeholder lines, marked as a draft.
+ */
+import Shell from "./Shell.astro";
+import Icon from "../../components/Icon.astro";
+import TalProfile from "../light/TalProfile.astro";
+import { about, contact, contactHref, credentials, lupine, variantHref } from "../shared";
+import { waConsulting, worlds } from "./worlds";
+
+const world = worlds.find((candidate) => candidate.id === "consulting");
+const draft = "טיוטת קונספט · התוכן יתווסף בהמשך";
+const ap = about.paragraphs;
+
+/** What the about page already says about Tal's tourism development work. */
+const background = [ap[1], ap[2]].filter((text): text is string => Boolean(text));
+
+/** Regional projects named on the about page. */
+const projects = [
+  { title: "מרבד ירוק ואדי עארה", note: "עמותת תיירות משותפת ליהודים וערבים באזור", text: ap[3] },
+  { title: "דרך הים", note: "אזורי שוויון · עמותת סיכוי", text: ap[4] },
+  { title: "בעמק ובהר", note: "אזורי שוויון · עמותת סיכוי", text: ap[5] },
+];
+
+/** The proposed sections Tal will fill in. */
+const services = [
+  { title: "ייעוץ ליזמים ולעסקי תיירות", hint: "תכנון מוצר, מסלולים וחוויות מבקר" },
+  { title: "פיתוח תיירות אזורית", hint: "מיפוי משאבים, שיתופי פעולה ומיתוג אזורי" },
+  { title: "תיירות קהילתית ומשותפת", hint: "ליווי קבוצות תושבים יהודים וערבים" },
+];
+const workshops = [
+  { title: "סדנאות לרשויות מקומיות", hint: "מבנה, משך וקהל יעד — יפורטו" },
+  { title: "סדנאות לקהילות ולתושבים", hint: "מבנה, משך וקהל יעד — יפורטו" },
+];
+const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
+const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg-l-card p-6";
+---
+
+<Shell sub="consulting/" title={world?.title} description="ייעוץ תיירות ופיתוח אזורי עם טל רז — טיוטת קונספט לבדיקה." preloadImage={lupine.src}>
+  <section class="relative isolate overflow-hidden bg-l-surface">
+    <img src={lupine.src} width={lupine.width ?? undefined} height={lupine.height ?? undefined} alt="שדה תורמוסים בואדי עארה" class="absolute inset-0 -z-10 size-full object-cover object-[50%_60%]" loading="eager" fetchpriority="high" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1630]/80 via-[#2b1630]/35 to-[#2b1630]/10" aria-hidden="true"></div>
+    <div class="mx-auto max-w-6xl px-5 pt-20 pb-12 text-white sm:px-8 sm:pt-28 sm:pb-16">
+      <nav class="text-sm text-white/80" aria-label="פירורי לחם">
+        <a href={variantHref(10)} class="hover:text-white">דף הבית</a>
+        <span aria-hidden="true"> / </span>
+        <span>עולם 03</span>
+      </nav>
+      <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-l-gold px-4 py-1.5 text-sm font-bold text-[#2b1630] shadow-lg">
+        <Icon name="sparkle" class="size-4" />
+        {draft}
+      </p>
+      <h1 class="l-display mt-4 text-[3rem] leading-[1.02] sm:text-[4.6rem]">{world?.title}</h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{world?.subtitle} — מתוך ניסיון של שנים בואדי עארה ותואר שני בפיתוח משאבי תיירות.</p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <TalProfile variant={10} layout="card" class="mb-10 lg:hidden" />
+
+      <aside class="flex gap-3 rounded-2xl bg-l-tint p-4 text-[0.98rem] leading-relaxed text-l-ink/85" aria-label="הערה לבדיקה">
+        <Icon name="sparkle" class="mt-1 size-5 shrink-0 text-l-accent" />
+        <p>זהו מבנה מוצע לעולם הייעוץ. הרקע והפרויקטים לקוחים מדף „מי אני“; הכרטיסים המקווקווים הם מקום לתוכן שטל תכתוב — שירותים, סדנאות ופרטי התקשרות.</p>
+      </aside>
+
+      <section class="mt-12" aria-labelledby="v10-consult-bg">
+        <p class={eyebrow}>הרקע</p>
+        <h2 id="v10-consult-bg" class="l-display mt-2 text-[2.4rem] leading-tight">הדרכה ופיתוח תיירות בדגש חברתי</h2>
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          {credentials.map((item) => <li class:list={["rounded-full px-3 py-1 text-[0.9rem]", item.includes("תיירות") ? "bg-l-accent text-white" : "bg-l-surface text-l-ink/80"]}>{item}</li>)}
+        </ul>
+        <div class="mt-5 grid gap-3 text-[1.06rem] leading-[1.85] text-l-ink/85">
+          {background.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </section>
+
+      <section class="mt-14" aria-labelledby="v10-consult-services">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="v10-consult-services" class="l-display text-[2.3rem] leading-tight">שירותי ייעוץ</h2>
+          <span class="rounded-full bg-l-gold/20 px-3 py-1 text-sm font-semibold text-l-ink/75">מבנה מוצע</span>
+        </div>
+        <ul class="mt-6 grid gap-4 md:grid-cols-3" role="list">
+          {
+            services.map((service, i) => (
+              <li class={placeholder}>
+                <span class="l-display text-[2rem] leading-none text-l-gold">0{i + 1}</span>
+                <h3 class="l-display mt-2 text-[1.5rem] leading-tight">{service.title}</h3>
+                <p class="mt-1 text-sm text-l-muted">{service.hint}</p>
+                <div class="mt-4 grid gap-2" aria-hidden="true">
+                  <span class="h-2.5 rounded-full bg-l-surface" />
+                  <span class="h-2.5 w-11/12 rounded-full bg-l-surface" />
+                  <span class="h-2.5 w-2/3 rounded-full bg-l-surface" />
+                </div>
+                <p class="sr-only">התוכן יתווסף בהמשך.</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="mt-14" aria-labelledby="v10-consult-projects">
+        <p class={eyebrow}>מהניסיון</p>
+        <h2 id="v10-consult-projects" class="l-display mt-2 text-[2.3rem] leading-tight">פרויקטים אזוריים</h2>
+        <ul class="mt-6 grid gap-4" role="list">
+          {
+            projects.map((project) => (
+              <li class="grid gap-3 rounded-[1.5rem] bg-l-surface p-6 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8">
+                <div>
+                  <h3 class="l-display text-[1.6rem] leading-tight text-l-accent">{project.title}</h3>
+                  <p class="mt-1 text-sm font-semibold text-l-leaf">{project.note}</p>
+                </div>
+                <p class="leading-[1.8] text-l-ink/85">{project.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="mt-14" aria-labelledby="v10-consult-workshops">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="v10-consult-workshops" class="l-display text-[2.3rem] leading-tight">סדנאות לרשויות וקהילות</h2>
+          <span class="rounded-full bg-l-gold/20 px-3 py-1 text-sm font-semibold text-l-ink/75">מבנה מוצע</span>
+        </div>
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2" role="list">
+          {
+            workshops.map((workshop) => (
+              <li class:list={[placeholder, "flex gap-4"]}>
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-l-tint text-l-accent"><Icon name="users" class="size-6" /></span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="l-display text-[1.5rem] leading-tight">{workshop.title}</h3>
+                  <p class="mt-1 text-sm text-l-muted">{workshop.hint}</p>
+                  <div class="mt-4 grid gap-2" aria-hidden="true">
+                    <span class="h-2.5 rounded-full bg-l-surface" />
+                    <span class="h-2.5 w-3/4 rounded-full bg-l-surface" />
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="relative isolate mt-14 overflow-hidden rounded-[1.75rem] bg-l-tint px-6 py-12 text-center sm:px-10" aria-labelledby="v10-consult-contact">
+        <img src={lupine.src} width={lupine.width ?? undefined} height={lupine.height ?? undefined} alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover opacity-25" />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-b from-l-bg/70 to-l-tint/85" aria-hidden="true"></div>
+        <p class={eyebrow}>שיחת היכרות</p>
+        <h2 id="v10-consult-contact" class="l-display mt-2 text-[2.4rem] leading-tight text-l-accent sm:text-[3rem]">רוצים לפתח תיירות באזור שלכם?</h2>
+        <p class="mx-auto mt-2 max-w-xl text-l-ink/80">ספרו לטל על הרשות, הקהילה או היוזמה — ונקבע שיחה.</p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+          <a href={waConsulting} target="_blank" rel="noopener" class="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-whatsapp-ink hover:brightness-105">
+            <Icon name="whatsapp" class="size-5" />
+            וואטסאפ לטל
+          </a>
+          <a href={contact.emailHref} class="inline-flex h-12 items-center gap-2 rounded-full bg-l-card px-6 font-semibold text-l-accent ring-1 ring-l-accent/20">
+            <Icon name="mail" class="size-5" />
+            {contact.email}
+          </a>
+          <a href={contactHref("ייעוץ תיירות")} class="inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold text-l-ink ring-1 ring-l-ink/25 hover:bg-l-card">טופס פנייה</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="max-lg:hidden lg:sticky lg:top-24 lg:self-start">
+      <TalProfile variant={10} layout="card" />
+    </div>
+  </div>
+</Shell>

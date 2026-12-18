@@ -1,5 +1,5 @@
 /*
- * The one stylesheet of the review variants at /v/1/ .. /v/9/. Each variant has its own palette and fonts below;
+ * The one stylesheet of the review variants at /v/1/ .. /v/10/. Each variant has its own palette and fonts below;
  * the markup in src/variants/v<N>/ picks them. The public site keeps src/styles/global.css.
  */
 @import "tailwindcss" source(none);
@@ -151,6 +151,21 @@
   --l-rose: #b54638;
   --l-ink: #1e1b1d;
   --l-muted: #5e585b;
+}
+
+/* 10 — פאזל ארבעת העולמות: variant 5's alabaster, linen, plum, olive and champagne gold. */
+.v10-body {
+  --l-bg: #faf7f2;
+  --l-card: #fffdf9;
+  --l-surface: #f2ece1;
+  --l-tint: #f1e9f1;
+  --l-accent: #5a0165;
+  --l-accent-deep: #3f0047;
+  --l-leaf: #5d6b42;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #1f1a1c;
+  --l-muted: #5f5658;
 }
 
 :root {
@@ -560,5 +575,305 @@
 
   .v3-spot {
     background: radial-gradient(closest-side, rgb(255 244 220 / 0.14), rgb(255 244 220 / 0));
+  }
+
+  /* 10 — the four-world puzzle (Puzzle.astro, puzzle.ts). Phones stack notched cards; md and up lay a 2×2 board. */
+  .pz {
+    position: relative;
+  }
+
+  .pz-board {
+    position: relative;
+  }
+
+  .pz-piece {
+    position: relative;
+    aspect-ratio: var(--pz-aspect);
+    margin-bottom: var(--pz-overlap);
+  }
+
+  .pz-piece:hover,
+  .pz-piece:focus-within {
+    z-index: 2;
+  }
+
+  .pz-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    filter: drop-shadow(0 14px 20px rgb(43 22 48 / 0.2));
+    transition:
+      transform 0.5s var(--ease-soft),
+      filter 0.5s var(--ease-soft);
+  }
+
+  .pz-link:focus-visible {
+    outline: none;
+  }
+
+  .pz-shape {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--l-surface);
+    clip-path: var(--pz-clip-stack);
+  }
+
+  .pz-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.1s var(--ease-soft);
+  }
+
+  .pz-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(43 22 48 / 0.88), rgb(43 22 48 / 0.62) 38%, rgb(43 22 48 / 0.18) 66%, rgb(43 22 48 / 0) 84%);
+  }
+
+  .pz-seam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pz-seam path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.3s;
+  }
+
+  /* Each stroke is half clipped by its own piece: 2.5px of ivory at the edge, then a band of gold. */
+  .pz-seam-gold {
+    stroke: var(--l-gold);
+    stroke-width: 9px;
+    stroke-opacity: 0.8;
+  }
+
+  .pz-seam-ivory {
+    stroke: var(--l-bg);
+    stroke-width: 5px;
+  }
+
+  .pz-seam-board {
+    display: none;
+  }
+
+  .pz-face {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--pz-stack-face);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem 1.3rem 1.4rem;
+  }
+
+  .pz-text {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .pz-eyebrow {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgb(255 255 255 / 0.92);
+    text-shadow: 0 1px 10px rgb(43 22 48 / 0.6);
+  }
+
+  .pz-number {
+    font-family: var(--font-bellefair);
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+    color: var(--l-gold);
+  }
+
+  .pz-title {
+    font-size: 2.15rem;
+    line-height: 1.04;
+    text-shadow: 0 2px 18px rgb(43 22 48 / 0.35);
+  }
+
+  .pz-subtitle {
+    overflow: hidden;
+    font-size: 0.98rem;
+    color: rgb(255 255 255 / 0.92);
+    text-shadow: 0 1px 10px rgb(43 22 48 / 0.6);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pz-cta {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    margin-top: 0.6rem;
+    padding-inline: 1.05rem;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.95);
+    color: var(--l-accent);
+    font-size: 0.92rem;
+    font-weight: 700;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  .pz-badge {
+    position: absolute;
+    top: 1.1rem;
+    inset-inline-start: 1.2rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: var(--l-gold);
+    color: #2b1630;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    box-shadow: 0 6px 16px -6px rgb(43 22 48 / 0.5);
+  }
+
+  .pz-medallion {
+    display: none;
+  }
+
+  .pz-link:hover,
+  .pz-link:focus-visible {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 26px 28px rgb(43 22 48 / 0.32));
+  }
+
+  .pz-link:hover .pz-photo,
+  .pz-link:focus-visible .pz-photo {
+    transform: scale(1.07);
+  }
+
+  .pz-link:hover .pz-cta,
+  .pz-link:focus-visible .pz-cta {
+    background: var(--l-accent);
+    color: #fff;
+  }
+
+  .pz-link:focus-visible .pz-seam-gold {
+    stroke: var(--l-accent);
+    stroke-opacity: 1;
+    stroke-width: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pz-link,
+    .pz-photo {
+      transition: none;
+    }
+
+    .pz-link:hover,
+    .pz-link:focus-visible {
+      transform: none;
+    }
+
+    .pz-link:hover .pz-photo,
+    .pz-link:focus-visible .pz-photo {
+      transform: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .pz-board {
+      aspect-ratio: var(--pz-board);
+    }
+
+    .pz-piece {
+      position: absolute;
+      left: var(--pz-left);
+      top: var(--pz-top);
+      width: var(--pz-width);
+      height: var(--pz-height);
+      margin: 0;
+      aspect-ratio: auto;
+    }
+
+    .pz-shape {
+      clip-path: var(--pz-clip-board);
+    }
+
+    .pz-scrim {
+      background: linear-gradient(to top, rgb(43 22 48 / 0.86), rgb(43 22 48 / 0.5) 34%, rgb(43 22 48 / 0) 68%);
+    }
+
+    .pz-seam-board {
+      display: block;
+    }
+
+    .pz-seam-stack {
+      display: none;
+    }
+
+    .pz-face {
+      inset-inline: auto;
+      left: var(--pz-face-left);
+      top: var(--pz-face-top);
+      width: var(--pz-face-width);
+      height: var(--pz-face-height);
+      padding: clamp(1.25rem, 2.3vw, 2.1rem);
+    }
+
+    /* The top-left piece takes a tab on its inner (start) edge: keep its text clear of it. */
+    .pz-piece[data-quadrant="top-left"] .pz-face {
+      padding-inline-start: 15%;
+    }
+
+    .pz-title {
+      font-size: clamp(1.85rem, 3vw, 2.9rem);
+    }
+
+    .pz-subtitle {
+      font-size: clamp(0.92rem, 1.15vw, 1.06rem);
+    }
+
+    .pz-medallion {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 3.1rem;
+      height: 3.1rem;
+      translate: -50% -50%;
+      border-radius: 999px;
+      background: var(--l-bg);
+      color: var(--l-accent);
+      box-shadow:
+        0 0 0 2px var(--l-gold),
+        0 10px 22px -10px rgb(43 22 48 / 0.6);
+      pointer-events: none;
+    }
+  }
+
+  /* 10 — Tal's mini profile is pinned to the bottom on phones; the switcher sits above it. The header is two rows. */
+  @media (max-width: 1023.98px) {
+    .v10-body {
+      --vswitch-bottom: 84px;
+    }
+
+    html:has(.v10-body) {
+      scroll-padding-top: 8rem;
+    }
   }
 }

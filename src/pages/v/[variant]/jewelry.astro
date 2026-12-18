@@ -10,6 +10,7 @@ import V6Jewelry from "../../../variants/v6/JewelryPage.astro";
 import V7Jewelry from "../../../variants/v7/JewelryPage.astro";
 import V8Jewelry from "../../../variants/v8/JewelryPage.astro";
 import V9Jewelry from "../../../variants/v9/JewelryPage.astro";
+import V10Jewelry from "../../../variants/v10/JewelryPage.astro";
 
 export const getStaticPaths = (() =>
   VARIANTS.map((variant) => ({ params: { variant: String(variant) }, props: { variant } }))) satisfies GetStaticPaths;
@@ -28,6 +29,7 @@ const pages: Record<VariantId, typeof V1Jewelry> = {
   7: V7Jewelry,
   8: V8Jewelry,
   9: V9Jewelry,
+  10: V10Jewelry,
 };
 const Page = pages[Astro.props.variant];
 ---

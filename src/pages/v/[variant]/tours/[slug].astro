@@ -11,6 +11,7 @@ import V6Tour from "../../../../variants/v6/TourPage.astro";
 import V7Tour from "../../../../variants/v7/TourPage.astro";
 import V8Tour from "../../../../variants/v8/TourPage.astro";
 import V9Tour from "../../../../variants/v9/TourPage.astro";
+import V10Tour from "../../../../variants/v10/TourPage.astro";
 
 export const getStaticPaths = (() =>
   VARIANTS.flatMap((variant) =>
@@ -33,6 +34,7 @@ const pages: Record<VariantId, typeof V1Tour> = {
   7: V7Tour,
   8: V8Tour,
   9: V9Tour,
+  10: V10Tour,
 };
 const Page = pages[variant];
 ---

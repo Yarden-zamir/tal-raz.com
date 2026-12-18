@@ -1,5 +1,5 @@
 /**
- * Shared data for the review variants at /v/1/ .. /v/9/. Every variant renders the same built content from
+ * Shared data for the review variants at /v/1/ .. /v/10/. Every variant renders the same built content from
  * src/data/*.json; this module adds only the editorial choices the variants need on top of it: a cover photo per
  * tour (including the two tours without photos of their own), tour categories for the filters, short excerpts, the
  * sharpest landscape photos for full-bleed heroes, and the variant routes.
@@ -21,7 +21,7 @@ import {
   type Tour,
 } from "../lib/data";
 
-export const VARIANTS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+export const VARIANTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export type VariantId = (typeof VARIANTS)[number];
 
 export const variantInfo: Record<VariantId, { name: string; mood: string }> = {
@@ -34,19 +34,40 @@ export const variantInfo: Record<VariantId, { name: string; mood: string }> = {
   7: { name: "תורמוסים ואור", mood: "עמודת פרופיל קבועה" },
   8: { name: "אבן גיר ורימון", mood: "סיפור ומסע" },
   9: { name: "גלריה פנורמית", mood: "מדריכה לצדך" },
+  10: { name: "פאזל ארבעת העולמות", mood: "ארבעה עולמות" },
 };
 
-/** The variants the switcher lists: the favorite of the first review and the light batch built from its feedback. */
-export const SWITCHER_VARIANTS: readonly VariantId[] = [1, 5, 6, 7, 8, 9];
+/** The variants the switcher lists: the favorite of the first review, the light batch built from its feedback, and 10. */
+export const SWITCHER_VARIANTS: readonly VariantId[] = [1, 5, 6, 7, 8, 9, 10];
 
-/** The page below a variant root: "" (home), "jewelry/" or "tours/<slug>/". */
-export type VariantSub = "" | "jewelry/" | `tours/${string}/`;
+/** The pages only variant 10 has: the tours hub and the house and consulting worlds. */
+export type WorldSub = "tours/" | "house/" | "consulting/";
+
+/** The page below a variant root: "" (home), "jewelry/", "tours/<slug>/" or one of variant 10's world pages. */
+export type VariantSub = "" | "jewelry/" | `tours/${string}/` | WorldSub;
 
 export const variantHref = (variant: VariantId, sub: VariantSub = ""): string => `/v/${variant}/${sub}`;
 export const vTourHref = (variant: VariantId, slug: string): string => variantHref(variant, `tours/${slug}/`);
 export const vJewelryHref = (variant: VariantId): string => variantHref(variant, "jewelry/");
+/** All the tours: variant 10's hub page, the #tours section of the other home pages. */
+export const vToursHref = (variant: VariantId): string => (variant === 10 ? variantHref(10, "tours/") : `${variantHref(variant)}#tours`);
+
+/** The closest page on another variant: variant 10's world pages fall back to that variant's home page section. */
+export function switchHref(target: VariantId, sub: VariantSub): string {
+  if (target === 10) return variantHref(10, sub);
+  if (sub === "tours/") return vToursHref(target);
+  if (sub === "house/") return `${variantHref(target)}#about`;
+  if (sub === "consulting/") return variantHref(target);
+  return variantHref(target, sub);
+}
+
 /** The same page on the current site. */
-export const liveHref = (sub: VariantSub): string => `/${sub}`;
+export function liveHref(sub: VariantSub): string {
+  if (sub === "tours/") return "/";
+  if (sub === "house/") return "/our-home/";
+  if (sub === "consulting/") return "/about/";
+  return `/${sub}`;
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Tours
@@ -252,7 +273,7 @@ export const talCloseUp: ImageAsset = photoBySrc(
 export const talBlossom: ImageAsset = heroSlides[6] ?? talCloseUp;
 
 /**
- * The full-bleed hero of the light variants (/v/5/ .. /v/9/): the lupine field first, then the walks, the workshops,
+ * The full-bleed hero of the light variants (/v/5/ .. /v/10/): the lupine field first, then the walks, the workshops,
  * Tal guiding and the spring bloom. Mixes the home slides with the widest tour photos, skipping scanned letters.
  */
 export const panoramaSlides: ImageAsset[] = [
