@@ -4,6 +4,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { site, pages } from "../lib/data";
+import { speculationRules } from "../lib/speed";
 
 interface Props {
   /** The page name; the brand is appended. Omit on the home page. */
@@ -12,9 +13,11 @@ interface Props {
   activeTour?: string | undefined;
   image?: string | undefined;
   noindex?: boolean;
+  /** The page's largest image (the home hero's first slide), fetched before the stylesheet discovers it. */
+  preloadImage?: string | undefined;
 }
 
-const { title, description, activeTour, image, noindex = false } = Astro.props;
+const { title, description, activeTour, image, noindex = false, preloadImage } = Astro.props;
 const { brand, contact } = site;
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
@@ -63,7 +66,9 @@ const jsonLd = {
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap"
     />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preload" as="image" href={brand.backdrop.src} fetchpriority="low" />
+    <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>

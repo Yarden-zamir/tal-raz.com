@@ -1,0 +1,105 @@
+---
+/** Variant 2 — תורמוסים ואומנות: the original lupine, parchment and plum, rebuilt photo-first. */
+import VariantLayout from "../VariantLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { brand, contact, homeAnchors, liveHref, variantHref, vJewelryHref, waBooking, type VariantSub } from "../shared";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+const home = variantHref(2);
+const fonts = ["Frank Ruhl Libre:wght@500;700;900", "Heebo:wght@400;500;700", "Amatic SC:wght@700"];
+const navHref = (id: string) => (id === "jewelry" ? vJewelryHref(2) : `${home}#${id}`);
+---
+
+<VariantLayout
+  variant={2}
+  sub={sub}
+  title={title}
+  description={description}
+  fonts={fonts}
+  themeColor="#5A0165"
+  bodyClass="bg-v2-parchment font-heebo text-v2-ink [--v-focus:#7b2486] [--vp-accent:#5a0165] [--vp-accent-2:#6e7c52] [--vp-lead-font:var(--font-frank)] [--vp-route-bg:#f7f3e7]"
+  preloadImage={preloadImage}
+>
+  <a href="#main" class="sr-only z-[70] rounded-md bg-v2-plum px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3">דילוג לתוכן</a>
+
+  <div class="bg-v2-plum text-[0.85rem] text-white/90">
+    <div class="mx-auto flex h-9 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <span class="truncate max-sm:hidden">{contact.location}</span>
+      <span class="flex items-center gap-4">
+        <a href={contact.mobileHref} dir="ltr" class="hover:text-white hover:underline">{contact.mobileDisplay}</a>
+        <a href={contact.emailHref} class="hover:text-white hover:underline max-sm:hidden">{contact.email}</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-50 border-b border-v2-sage/25 bg-v2-parchment/92 backdrop-blur-md">
+    <div class="mx-auto flex h-[4.5rem] max-w-6xl items-center gap-4 px-4 sm:px-6">
+      <a href={home} class="shrink-0" aria-label={`${brand.name} — דף הבית של גרסה 2`}>
+        <img src={brand.logo.src} width="300" height="98" alt="" class="h-12 w-auto sm:h-[3.4rem]" />
+      </a>
+      <nav class="ms-auto hidden lg:block" aria-label="ניווט ראשי">
+        <ul class="flex items-center gap-0.5 text-[0.98rem] font-medium" role="list">
+          {
+            homeAnchors.map((item) => (
+              <li>
+                <a href={navHref(item.id)} class="rounded-md px-3 py-2 text-v2-ink transition-colors hover:bg-v2-plum hover:text-white">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a
+        href={waBooking}
+        target="_blank"
+        rel="noopener"
+        class="ms-auto inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-medium text-whatsapp-ink shadow-sm hover:brightness-105 lg:ms-2"
+      >
+        <Icon name="whatsapp" class="size-5" />
+        <span>וואטסאפ</span>
+      </a>
+      <button type="button" class="grid size-11 shrink-0 place-items-center rounded-md bg-v2-plum text-white lg:hidden" aria-expanded="false" aria-controls="v2-drawer" data-drawer-toggle>
+        <Icon name="menu" class="size-6" label="תפריט" />
+      </button>
+    </div>
+  </header>
+
+  <div id="v2-drawer" class="fixed inset-0 z-[55] flex flex-col bg-v2-plum text-white lg:hidden" data-drawer hidden>
+    <div class="v2-meadow flex h-36 shrink-0 items-start justify-between p-4">
+      <span class="font-amatic text-4xl text-white drop-shadow">תכשיט של טיול</span>
+      <button type="button" class="grid size-11 place-items-center rounded-md bg-white/90 text-v2-plum" data-drawer-close>
+        <Icon name="close" class="size-6" label="סגירת התפריט" />
+      </button>
+    </div>
+    <nav class="overflow-y-auto px-6 py-6" aria-label="ניווט ראשי">
+      <ul class="grid gap-1 text-2xl font-medium" role="list">
+        {homeAnchors.map((item) => <li><a href={navHref(item.id)} class="block border-b border-white/15 py-3">{item.label}</a></li>)}
+      </ul>
+      <a href={contact.mobileHref} dir="ltr" class="mt-6 block text-lg text-white/85">{contact.mobileDisplay}</a>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="bg-v2-plum text-white">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-6 text-center sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-4">
+      <span class="font-bold">טל רז · תכשיט של טיול</span>
+      <a href={contact.landlineHref} dir="ltr" class="hover:underline">{contact.landlineDisplay}</a>
+      <a href={contact.mobileHref} dir="ltr" class="hover:underline">{contact.mobileDisplay}</a>
+      <a href={contact.emailHref} class="text-[#e3d3ff] hover:underline">{contact.email}</a>
+    </div>
+    <p class="border-t border-white/10 px-4 py-3 pb-20 text-center text-xs text-white/60">
+      © {new Date().getFullYear()} טל רז · {contact.location} · גרסת עיצוב לבדיקה · <a href={liveHref(sub)} class="underline">האתר הנוכחי</a>
+    </p>
+  </footer>
+</VariantLayout>

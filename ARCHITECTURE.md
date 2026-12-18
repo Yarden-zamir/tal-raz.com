@@ -69,6 +69,7 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 | 11 Tour Pages + 3 Walking-Level Pages | `/tours/[slug]/` | `/index.php/<hebrew-tour-slug>` |
 | עורך התוכן ותיבת הפניות (kitshn control) | `/admin/` | — |
 | טיול שנוסף בעורך | `/tours/<slug>/` (served by `404.html`) | — |
+| גרסאות עיצוב לבדיקה (noindex) | `/v/1/` .. `/v/4/`, `/v/<n>/tours/<slug>/`, `/v/<n>/jewelry/` | — |
 
 ## Active Site Features (`/_kitshn/sdk.js`)
 
@@ -97,3 +98,26 @@ How the pages render edits:
 - `src/lib/content.ts` holds the rules both sides share: jewelry labels and order links, alt texts, gallery tilts and the prose blocks.
 - A tour added in the editor has no built page. The recipe serves `404.html` for missed addresses (`spa.fallback`), and on `/tours/<slug>/` that page renders the tour from the published content. Missed addresses therefore answer 200 with a `noindex` page.
 - `src/scripts/cmsBoot.ts` is the one client entry of every public page: widgets, `hydrateCms`, then a lazy `initCmsEditor`.
+
+## Navigation Speed
+
+- **Prefetch**: `astro.config.mjs` prefetches every same-site link on hover or focus (`prefetchAll`, `hover`). `markNoPrefetch` (`src/lib/speed.ts`) marks links to `/admin` and `/_kitshn/`, including the ones the CMS toolbar adds.
+- **Speculation Rules**: `BaseLayout.astro` and the variant layout emit `<script type="speculationrules">` from `speculationRules`: prerender on moderate intent and prefetch on pointer down for `/*`, never `/admin`, `/_kitshn/*`, `/sw.js`, `[data-no-prerender]` or `[download]`. `/admin/` has no rules.
+- **Service worker** (`src/pages/sw.js.ts` → `/sw.js`): `/_astro/*` and `/images/*` are cache-first in `tal-assets-v1` (capped at 400 entries); public HTML navigations are stale-while-revalidate in `tal-pages-<build>`, keeping only complete, same-origin, non-redirected 200s. Each build changes the version, and `activate` deletes older page caches. Non-GET, cross-origin, `Range` and `text/event-stream` requests, `/_kitshn/*`, `/admin` and `/sw.js` never reach a cache, so sign-in, the Active Site API, live updates and published CMS edits always come from the network. `registerServiceWorker` registers it when the browser is idle after `load`, never on `/admin/`, then asks it to precache the top-level pages unless the visitor saves data.
+- **LCP**: the home page preloads the first hero slide (`preloadImage`), and the slide loads eagerly with `fetchpriority="high"`.
+
+## Review Variants (`/v/1/` .. `/v/4/`)
+
+Four redesigns of the same built content for review, each with a home page, all 14 tour pages and the jewelry gallery. They carry `noindex, nofollow`, stay out of the sitemap, and do not hydrate published CMS edits.
+
+| Variant | Direction |
+| --- | --- |
+| `/v/1/` אור וואדי | Sunlit editorial magazine: full-bleed hero, bento tour grid, Frank Ruhl Libre and Heebo |
+| `/v/2/` תורמוסים ואומנות | The original lupine, parchment and plum, rebuilt photo-first with category tabs and polaroids |
+| `/v/3/` גלריה וסטודיו | Dark atelier: framed hero with a filmstrip, photo essays, jewelry on velvet, Bellefair and Assistant |
+| `/v/4/` חוויית טיול | Airy mobile-first boutique: photo collage, searchable experience cards, swipe carousels, sticky WhatsApp bar, Rubik |
+
+- `src/variants/shared.ts` adds the editorial choices on top of `src/data/*.json`: a cover per tour (photos from related pages for `special-events` and `islam-focus`), filter categories, theme labels and excerpts.
+- `src/variants/variants.css` is their only stylesheet; `global.css` excludes `src/variants` and `src/pages/v` from its Tailwind sources, so the public site's CSS is unchanged.
+- `src/variants/variantBoot.ts` starts the kitshn-cms lightbox, slideshows and YouTube facades, the drawer, the filters and the service worker. `VariantSwitcher.astro` keeps the current tour or the jewelry page when switching versions or returning to the current site.
+

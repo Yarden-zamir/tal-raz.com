@@ -1,0 +1,386 @@
+---
+import Shell from "./Shell.astro";
+import Icon from "../../components/Icon.astro";
+import YouTube from "../YouTube.astro";
+import {
+  about,
+  allPieces,
+  brand,
+  contact,
+  credentials,
+  heroSlides,
+  home,
+  housePhotos,
+  mainTourCards,
+  mapImage,
+  ourHome,
+  press,
+  recommendations,
+  talCloseUp,
+  tourGallery,
+  vJewelryHref,
+  vTourHref,
+  waBooking,
+  walkingCards,
+  type TourCard,
+} from "../shared";
+
+const [headline, subline] = brand.tagline.split(" — ");
+const essayOrder = ["ramadan-nights", "nature-and-encounters", "jewelry-workshop", "cooking-in-nature", "womens-perspective"];
+const essays = essayOrder
+  .map((slug) => mainTourCards.find((card) => card.tour.slug === slug))
+  .filter((card): card is TourCard => Boolean(card));
+const rest = mainTourCards.filter((card) => !essayOrder.includes(card.tour.slug));
+const thumbs = (card: TourCard) => tourGallery(card.tour, []).photos.slice(1, 3);
+const pad = (n: number) => String(n).padStart(2, "0");
+const atelier = allPieces.slice(0, 12);
+const shownLetters = 12;
+---
+
+<Shell sub="" preloadImage={heroSlides[0]?.src}>
+  <!-- Hero: a spot-lit framed slideshow on a dark wall, with a filmstrip of all eight slides. -->
+  <section class="v3-grain relative overflow-hidden" aria-labelledby="v3-hero-title">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 pb-8 sm:px-8 lg:min-h-[calc(100svh-9rem)] lg:grid-cols-[5fr_7fr] lg:pt-14">
+      <div>
+        <p class="text-[0.75rem] tracking-[0.45em] text-v3-gold">קציר · ואדי עארה · רכס הר אמיר</p>
+        <h1 id="v3-hero-title" class="mt-5 font-bellefair text-[3rem] leading-[1.02] text-v3-gallery sm:text-[4.4rem] lg:text-[5rem]">{headline}</h1>
+        <p class="mt-4 font-bellefair text-[1.6rem] leading-snug text-v3-gold-soft">{subline}</p>
+        <p class="mt-6 max-w-md text-[1.05rem] leading-[1.85] font-light text-v3-stone/80">{home.introParagraphs[1]} {home.introParagraphs[2]}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#tours" class="inline-flex h-12 items-center gap-2 bg-v3-gold px-6 font-semibold text-v3-night transition-colors hover:bg-v3-gold-soft">
+            לתערוכת הטיולים
+            <Icon name="arrow-left" class="size-5" />
+          </a>
+          <a href={vJewelryHref(3)} class="inline-flex h-12 items-center gap-2 border border-white/25 px-6 text-v3-gallery transition-colors hover:border-v3-gold hover:text-v3-gold">
+            <Icon name="gem" class="size-5" />
+            האטלייה
+          </a>
+        </div>
+      </div>
+
+      <figure class="relative m-0">
+        <div class="v3-spot pointer-events-none absolute -inset-x-10 -top-24 h-72" aria-hidden="true"></div>
+        <div class="relative bg-[#0d080f] p-2.5 shadow-[0_50px_90px_-30px_rgb(0_0_0/0.9)] ring-1 ring-v3-gold/25 sm:p-4">
+          <div id="v3-hero" class="aspect-[51/32] overflow-hidden" data-slideshow data-interval="6000" aria-label="תצלומים מואדי עארה">
+            {
+              heroSlides.map((slide, i) => (
+                <figure class:list={["absolute inset-0 m-0", i === 0 && "is-active"]} data-slide>
+                  <img
+                    src={slide.src}
+                    width={slide.width ?? undefined}
+                    height={slide.height ?? undefined}
+                    alt={slide.alt ?? ""}
+                    class="size-full object-cover"
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchpriority={i === 0 ? "high" : undefined}
+                    decoding={i === 0 ? "sync" : "async"}
+                  />
+                </figure>
+              ))
+            }
+            <div data-slide-dots hidden></div>
+            <button type="button" class="absolute start-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center bg-black/45 text-white backdrop-blur hover:bg-black/70" data-slide-prev>
+              <Icon name="chevron-right" class="size-5" label="התצלום הקודם" />
+            </button>
+            <button type="button" class="absolute end-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center bg-black/45 text-white backdrop-blur hover:bg-black/70" data-slide-next>
+              <Icon name="chevron-left" class="size-5" label="התצלום הבא" />
+            </button>
+          </div>
+        </div>
+        <figcaption class="mt-3 flex items-baseline justify-between gap-4 text-sm text-v3-stone/60">
+          <span><span class="text-v3-gold">ואדי עארה</span> · סדרה של {heroSlides.length} תצלומים</span>
+          <span class="tracking-[0.2em]">טל רז</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-5 pb-12 sm:px-8">
+      <div class="v3-hairline"></div>
+      <ul class="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1" role="list" aria-label="כל התצלומים">
+        {
+          heroSlides.map((slide, i) => (
+            <li class="shrink-0">
+              <button
+                type="button"
+                class="block w-24 opacity-55 ring-1 ring-white/10 transition-[opacity,box-shadow] hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-v3-gold sm:w-28"
+                data-slide-goto={i}
+                data-for="v3-hero"
+                aria-label={`תצלום ${i + 1}: ${slide.alt ?? ""}`}
+              >
+                <img src={slide.src} width={slide.width ?? undefined} height={slide.height ?? undefined} alt="" loading="lazy" class="aspect-[51/32] w-full object-cover" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Tours as photo essays: large photographs, alternating sides. -->
+  <section id="tours" class="py-20 sm:py-28" aria-labelledby="v3-tours">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <p class="text-[0.75rem] tracking-[0.45em] text-v3-gold">התערוכה</p>
+      <h2 id="v3-tours" class="mt-3 font-bellefair text-[2.8rem] leading-tight sm:text-[3.8rem]">טיולים, מפגשים וסדנאות</h2>
+      <p class="mt-3 max-w-2xl text-lg font-light text-v3-stone/75">{home.introParagraphs[0]}</p>
+    </div>
+
+    <ol class="mx-auto mt-16 grid max-w-7xl gap-20 px-5 sm:gap-28 sm:px-8" role="list">
+      {
+        essays.map((card, i) => (
+          <li class:list={["grid items-center gap-8 md:gap-14", i % 2 === 1 ? "md:grid-cols-[2fr_3fr]" : "md:grid-cols-[3fr_2fr]"]}>
+            <a href={vTourHref(3, card.tour.slug)} class:list={["group block", i % 2 === 1 && "md:order-2"]}>
+              <span class="block overflow-hidden ring-1 ring-white/10">
+                <img src={card.cover.src} width={card.cover.width ?? undefined} height={card.cover.height ?? undefined} alt={card.coverAlt} loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.04]" />
+              </span>
+              {thumbs(card).length > 0 && (
+                <span class="mt-3 grid grid-cols-2 gap-3">
+                  {thumbs(card).map((photo) => (
+                    <img src={photo.src} width={photo.width ?? undefined} height={photo.height ?? undefined} alt="" loading="lazy" decoding="async" class="aspect-[16/9] w-full object-cover opacity-80 ring-1 ring-white/10 transition-opacity group-hover:opacity-100" />
+                  ))}
+                </span>
+              )}
+            </a>
+            <div>
+              <span class="font-bellefair text-[4.5rem] leading-none text-v3-gold/80">{pad(i + 1)}</span>
+              <p class="mt-4 text-[0.75rem] tracking-[0.4em] text-v3-gold">{card.theme}</p>
+              <h3 class="mt-2 font-bellefair text-[2.4rem] leading-tight sm:text-[2.9rem]">{card.tour.title}</h3>
+              {card.tagline && <p class="mt-2 font-bellefair text-xl text-v3-gold-soft">{card.tagline}</p>}
+              <p class="mt-4 leading-[1.85] font-light text-v3-stone/80">{card.excerpt}</p>
+              <div class="mt-6 flex items-center gap-5">
+                <a href={vTourHref(3, card.tour.slug)} class="inline-flex items-center gap-2 border-b border-v3-gold pb-1 font-semibold text-v3-gold hover:text-v3-gold-soft">
+                  לסיור המלא
+                  <Icon name="arrow-left" class="size-4" />
+                </a>
+                <span class="text-sm text-v3-stone/55">{card.borrowed ? "תצלום מהאזור" : `${card.photoCount} תצלומים`}</span>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <ul class="mx-auto mt-28 grid max-w-7xl gap-5 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-3" role="list">
+      {
+        rest.map((card, i) => (
+          <li>
+            <a href={vTourHref(3, card.tour.slug)} class="group relative block aspect-[4/5] overflow-hidden bg-v3-velvet ring-1 ring-white/10">
+              <img src={card.cover.src} width={card.cover.width ?? undefined} height={card.cover.height ?? undefined} alt={card.coverAlt} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-105" />
+              <span class="absolute inset-0 bg-gradient-to-t from-v3-night via-v3-night/30 to-transparent" aria-hidden="true" />
+              <span class="absolute inset-x-0 bottom-0 p-6">
+                <span class="font-bellefair text-3xl text-v3-gold/80">{pad(essays.length + i + 1)}</span>
+                <span class="mt-1 block text-[0.7rem] tracking-[0.4em] text-v3-gold">{card.theme}</span>
+                <span class="mt-1 block font-bellefair text-[2rem] leading-tight text-v3-gallery">{card.tour.title}</span>
+                <span class="mt-2 line-clamp-2 block text-sm font-light text-v3-stone/75">{card.tagline || card.excerpt}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
+      <div class="v3-hairline"></div>
+      <div class="mt-8 grid gap-6 md:grid-cols-[1fr_3fr] md:items-center">
+        <h3 class="font-bellefair text-[1.9rem]">דרגות הליכה</h3>
+        <ul class="grid gap-4 sm:grid-cols-3" role="list">
+          {
+            walkingCards.map((card, i) => (
+              <li>
+                <a href={vTourHref(3, card.tour.slug)} class="group flex items-center gap-4 border border-v3-gold/25 p-3 transition-colors hover:border-v3-gold">
+                  <img src={card.cover.src} width={card.cover.width ?? undefined} height={card.cover.height ?? undefined} alt="" loading="lazy" class="size-16 shrink-0 object-cover" />
+                  <span>
+                    <span class="block text-xs tracking-[0.3em] text-v3-gold">{"I".repeat(i + 1)}</span>
+                    <span class="block font-bellefair text-xl group-hover:text-v3-gold">{card.tour.title}</span>
+                    <span class="block text-sm text-v3-stone/55">{card.theme}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- The jewelry atelier: silver and gold on dark velvet. -->
+  <section id="jewelry" class="relative overflow-hidden bg-v3-velvet py-20 sm:py-28" aria-labelledby="v3-jewelry">
+    <div class="v3-spot pointer-events-none absolute inset-x-0 -top-40 mx-auto h-[36rem] max-w-5xl" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="text-[0.75rem] tracking-[0.45em] text-v3-gold">האטלייה</p>
+          <h2 id="v3-jewelry" class="mt-3 font-bellefair text-[2.8rem] leading-tight sm:text-[3.8rem]">תכשיט של טיול</h2>
+          <p class="mt-3 max-w-xl text-lg font-light text-v3-stone/75">טבעות ועגילים מכסף, ציפוי זהב ורימונים, בעבודת יד בסטודיו בקציר. כל יצירה נושאת מספר קטלוגי.</p>
+        </div>
+        <a href={vJewelryHref(3)} class="inline-flex h-12 items-center gap-2 border border-v3-gold px-6 text-v3-gold transition-colors hover:bg-v3-gold hover:text-v3-night">
+          לכל {allPieces.length} היצירות
+          <Icon name="arrow-left" class="size-5" />
+        </a>
+      </div>
+      <ul class="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4" role="list">
+        {
+          atelier.map((piece) => (
+            <li>
+              <a href={piece.photo.src} class="zoomable group block overflow-hidden bg-black shadow-[0_30px_50px_-25px_rgb(0_0_0/0.9)] ring-1 ring-white/10" data-lightbox-item data-lightbox-group="v3-atelier" data-caption={piece.name} data-serial={piece.label}>
+                <img src={piece.photo.src} width={piece.photo.width ?? undefined} height={piece.photo.height ?? undefined} alt={piece.alt} loading="lazy" decoding="async" class="aspect-square w-full object-cover" />
+              </a>
+              <div class="mt-3 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-bellefair text-xl text-v3-gold">{piece.label}</p>
+                  <p class="text-sm text-v3-stone/55">{piece.kind === "rings" ? "טבעת · עבודת יד" : "עגילים · עבודת יד"}</p>
+                </div>
+                <a href={piece.chat} target="_blank" rel="noopener" class="grid size-10 shrink-0 place-items-center text-v3-gold-soft ring-1 ring-v3-gold/35 transition-colors hover:bg-v3-gold hover:text-v3-night" aria-label={`וואטסאפ על ${piece.name}`}>
+                  <Icon name="whatsapp" class="size-5" />
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- About Tal and Wadi Ara, on the museum's white wall. -->
+  <section id="about" class="bg-v3-gallery py-20 text-v3-ink sm:py-28" aria-labelledby="v3-about">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[2fr_3fr]">
+      <figure class="m-0">
+        <img src={talCloseUp.src} width={talCloseUp.width ?? undefined} height={talCloseUp.height ?? undefined} alt="טל רז" loading="lazy" class="aspect-[4/5] w-full object-cover shadow-[0_30px_60px_-30px_rgb(28_20_32/0.6)]" />
+        <figcaption class="mt-4 border-s-2 border-v3-gold ps-4 text-sm leading-relaxed text-v3-muted">
+          <span class="block font-bellefair text-lg text-v3-ink">טל רז</span>
+          מורת דרך וצורפת · קציר, רכס הר אמיר
+        </figcaption>
+      </figure>
+      <div>
+        <p class="text-[0.75rem] tracking-[0.45em] text-v3-plum">{about.title}</p>
+        <h2 id="v3-about" class="mt-3 font-bellefair text-[2.8rem] leading-tight sm:text-[3.6rem]">מורת דרך, צורפת, מוזאולוגית</h2>
+        <p class="mt-5 text-lg leading-[1.85]">{about.lead}</p>
+        <p class="mt-4 leading-[1.85] text-v3-muted">{about.paragraphs[2]} {about.paragraphs.at(-1)}</p>
+        <dl class="mt-8 divide-y divide-v3-ink/10 border-y border-v3-ink/10">
+          {
+            credentials.map((item, i) => (
+              <div class="flex items-baseline gap-6 py-3">
+                <dt class="w-8 font-bellefair text-v3-plum">{pad(i + 1)}</dt>
+                <dd class="text-[1.05rem]">{item}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a href="/about/" class="mt-6 inline-flex items-center gap-2 border-b border-v3-ink pb-1 font-semibold hover:text-v3-plum">הסיפור המלא<Icon name="arrow-left" class="size-4" /></a>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-20 grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-3">
+      <figure class="m-0 md:col-span-1">
+        <a href={mapImage.src} class="zoomable block overflow-hidden bg-white p-3 shadow-[0_20px_40px_-25px_rgb(28_20_32/0.6)] ring-1 ring-v3-ink/10" data-lightbox-item data-caption="ואדי עארה — 5 דקות ממחלף עירון">
+          <img src={mapImage.src} width={mapImage.width ?? undefined} height={mapImage.height ?? undefined} alt={mapImage.alt ?? ""} loading="lazy" class="aspect-[16/10] w-full object-cover" />
+        </a>
+        <figcaption class="mt-4 border-s-2 border-v3-gold ps-4">
+          <span class="block font-bellefair text-lg">מפת הגעה · ואדי עארה</span>
+          <span class="block text-sm text-v3-muted">{home.locationLine}</span>
+          <a href={contact.mapsHref} target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-v3-plum hover:underline"><Icon name="map-pin" class="size-4" />ניווט ב-Google Maps</a>
+        </figcaption>
+      </figure>
+      {
+        housePhotos.map((photo, i) => (
+          <figure class="m-0">
+            <a href={photo.src} class="zoomable block overflow-hidden shadow-[0_20px_40px_-25px_rgb(28_20_32/0.6)]" data-lightbox-item data-lightbox-group="v3-house" data-caption={ourHome.title}>
+              <img src={photo.src} width={photo.width ?? undefined} height={photo.height ?? undefined} alt={`${ourHome.title} — בית העץ בקציר`} loading="lazy" class="aspect-[16/10] w-full object-cover" />
+            </a>
+            <figcaption class="mt-4 border-s-2 border-v3-gold ps-4">
+              <span class="block font-bellefair text-lg">{ourHome.title}{i ? " · מקלחת הפסיפס" : " · בית העץ"}</span>
+              <span class="block text-sm text-v3-muted">{i ? ourHome.paragraphs[4]?.split(".")[0] ?? "" : ourHome.lead}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Letters wall -->
+  <section id="letters" class="bg-v3-stone py-20 text-v3-ink sm:py-28" aria-labelledby="v3-letters">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="text-[0.75rem] tracking-[0.45em] text-v3-plum">ארכיון</p>
+          <h2 id="v3-letters" class="mt-3 font-bellefair text-[2.8rem] leading-tight">{recommendations.title}</h2>
+          <p class="mt-2 max-w-xl text-v3-muted">{recommendations.intro}</p>
+        </div>
+      </div>
+      <ul class="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-6" role="list">
+        {
+          recommendations.photos.map((letter, i) => (
+            <li hidden={i >= shownLetters ? true : undefined}>
+              <a href={letter.src} class="zoomable block bg-white p-2 shadow-[0_14px_30px_-20px_rgb(28_20_32/0.6)] ring-1 ring-v3-ink/10" data-lightbox-item data-lightbox-group="v3-letters" data-caption={`מכתב המלצה ${i + 1}`} data-serial={pad(i + 1)}>
+                <img src={letter.src} width={letter.width ?? undefined} height={letter.height ?? undefined} alt={`מכתב המלצה ממטיילים, מס׳ ${i + 1}`} loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-top" />
+              </a>
+              <p class="mt-2 text-xs tracking-[0.25em] text-v3-muted">מכתב {pad(i + 1)}</p>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        recommendations.photos[shownLetters] && (
+          <a href={recommendations.photos[shownLetters]?.src} class="mt-8 inline-flex h-12 items-center gap-2 bg-v3-ink px-6 font-semibold text-v3-gallery hover:bg-v3-plum" data-lightbox-item data-lightbox-group="v3-letters" data-caption={`מכתב המלצה ${shownLetters + 1}`} data-serial={pad(shownLetters + 1)}>
+            <Icon name="zoom-in" class="size-5" />
+            לעוד {recommendations.photos.length - shownLetters} מכתבים
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Press and films -->
+  <section id="press" class="py-20 sm:py-28" aria-labelledby="v3-press">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <p class="text-[0.75rem] tracking-[0.45em] text-v3-gold">עיתונות וקולנוע</p>
+      <h2 id="v3-press" class="mt-3 font-bellefair text-[2.8rem] leading-tight">{press.title}</h2>
+      <ul class="mt-10 grid gap-6 md:grid-cols-3" role="list">
+        {
+          press.articles.map((article) => (
+            <li>
+              <a href={article.href} target="_blank" rel="noopener" class="group block border-t border-v3-gold/50 pt-5">
+                <span class="block text-[0.72rem] tracking-[0.35em] text-v3-gold">{article.outlet}{article.date && ` · ${article.date}`}</span>
+                <span class="mt-2 block font-bellefair text-2xl leading-snug group-hover:text-v3-gold-soft">{article.title}</span>
+                <span class="mt-3 inline-flex items-center gap-1 text-sm text-v3-stone/60">לכתבה<Icon name="external" class="size-4" /></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {
+          press.videos.map((video) => (
+            <li>
+              <YouTube video={video} class="ring-1 ring-white/10" playClass="bg-v3-gold text-v3-night" />
+              <p class="mt-3 font-bellefair text-lg">{video.ytTitle}</p>
+              <p class="text-sm text-v3-stone/55">{video.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="v3-grain border-t border-white/8 py-24" aria-labelledby="v3-contact">
+    <div class="mx-auto max-w-4xl px-5 text-center sm:px-8">
+      <p class="text-[0.75rem] tracking-[0.45em] text-v3-gold">ביקור</p>
+      <h2 id="v3-contact" class="mt-4 font-bellefair text-[2.4rem] leading-tight sm:text-[3.4rem]">{about.closing}</h2>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <a href={waBooking} target="_blank" rel="noopener" class="inline-flex h-13 items-center gap-2 bg-v3-gold px-7 text-lg font-semibold text-v3-night hover:bg-v3-gold-soft">
+          <Icon name="whatsapp" class="size-6" />
+          וואטסאפ לטל
+        </a>
+        <a href={contact.mobileHref} dir="ltr" class="inline-flex h-13 items-center gap-2 border border-white/25 px-7 text-lg hover:border-v3-gold">
+          <Icon name="phone" class="size-5" />
+          {contact.mobileDisplay}
+        </a>
+        <a href="/contact/" class="inline-flex h-13 items-center gap-2 border border-white/25 px-7 text-lg hover:border-v3-gold">
+          <Icon name="mail" class="size-5" />
+          טופס פנייה
+        </a>
+      </div>
+      <p class="mt-6 text-v3-stone/60"><a href={contact.emailHref} class="hover:text-v3-gold">{contact.email}</a></p>
+    </div>
+  </section>
+</Shell>

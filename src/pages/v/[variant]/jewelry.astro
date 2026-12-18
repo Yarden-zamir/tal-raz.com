@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+import { VARIANTS, type VariantId } from "../../../variants/shared";
+import V1Jewelry from "../../../variants/v1/JewelryPage.astro";
+import V2Jewelry from "../../../variants/v2/JewelryPage.astro";
+import V3Jewelry from "../../../variants/v3/JewelryPage.astro";
+import V4Jewelry from "../../../variants/v4/JewelryPage.astro";
+
+export const getStaticPaths = (() =>
+  VARIANTS.map((variant) => ({ params: { variant: String(variant) }, props: { variant } }))) satisfies GetStaticPaths;
+
+interface Props {
+  variant: VariantId;
+}
+
+const { variant } = Astro.props;
+const Page = { 1: V1Jewelry, 2: V2Jewelry, 3: V3Jewelry, 4: V4Jewelry }[variant];
+---
+
+<Page />

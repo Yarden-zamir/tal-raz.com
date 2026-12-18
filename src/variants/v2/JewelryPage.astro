@@ -1,0 +1,88 @@
+---
+import Shell from "./Shell.astro";
+import Icon from "../../components/Icon.astro";
+import { earrings, jewelry, jewelryContactHref, pendants, rings, variantHref, waJewelry, type JewelryPiece } from "../shared";
+
+const tilts = ["-rotate-[0.8deg]", "rotate-[0.6deg]", "-rotate-[0.3deg]", "rotate-[0.9deg]", "rotate-[0.2deg]", "-rotate-[0.6deg]"];
+const sections: { id: string; title: string; subtitle: string; pieces: JewelryPiece[] }[] = [
+  { id: "rings", title: jewelry.rings.title, subtitle: jewelry.rings.subtitle, pieces: rings },
+  { id: "earrings", title: jewelry.earrings.title, subtitle: jewelry.earrings.subtitle, pieces: earrings },
+];
+---
+
+<Shell sub="jewelry/" title={jewelry.title} description="טבעות ועגילים בעבודת יד מהסטודיו של טל רז בקציר.">
+  <header class="v2-meadow pt-10 pb-24 text-white">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <nav aria-label="פירורי לחם" class="text-sm text-white/85 drop-shadow"><a href={variantHref(2)} class="hover:underline">דף הבית</a></nav>
+      <p class="mt-5 font-amatic text-[2.2rem] leading-none drop-shadow-[0_2px_6px_rgb(0_0_0/0.5)]">תכשיט של טיול</p>
+      <h1 class="mt-1 font-frank text-[2.6rem] leading-[1.08] font-black drop-shadow-[0_3px_12px_rgb(0_0_0/0.5)] sm:text-[3.6rem]">{jewelry.title}</h1>
+    </div>
+  </header>
+
+  <section class="mx-auto -mt-14 max-w-4xl px-4 sm:px-6" aria-labelledby="v2-order">
+    <div class="v2-paper rotate-[-0.4deg] rounded-sm p-6 sm:p-8">
+      <h2 id="v2-order" class="font-frank text-[1.6rem] font-bold text-v2-plum">{jewelry.intro}</h2>
+      <ol class="mt-4 grid gap-3" role="list">
+        {
+          jewelry.steps.map((step, i) => (
+            <li class="flex gap-3 leading-relaxed">
+              <span class="grid size-8 shrink-0 place-items-center rounded-full bg-v2-sage text-sm font-bold text-white">{i + 1}</span>
+              <span class="pt-1">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <nav class="mt-6 flex flex-wrap gap-2" aria-label="קטגוריות">
+        {sections.map((section) => <a href={`#${section.id}`} class="rounded-full border border-v2-sage/50 px-4 py-2 font-medium text-v2-sage-dark hover:border-v2-plum hover:text-v2-plum">{section.title} · {section.pieces.length}</a>)}
+        <a href="#pendants" class="rounded-full border border-v2-sage/50 px-4 py-2 font-medium text-v2-sage-dark hover:border-v2-plum hover:text-v2-plum">{pendants?.title ?? "תליונים"}</a>
+      </nav>
+    </div>
+  </section>
+
+  {
+    sections.map((section) => (
+      <section id={section.id} class="mx-auto mt-16 max-w-6xl px-4 sm:px-6" aria-labelledby={`v2-${section.id}`}>
+        <h2 id={`v2-${section.id}`} class="text-center font-frank text-[2.2rem] font-bold text-v2-plum">
+          {section.title}
+          <span class="block font-amatic text-[1.7rem] font-normal text-v2-sage">{section.subtitle}</span>
+        </h2>
+        <ul class="mt-8 grid grid-cols-1 gap-6 min-[420px]:grid-cols-2 lg:grid-cols-3" role="list">
+          {section.pieces.map((piece, i) => (
+            <li class:list={["transition-transform duration-500 hover:rotate-0", tilts[i % tilts.length]]}>
+              <figure class="relative m-0 bg-white p-2.5 shadow-[0_2px_3px_rgb(43_39_34/0.15),0_14px_24px_-12px_rgb(43_39_34/0.45)]">
+                <a href={piece.photo.src} class="zoomable relative block aspect-[4/3] overflow-hidden" data-lightbox-item data-lightbox-group="v2-jewelry" data-caption={piece.name}>
+                  <img src={piece.photo.src} width={piece.photo.width ?? undefined} height={piece.photo.height ?? undefined} alt={piece.alt} loading="lazy" decoding="async" class="size-full object-cover" />
+                </a>
+                {piece.label && <span class="absolute -start-2 top-5 bg-v2-plum px-3 py-1 text-sm font-bold text-white shadow-md rtl:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%,8%_50%)]">{piece.label}</span>}
+                <figcaption class="flex items-stretch gap-2 pt-2.5">
+                  <a href={piece.order} class="flex min-h-11 flex-1 items-center justify-center rounded-sm bg-v2-parchment text-[0.95rem] font-medium text-v2-plum hover:bg-v2-plum hover:text-white">הזמנה / בירור על תכשיט זה</a>
+                  <a href={piece.chat} target="_blank" rel="noopener" class="grid w-11 place-items-center rounded-sm bg-whatsapp text-whatsapp-ink" aria-label={`וואטסאפ על ${piece.name}`}>
+                    <Icon name="whatsapp" class="size-5" />
+                  </a>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  {
+    pendants && (
+      <section id="pendants" class="mx-auto mt-16 max-w-4xl px-4 pb-20 sm:px-6" aria-labelledby="v2-pendants">
+        <div class="v2-paper grid items-center gap-6 rounded-sm p-4 sm:grid-cols-[240px_1fr] sm:p-6">
+          <img src={pendants.cover.src} width={pendants.cover.width ?? undefined} height={pendants.cover.height ?? undefined} alt="תליון בעבודת יד" loading="lazy" class="w-full rotate-[-2deg] bg-white p-2 shadow-md" />
+          <div>
+            <h2 id="v2-pendants" class="font-frank text-[1.8rem] font-bold text-v2-plum">{pendants.title}</h2>
+            <p class="mt-2 text-v2-muted">{pendants.subtitle}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a href={waJewelry} target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-5 font-medium text-whatsapp-ink"><Icon name="whatsapp" class="size-5" />וואטסאפ</a>
+              <a href={jewelryContactHref} class="inline-flex h-11 items-center rounded-full bg-v2-plum px-5 font-medium text-white">הזמנה אישית</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Shell>

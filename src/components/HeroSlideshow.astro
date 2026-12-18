@@ -33,7 +33,7 @@ const { slides, cmsRef } = Astro.props;
             class="size-full object-cover"
             loading={i === 0 ? "eager" : "lazy"}
             fetchpriority={i === 0 ? "high" : undefined}
-            decoding="async"
+            decoding={i === 0 ? "sync" : "async"}
           />
         </figure>
       ))

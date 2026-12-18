@@ -1,0 +1,24 @@
+---
+/** A floating pill for comparing the variants: it keeps the current page (a tour, the jewelry) across versions. */
+import { VARIANTS, liveHref, variantHref, variantInfo, type VariantId, type VariantSub } from "./shared";
+
+interface Props {
+  variant: VariantId;
+  sub: VariantSub;
+}
+
+const { variant, sub } = Astro.props;
+---
+
+<nav class="vswitch" aria-label="מעבר בין גרסאות העיצוב">
+  <span class="vswitch-label">גרסה</span>
+  {
+    VARIANTS.map((n) => (
+      <a href={variantHref(n, sub)} aria-current={n === variant ? "page" : undefined} title={`גרסה ${n} — ${variantInfo[n].name}`}>
+        {n}
+      </a>
+    ))
+  }
+  <span class="vswitch-sep" aria-hidden="true"></span>
+  <a href={liveHref(sub)} title="האתר הנוכחי">האתר הנוכחי</a>
+</nav>

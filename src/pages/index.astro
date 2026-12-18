@@ -9,7 +9,7 @@ const polaroidLabel =
   "pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 rounded-sm bg-purple/90 px-2 py-1 text-center text-[0.8rem] leading-tight font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1 max-md:translate-y-0 max-md:bg-transparent max-md:p-0 max-md:text-purple max-md:opacity-100";
 ---
 
-<BaseLayout>
+<BaseLayout preloadImage={home.slides[0]?.src}>
   <h1 class="sr-only">{site.brand.name} — {site.brand.tagline}</h1>
 
   <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_170px] md:items-start">

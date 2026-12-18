@@ -1,0 +1,128 @@
+---
+/** Variant 1 — אור וואדי: a sunlit editorial magazine. Floating glass navigation over alabaster pages. */
+import VariantLayout from "../VariantLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { brand, contact, homeAnchors, liveHref, variantHref, vJewelryHref, waBooking, type VariantSub } from "../shared";
+
+interface Props {
+  sub: VariantSub;
+  title?: string;
+  description?: string;
+  preloadImage?: string | undefined;
+}
+
+const { sub, title, description, preloadImage } = Astro.props;
+const home = variantHref(1);
+const fonts = ["Frank Ruhl Libre:wght@400;500;700;900", "Heebo:wght@300;400;500;700"];
+---
+
+<VariantLayout
+  variant={1}
+  sub={sub}
+  title={title}
+  description={description}
+  fonts={fonts}
+  themeColor="#FAF7F2"
+  bodyClass="bg-v1-alabaster font-heebo text-v1-ink [--v-focus:#5a0165] [--vp-accent:#5a0165] [--vp-accent-2:#5d6b42] [--vp-lead-font:var(--font-frank)] [--vp-route-bg:#f2ece1]"
+  preloadImage={preloadImage}
+>
+  <a href="#main" class="sr-only z-[70] rounded-full bg-v1-plum px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3">דילוג לתוכן</a>
+
+  <header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5" data-scrolled-header>
+    <div
+      class="mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full bg-white/72 ps-5 pe-2 shadow-[0_8px_30px_-12px_rgb(31_26_28/0.35)] ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150"
+    >
+      <a href={home} class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית של גרסה 1`}>
+        <img src={brand.logo.src} width="300" height="98" alt="" class="h-10 w-auto sm:h-11" />
+      </a>
+      <nav class="ms-auto hidden lg:block" aria-label="ניווט ראשי">
+        <ul class="flex items-center gap-1 text-[0.95rem] font-medium" role="list">
+          {
+            homeAnchors.map((item) => (
+              <li>
+                <a href={item.id === "jewelry" ? vJewelryHref(1) : `${home}#${item.id}`} class="rounded-full px-3 py-2 text-v1-ink/80 transition-colors hover:bg-v1-sand hover:text-v1-plum">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a
+        href={waBooking}
+        target="_blank"
+        rel="noopener"
+        class="ms-auto inline-flex h-12 items-center gap-2 rounded-full bg-v1-plum px-5 text-[0.95rem] font-medium text-white shadow-md transition-colors hover:bg-v1-plum-dark lg:ms-2"
+      >
+        <Icon name="whatsapp" class="size-5" />
+        <span class="max-sm:hidden">תיאום טיול</span><span class="sm:hidden">וואטסאפ</span>
+      </a>
+      <button
+        type="button"
+        class="grid size-12 shrink-0 place-items-center rounded-full text-v1-ink transition-colors hover:bg-v1-sand lg:hidden"
+        aria-expanded="false"
+        aria-controls="v1-drawer"
+        data-drawer-toggle
+      >
+        <Icon name="menu" class="size-6" label="תפריט" />
+      </button>
+    </div>
+  </header>
+
+  <div id="v1-drawer" class="fixed inset-0 z-[55] bg-v1-alabaster/97 px-6 pt-24 pb-10 backdrop-blur-xl lg:hidden" data-drawer hidden>
+    <button type="button" class="absolute top-5 left-5 grid size-12 place-items-center rounded-full bg-v1-sand" data-drawer-close>
+      <Icon name="close" class="size-6" label="סגירת התפריט" />
+    </button>
+    <nav aria-label="ניווט ראשי">
+      <ul class="grid gap-1 font-frank text-[2rem] leading-tight" role="list">
+        {
+          homeAnchors.map((item) => (
+            <li>
+              <a href={item.id === "jewelry" ? vJewelryHref(1) : `${home}#${item.id}`} class="block py-2 text-v1-ink hover:text-v1-plum">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mt-8 grid gap-3 text-lg">
+      <a href={contact.mobileHref} class="flex items-center gap-3 text-v1-ink" dir="ltr"><Icon name="phone" class="size-5 text-v1-olive" />{contact.mobileDisplay}</a>
+      <a href={contact.emailHref} class="flex items-center gap-3 text-v1-ink"><Icon name="mail" class="size-5 text-v1-olive" />{contact.email}</a>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="border-t border-v1-ink/10 bg-v1-sand">
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <img src={brand.logo.src} width="300" height="98" alt={brand.name} class="h-14 w-auto" loading="lazy" />
+        <p class="mt-4 max-w-sm font-frank text-xl leading-relaxed text-v1-ink/80">{brand.tagline}</p>
+      </div>
+      <div>
+        <h2 class="text-sm font-medium tracking-[0.2em] text-v1-olive">יצירת קשר</h2>
+        <ul class="mt-4 grid gap-2.5 text-[1.02rem]" role="list">
+          <li><a href={contact.mobileHref} class="hover:text-v1-plum" dir="ltr">{contact.mobileDisplay}</a></li>
+          <li><a href={contact.landlineHref} class="hover:text-v1-plum" dir="ltr">{contact.landlineDisplay}</a></li>
+          <li><a href={contact.emailHref} class="hover:text-v1-plum">{contact.email}</a></li>
+          <li class="text-v1-muted">{contact.location}</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-sm font-medium tracking-[0.2em] text-v1-olive">באתר</h2>
+        <ul class="mt-4 grid gap-2.5 text-[1.02rem]" role="list">
+          <li><a href={`${home}#tours`} class="hover:text-v1-plum">כל הטיולים</a></li>
+          <li><a href={vJewelryHref(1)} class="hover:text-v1-plum">גלריית תכשיטים</a></li>
+          <li><a href="/contact/" class="hover:text-v1-plum">טופס יצירת קשר</a></li>
+          <li><a href={liveHref(sub)} class="hover:text-v1-plum">האתר הנוכחי</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="border-t border-v1-ink/10 px-5 py-5 pb-20 text-center text-sm text-v1-muted">
+      © {new Date().getFullYear()} טל רז · תכשיט של טיול · גרסת עיצוב לבדיקה, לא לאינדוקס
+    </p>
+  </footer>
+</VariantLayout>

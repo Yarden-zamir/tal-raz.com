@@ -1,0 +1,38 @@
+---
+/** Tour text for the variants: the same blocks as the site's Prose (lists, lead-ins, named routes), colored by --vp-*. */
+import { proseBlocks } from "../lib/content";
+
+interface Props {
+  paragraphs: string[];
+  routes?: boolean;
+  lead?: boolean;
+  class?: string;
+}
+
+const { paragraphs, routes = false, lead = true, class: className } = Astro.props;
+const blocks = proseBlocks(paragraphs, routes);
+---
+
+<div class:list={["vp", className]}>
+  {
+    blocks.map((block) => {
+      if (block.kind === "list")
+        return (
+          <ul class="vp-list">
+            {block.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        );
+      if (block.kind === "label") return <p class="vp-label">{block.text}</p>;
+      if (block.kind === "route")
+        return (
+          <p class="vp-route">
+            <strong>{block.name}</strong>
+            {block.text}
+          </p>
+        );
+      return lead && block.first ? <p class="vp-lead">{block.text}</p> : <p>{block.text}</p>;
+    })
+  }
+</div>

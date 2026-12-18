@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import { tours, type Tour } from "../../../../lib/data";
+import { VARIANTS, type VariantId } from "../../../../variants/shared";
+import V1Tour from "../../../../variants/v1/TourPage.astro";
+import V2Tour from "../../../../variants/v2/TourPage.astro";
+import V3Tour from "../../../../variants/v3/TourPage.astro";
+import V4Tour from "../../../../variants/v4/TourPage.astro";
+
+export const getStaticPaths = (() =>
+  VARIANTS.flatMap((variant) =>
+    tours.map((tour) => ({ params: { variant: String(variant), slug: tour.slug }, props: { variant, tour } })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  variant: VariantId;
+  tour: Tour;
+}
+
+const { variant, tour } = Astro.props;
+const Page = { 1: V1Tour, 2: V2Tour, 3: V3Tour, 4: V4Tour }[variant];
+---
+
+<Page tour={tour} />
