@@ -1,6 +1,19 @@
-import { isKitshnFailure, loadKitshn, type Inquiry } from "./kitshnClient";
+import { loadKitshnSdk, submitCollectionRow } from "kitshn-cms/client";
+import { whatsappLink } from "../lib/content";
 
-const WHATSAPP = "https://api.whatsapp.com/send?phone=972503841513";
+/** One row of the Active Site `inquiries` collection (see kitshn.recipe.ts). */
+export interface Inquiry {
+  [field: string]: string | undefined;
+  name: string;
+  email: string;
+  message: string;
+  phone?: string;
+  topic?: string;
+  groupSize?: string;
+  preferredDate?: string;
+  page?: string;
+  status?: "new" | "replied" | "archived";
+}
 
 type Tone = "success" | "error" | "info";
 
@@ -59,7 +72,13 @@ export function initInquiryForm(): void {
   if (date) date.min = localToday();
   preselectTopic(topic, new URLSearchParams(location.search).get("topic"));
   // Load the client early so the first submit is quick; a failure is handled on submit.
-  loadKitshn().catch(() => undefined);
+  void loadKitshnSdk();
+  // The CMS keeps these attributes current when the contact details are edited.
+  const contact = () => ({
+    whatsapp: form.dataset.whatsapp ?? "",
+    email: form.dataset.email ?? "",
+    phone: form.dataset.phone ?? "",
+  });
 
   const show = (tone: Tone, message: string, links: { label: string; href: string }[] = []) => {
     status.className = toneClass[tone];
@@ -98,7 +117,7 @@ export function initInquiryForm(): void {
   const syncFallback = () => {
     if (!fallback) return;
     const data = read();
-    fallback.href = data.name || data.message ? `${WHATSAPP}&text=${encodeURIComponent(whatsappText(data))}` : WHATSAPP;
+    fallback.href = whatsappLink(contact().whatsapp, data.name || data.message ? whatsappText(data) : undefined);
   };
   form.addEventListener("input", syncFallback);
   form.addEventListener("change", syncFallback);
@@ -120,8 +139,8 @@ export function initInquiryForm(): void {
     }
 
     const data = read();
-    const chat = `${WHATSAPP}&text=${encodeURIComponent(whatsappText(data))}`;
-    const mail = `mailto:talraz20@gmail.com?subject=${encodeURIComponent(data.topic ?? "פנייה מהאתר")}&body=${encodeURIComponent(whatsappText(data))}`;
+    const chat = whatsappLink(contact().whatsapp, whatsappText(data));
+    const mail = `mailto:${contact().email}?subject=${encodeURIComponent(data.topic ?? "פנייה מהאתר")}&body=${encodeURIComponent(whatsappText(data))}`;
     const fallbacks = [
       { label: "שליחה בוואטסאפ", href: chat },
       { label: "שליחה במייל", href: mail },
@@ -140,24 +159,21 @@ export function initInquiryForm(): void {
     show("info", "שולחים את הפנייה…");
 
     try {
-      const kitshn = await loadKitshn().catch(() => null);
-      if (!kitshn) {
+      const result = await submitCollectionRow("inquiries", data);
+      if (result.ok) {
+        form.reset();
+        if (date) date.min = localToday();
+        syncFallback();
+        show("success", `תודה ${data.name}! הפנייה התקבלה ואחזור אליכם בהקדם. לשאלה דחופה: ${contact().phone}.`);
+      } else if (result.reason === "unavailable") {
         show("error", "לא הצלחנו להגיע לשרת הטפסים כרגע. הפרטים שלכם לא נשלחו — אפשר לשלוח אותם בלחיצה:", fallbacks);
-        return;
-      }
-      await kitshn.collection<Inquiry>("inquiries").add(data);
-      form.reset();
-      if (date) date.min = localToday();
-      syncFallback();
-      show("success", `תודה ${data.name}! הפנייה התקבלה ואחזור אליכם בהקדם. לשאלה דחופה: 050-3841513.`);
-    } catch (error) {
-      if (isKitshnFailure(error) && error.status === 429) {
+      } else if (result.reason === "rate_limited") {
         show("error", "נשלחו כמה פניות ברצף מהדפדפן הזה. נסו שוב בעוד כמה דקות, או שלחו עכשיו:", fallbacks);
-      } else if (isKitshnFailure(error) && error.status === 413) {
+      } else if (result.status === 413) {
         show("error", "ההודעה ארוכה מדי. נא לקצר אותה ולנסות שוב.");
-      } else if (isKitshnFailure(error) && error.status === 400) {
+      } else if (result.status === 400) {
         show("error", "חלק מהפרטים לא תקינים. בדקו את השדות ונסו שוב, או שלחו בדרך אחרת:", fallbacks);
-      } else if (isKitshnFailure(error)) {
+      } else if (typeof result.status === "number") {
         show("error", "הפנייה לא נשלחה בגלל תקלה זמנית. אפשר לנסות שוב, או לשלוח עכשיו:", fallbacks);
       } else {
         // No answer: the row may or may not have been stored.

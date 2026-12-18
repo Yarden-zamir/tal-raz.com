@@ -3,7 +3,6 @@ import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import Lightbox from "../components/Lightbox.astro";
 import { site, pages } from "../lib/data";
 
 interface Props {
@@ -68,7 +67,7 @@ const jsonLd = {
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <div class="meadow" aria-hidden="true"></div>
+    <div class="meadow" aria-hidden="true" data-meadow></div>
     <a
       href="#main"
       class="sr-only z-50 rounded-md bg-purple px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3"
@@ -92,6 +91,8 @@ const jsonLd = {
     </div>
     <div class="h-6 sm:h-10" aria-hidden="true"></div>
 
-    <Lightbox />
+    <script>
+      import "../scripts/cmsBoot";
+    </script>
   </body>
 </html>

@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PhotoGallery from "./PhotoGallery.astro";
 import Icon from "./Icon.astro";
-import { jewelry, whatsappHref, type JewelryGallery } from "../lib/data";
+import { jewelry, whatsappProps, type JewelryGallery } from "../lib/data";
 
 interface Props {
   slug: "rings" | "earrings";
@@ -26,8 +26,8 @@ const siblings = jewelry.categories.filter((category) => category.slug !== slug)
 
   <header class="paper p-5 sm:p-7">
     <p class="eyebrow">גלריית תכשיטים</p>
-    <h1 class="page-title mt-1">{gallery.title}</h1>
-    <p class="mt-2 text-[1.1rem] text-olive-dark">{gallery.subtitle}</p>
+    <h1 class="page-title mt-1" data-cms-text={`jewelry:${slug}.title`}>{gallery.title}</h1>
+    <p class="mt-2 text-[1.1rem] text-olive-dark" data-cms-text={`jewelry:${slug}.subtitle`}>{gallery.subtitle}</p>
     <p class="mt-3 flex items-start gap-2 rounded-lg bg-parchment-light px-4 py-2.5 text-[0.98rem] text-muted ring-1 ring-olive/20">
       <Icon name="sparkle" class="mt-1 size-4 shrink-0 text-purple" />
       <span>לכל תכשיט מספר סידורי. לחצו על תמונה להגדלה, או על „הזמנה / בירור“ כדי לפנות עם המספר. משלוח בדואר: 15 ₪.</span>
@@ -35,13 +35,26 @@ const siblings = jewelry.categories.filter((category) => category.slug !== slug)
   </header>
 
   <section class="mt-6" aria-label={gallery.title}>
-    <PhotoGallery photos={gallery.photos} group={`jewelry-${slug}`} context={gallery.title} variant="jewelry" pieceName={pieceName} />
+    <PhotoGallery
+      photos={gallery.photos}
+      cmsRef={`jewelry:${slug}.photos`}
+      group={`jewelry-${slug}`}
+      context={gallery.title}
+      variant="jewelry"
+      pieceName={pieceName}
+    />
   </section>
 
   <nav class="mt-8 flex flex-wrap items-center gap-2" aria-label="גלריות נוספות">
     <span class="text-[1rem] font-bold text-olive-dark">גלריות נוספות:</span>
-    {siblings.map((category) => <a href={category.href} class="chip">{category.title}</a>)}
-    <a href={whatsappHref(`שלום טל, אשמח לשאול על ${gallery.title}`)} target="_blank" rel="noopener" class="chip">
+    {
+      siblings.map((category) => (
+        <a href={category.href} class="chip" data-cms-text={`jewelry:categories[slug=${category.slug}].title`}>
+          {category.title}
+        </a>
+      ))
+    }
+    <a {...whatsappProps(`שלום טל, אשמח לשאול על ${gallery.title}`)} target="_blank" rel="noopener" class="chip">
       <Icon name="whatsapp" class="size-4" />
       שאלה בוואטסאפ
     </a>

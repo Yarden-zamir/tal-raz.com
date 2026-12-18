@@ -7,14 +7,37 @@ const { contact } = site;
   <div class="flex flex-col items-center gap-2 px-4 py-4 text-center text-[1.02rem] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3">
     <span class="font-bold">טל רז · תכשיט של טיול</span>
     <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
-    <a href={contact.landlineHref} class="text-white no-underline hover:underline" dir="ltr">{contact.landlineDisplay}</a>
+    <a
+      href={contact.landlineHref}
+      class="text-white no-underline hover:underline"
+      dir="ltr"
+      data-cms-href="site:contact.landlineHref"
+      data-cms-text="site:contact.landlineDisplay">{contact.landlineDisplay}</a
+    >
     <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
-    <a href={contact.mobileHref} class="text-white no-underline hover:underline" dir="ltr">{contact.mobileDisplay}</a>
+    <a
+      href={contact.mobileHref}
+      class="text-white no-underline hover:underline"
+      dir="ltr"
+      data-cms-href="site:contact.mobileHref"
+      data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</a
+    >
     <span class="hidden text-white/40 sm:inline" aria-hidden="true">|</span>
-    <a href={contact.emailHref} class="text-[#d9c6ff] no-underline hover:underline">{contact.email}</a>
+    <a
+      href={contact.emailHref}
+      class="text-[#d9c6ff] no-underline hover:underline"
+      data-cms-href="site:contact.emailHref"
+      data-cms-text="site:contact.email">{contact.email}</a
+    >
   </div>
-  <p class="border-t border-white/10 px-4 py-2 text-center text-xs text-white/55">
-    © {new Date().getFullYear()} טל רז · {contact.location} · האתר פועל על
-    <a href="https://kitshn.yarden-zamir.com" class="text-white/70 hover:text-white" target="_blank" rel="noopener">kitshn</a>
-  </p>
+  <div
+    class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/10 px-4 py-2 text-center text-xs text-white/55"
+  >
+    <p>
+      © {new Date().getFullYear()} טל רז · <span data-cms-text="site:contact.location">{contact.location}</span> · האתר פועל על
+      <a href="https://kitshn.yarden-zamir.com" class="text-white/70 hover:text-white" target="_blank" rel="noopener">kitshn</a>
+    </p>
+    <span class="hidden text-white/30 sm:inline" aria-hidden="true" data-cms-auth-separator hidden>·</span>
+    <span class="text-sm text-white/70" data-cms-auth-slot></span>
+  </div>
 </footer>

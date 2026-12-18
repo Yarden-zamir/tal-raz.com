@@ -5,26 +5,23 @@ import Icon from "../components/Icon.astro";
 import { pages, site } from "../lib/data";
 
 const { press } = pages;
+const articleClass =
+  "paper group flex h-full flex-col justify-between gap-4 p-4 no-underline transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl";
 ---
 
 <BaseLayout title={press.title} description="כתבות על טל רז ועל הבית על הואדי ב-ynet, mynet ויסמין, וסרטונים מטיולים בואדי עארה.">
   <header class="paper p-5 sm:p-7">
     <p class="eyebrow">בתקשורת</p>
-    <h1 class="page-title mt-1">{press.title}</h1>
+    <h1 class="page-title mt-1" data-cms-text="pages:press.title">{press.title}</h1>
   </header>
 
   <section class="mt-7" aria-labelledby="articles-heading">
     <h2 id="articles-heading" class="mb-4 font-display text-[1.4rem] font-bold text-purple">כתבות</h2>
-    <ul class="grid gap-4 sm:grid-cols-3" role="list">
+    <ul class="grid gap-4 sm:grid-cols-3" role="list" data-cms-list="pages:press.articles" data-cms-renderer="articles">
       {
         press.articles.map((article) => (
           <li>
-            <a
-              href={article.href}
-              target="_blank"
-              rel="noopener"
-              class="paper group flex h-full flex-col justify-between gap-4 p-4 no-underline transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
-            >
+            <a href={article.href} target="_blank" rel="noopener" class={articleClass}>
               <span>
                 <span class="inline-block rounded-full bg-purple px-3 py-0.5 text-sm font-bold text-white" dir="auto">
                   {article.outlet}
@@ -42,18 +39,35 @@ const { press } = pages;
           </li>
         ))
       }
+      <template data-tpl>
+        <li>
+          <a href="/" target="_blank" rel="noopener" class={articleClass} data-slot="link">
+            <span>
+              <span class="inline-block rounded-full bg-purple px-3 py-0.5 text-sm font-bold text-white" dir="auto" data-slot="outlet"></span>
+              <span class="mt-3 block text-[1.08rem] leading-snug font-medium text-ink group-hover:text-purple" data-slot="title"></span>
+            </span>
+            <span class="flex items-center justify-between text-sm text-muted">
+              <span data-slot="date"></span>
+              <span class="inline-flex items-center gap-1 font-medium text-purple">
+                לקריאה
+                <Icon name="external" class="size-4" />
+              </span>
+            </span>
+          </a>
+        </li>
+      </template>
     </ul>
   </section>
 
   <section class="mt-9" aria-labelledby="videos-heading">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
       <h2 id="videos-heading" class="font-display text-[1.4rem] font-bold text-purple">סרטים</h2>
-      <a href={site.contact.youtubeHref} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[0.98rem] font-medium text-purple hover:underline">
+      <a href={site.contact.youtubeHref} data-cms-href="site:contact.youtubeHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[0.98rem] font-medium text-purple hover:underline">
         <Icon name="youtube" class="size-5 text-[#c4302b]" />
         לערוץ היוטיוב של טל
       </a>
     </div>
-    <ul class="grid gap-5 sm:grid-cols-2" role="list">
+    <ul class="grid gap-5 sm:grid-cols-2" role="list" data-cms-list="pages:press.videos" data-cms-renderer="videos">
       {
         press.videos.map((video) => (
           <li>
@@ -61,11 +75,9 @@ const { press } = pages;
           </li>
         ))
       }
+      <template data-tpl>
+        <li><YouTubeFacade id="" label="" title="" thumbnail="data:," /></li>
+      </template>
     </ul>
   </section>
 </BaseLayout>
-
-<script>
-  import { initYouTubeFacades } from "../scripts/youtube";
-  initYouTubeFacades();
-</script>

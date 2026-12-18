@@ -1,16 +1,19 @@
 ---
 import Icon from "./Icon.astro";
-import { contactHref, whatsappHref } from "../lib/data";
+import { contactHref, whatsappProps } from "../lib/data";
 
 interface Props {
   /** The subject the contact form opens with. */
   topic: string;
+  /** The tour this call to action books; the browser keeps the topic in step with an edited tour title. */
+  tourSlug?: string;
   heading?: string;
   text?: string;
 }
 
 const {
   topic,
+  tourSlug,
   heading = "רוצים לתאם את הטיול הזה לקבוצה שלכם?",
   text = "כל טיול נבנה בהתאמה אישית: מסלול, משך, דרגת קושי ומפגשים. ספרו לי מי אתם ומה מעניין אתכם.",
 } = Astro.props;
@@ -27,11 +30,11 @@ const {
       <p class="mt-1 text-[1rem] text-muted">{text}</p>
     </div>
     <div class="flex shrink-0 flex-wrap gap-2.5">
-      <a href={contactHref(topic)} class="btn btn-primary">
+      <a href={contactHref(topic)} class="btn btn-primary" data-tour-topic={tourSlug} data-cta="contact">
         <Icon name="calendar" class="size-5" />
         תיאום טיול
       </a>
-      <a href={whatsappHref(`שלום טל, אשמח לפרטים על "${topic}"`)} class="btn btn-whatsapp" target="_blank" rel="noopener">
+      <a {...whatsappProps(`שלום טל, אשמח לפרטים על "${topic}"`)} class="btn btn-whatsapp" target="_blank" rel="noopener" data-tour-topic={tourSlug} data-cta="whatsapp">
         <Icon name="whatsapp" class="size-5" />
         וואטסאפ
       </a>

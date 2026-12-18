@@ -1,75 +1,53 @@
 ---
 /**
- * Paragraphs from the original pages. The old site kept lists as `* item` lines and introduced them with a line ending
- * in a colon; this renders those as a list and a lead-in. With `routes`, a `name - description` line shows its name in
- * bold, as on the walking-level pages.
+ * Paragraphs from the original pages: `* item` lines become a list and a short line ending in a colon a lead-in
+ * (see `proseBlocks`). With `routes`, a `name - description` line shows its name in bold, as on the walking-level
+ * pages. With `cmsRef`, the browser re-renders the same blocks from edited paragraphs (`cmsRender.ts`).
  */
+import { proseBlocks, proseClass } from "../lib/content";
+
 interface Props {
   paragraphs: string[];
   lead?: boolean;
   routes?: boolean;
+  cmsRef?: string;
   class?: string;
 }
 
-const { paragraphs, lead = false, routes = false, class: className } = Astro.props;
-
-type Block =
-  | { kind: "p"; text: string; first: boolean }
-  | { kind: "label"; text: string }
-  | { kind: "list"; items: string[] }
-  | { kind: "route"; name: string; text: string };
-
-const blocks: Block[] = [];
-paragraphs.forEach((raw, i) => {
-  const text = raw.trim();
-  if (!text) return;
-  if (/^\*\s*/.test(text)) {
-    const item = text.replace(/^\*\s*/, "");
-    const last = blocks.at(-1);
-    if (last?.kind === "list") last.items.push(item);
-    else blocks.push({ kind: "list", items: [item] });
-    return;
-  }
-  if (text.endsWith(":") && text.length < 90) {
-    blocks.push({ kind: "label", text });
-    return;
-  }
-  const split = routes ? text.match(/^(.{3,60}?)\s+-\s+(.+)$/) : null;
-  if (split?.[1] && split[2]) {
-    blocks.push({ kind: "route", name: split[1], text: split[2] });
-    return;
-  }
-  blocks.push({ kind: "p", text, first: i === 0 });
-});
+const { paragraphs, lead = false, routes = false, cmsRef, class: className } = Astro.props;
+const blocks = proseBlocks(paragraphs, routes);
 ---
 
-<div class:list={["prose-he", className]}>
+<div
+  class:list={["prose-he", className]}
+  data-cms-paragraphs={cmsRef}
+  data-cms-list={cmsRef}
+  data-cms-renderer={cmsRef ? "prose" : undefined}
+  data-lead={lead ? "" : undefined}
+  data-routes={routes ? "" : undefined}
+>
   {
     blocks.map((block) => {
       if (block.kind === "list")
         return (
-          <ul class="my-3 grid gap-1.5 ps-1">
+          <ul class={proseClass.list}>
             {block.items.map((item) => (
-              <li class="flex gap-2.5">
-                <span class="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-olive" aria-hidden="true" />
+              <li class={proseClass.listItem}>
+                <span class={proseClass.bullet} aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         );
-      if (block.kind === "label") return <p class="mt-5 font-bold text-olive-dark">{block.text}</p>;
+      if (block.kind === "label") return <p class={proseClass.label}>{block.text}</p>;
       if (block.kind === "route")
         return (
-          <p class="rounded-lg border-s-4 border-olive/60 bg-parchment-light/70 px-4 py-3">
-            <strong class="block font-display text-[1.15rem] text-purple">{block.name}</strong>
+          <p class={proseClass.route}>
+            <strong class={proseClass.routeName}>{block.name}</strong>
             {block.text}
           </p>
         );
-      return lead && block.first ? (
-        <p class="font-display text-[1.3rem] leading-relaxed font-medium text-olive-dark">{block.text}</p>
-      ) : (
-        <p>{block.text}</p>
-      );
+      return lead && block.first ? <p class={proseClass.lead}>{block.text}</p> : <p>{block.text}</p>;
     })
   }
 </div>

@@ -2,64 +2,89 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSlideshow from "../components/HeroSlideshow.astro";
 import Icon from "../components/Icon.astro";
-import { pages, site, requireTour, tourHref, whatsappHref } from "../lib/data";
+import { pages, popularTours, site, tourHref, whatsappProps } from "../lib/data";
 
 const { home } = pages;
-const popular = ["nature-and-encounters", "ramadan-nights", "jewelry-workshop", "cooking-in-nature"].map(requireTour);
+const polaroidLabel =
+  "pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 rounded-sm bg-purple/90 px-2 py-1 text-center text-[0.8rem] leading-tight font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1 max-md:translate-y-0 max-md:bg-transparent max-md:p-0 max-md:text-purple max-md:opacity-100";
 ---
 
 <BaseLayout>
   <h1 class="sr-only">{site.brand.name} — {site.brand.tagline}</h1>
 
   <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_170px] md:items-start">
-    <HeroSlideshow slides={home.slides} />
+    <HeroSlideshow slides={home.slides} cmsRef="pages:home.slides" />
 
-    <ul class="grid grid-cols-3 gap-3 md:grid-cols-1 md:gap-4" role="list" aria-label="טיולים נבחרים">
+    <ul
+      class="grid grid-cols-3 gap-3 md:grid-cols-1 md:gap-4"
+      role="list"
+      aria-label="טיולים נבחרים"
+      data-cms-list="pages:home.polaroids"
+      data-cms-renderer="polaroids"
+    >
       {
         home.polaroids.map((polaroid) => (
           <li class="flex justify-center">
             <a href={polaroid.href} class="tilt-hover group relative block w-full max-w-[160px] rounded-sm">
               <img
                 src={polaroid.image.src}
-                width={polaroid.image.width}
-                height={polaroid.image.height}
-                alt={polaroid.image.alt}
+                width={polaroid.image.width ?? undefined}
+                height={polaroid.image.height ?? undefined}
+                alt={polaroid.image.alt ?? ""}
                 loading="eager"
                 class="h-auto w-full"
               />
-              <span class="pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 rounded-sm bg-purple/90 px-2 py-1 text-center text-[0.8rem] leading-tight font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1 max-md:translate-y-0 max-md:bg-transparent max-md:p-0 max-md:text-purple max-md:opacity-100">
-                {polaroid.label}
-              </span>
+              <span class={polaroidLabel}>{polaroid.label}</span>
             </a>
           </li>
         ))
       }
+      <template data-tpl>
+        <li class="flex justify-center">
+          <a href="/" class="tilt-hover group relative block w-full max-w-[160px] rounded-sm" data-slot="link">
+            <img src="data:," alt="" class="h-auto w-full" data-slot="img" />
+            <span class={polaroidLabel} data-slot="label"></span>
+          </a>
+        </li>
+      </template>
     </ul>
   </div>
 
   <section class="paper-note mt-9 -rotate-[0.6deg] p-4 sm:p-6" aria-labelledby="intro-heading">
     <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center">
       <div class="rotate-[0.6deg]">
-        <h2 id="intro-heading" class="font-display text-[1.5rem] leading-snug font-bold text-purple">ואדי עארה שלא הכרתם</h2>
-        <div class="mt-2 grid gap-2 text-[1.06rem] leading-[1.8] text-olive-dark">
-          {home.introParagraphs.map((paragraph, i) => <p class:list={[i === 0 && "flex items-center gap-1.5 font-bold text-ink"]}>{i === 0 && <Icon name="map-pin" class="size-5 shrink-0 text-purple" />}{paragraph}</p>)}
+        <h2 id="intro-heading" class="font-display text-[1.5rem] leading-snug font-bold text-purple" data-cms-text="pages:home.introTitle">
+          {home.introTitle}
+        </h2>
+        <p class="mt-2 flex items-center gap-1.5 text-[1.06rem] leading-[1.8] font-bold text-ink">
+          <Icon name="map-pin" class="size-5 shrink-0 text-purple" /><span data-cms-text="pages:home.locationLine">{home.locationLine}</span>
+        </p>
+        <div class="mt-2 grid gap-2 text-[1.06rem] leading-[1.8] text-olive-dark" data-cms-paragraphs="pages:home.introParagraphs">
+          {home.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
         </div>
       </div>
       <figure class="m-0 rotate-[0.6deg]">
         <a
           href={home.mapImage.src}
           class="lightbox-trigger rounded-sm border border-black/10 bg-paper p-1 shadow-sm"
-          data-lightbox="map"
+          data-lightbox-item
           data-caption="ואדי עארה — 5 דקות ממחלף עירון"
-          data-actions={JSON.stringify([{ label: "פתיחה ב-Google Maps", href: site.contact.mapsHref, kind: "primary" }])}
+          data-cms-image="pages:home.mapImage"
         >
-          <img src={home.mapImage.src} width={home.mapImage.width} height={home.mapImage.height} alt={home.mapImage.alt} loading="lazy" class="h-auto w-full" />
+          <img
+            src={home.mapImage.src}
+            width={home.mapImage.width ?? undefined}
+            height={home.mapImage.height ?? undefined}
+            alt={home.mapImage.alt ?? ""}
+            loading="lazy"
+            class="h-auto w-full"
+          />
           <span class="absolute bottom-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-purple shadow">
             <Icon name="zoom-in" class="size-4" />
           </span>
         </a>
         <figcaption class="mt-2 text-center">
-          <a href={site.contact.mapsHref} target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[0.95rem] font-medium text-purple underline decoration-purple/30 underline-offset-4 hover:decoration-purple">
+          <a href={site.contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[0.95rem] font-medium text-purple underline decoration-purple/30 underline-offset-4 hover:decoration-purple">
             ניווט ב-Google Maps
             <Icon name="external" class="size-4" />
           </a>
@@ -75,7 +100,15 @@ const popular = ["nature-and-encounters", "ramadan-nights", "jewelry-workshop", 
         טיולים מבוקשים
       </h2>
       <ul class="mt-3 flex flex-wrap gap-2" role="list">
-        {popular.map((tour) => <li><a href={tourHref(tour.slug)} class="chip">{tour.title}</a></li>)}
+        {
+          popularTours.map((tour) => (
+            <li>
+              <a href={tourHref(tour.slug)} class="chip" data-tour-title={tour.slug}>
+                {tour.title}
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </div>
 
@@ -101,7 +134,7 @@ const popular = ["nature-and-encounters", "ramadan-nights", "jewelry-workshop", 
           <Icon name="mail" class="size-5" />
           צור קשר
         </a>
-        <a href={whatsappHref("שלום טל, אשמח לתאם טיול בואדי עארה")} target="_blank" rel="noopener" class="btn btn-whatsapp min-h-10 px-4 py-2">
+        <a {...whatsappProps("שלום טל, אשמח לתאם טיול בואדי עארה")} target="_blank" rel="noopener" class="btn btn-whatsapp min-h-10 px-4 py-2">
           <Icon name="whatsapp" class="size-5" />
           וואטסאפ
         </a>

@@ -2,12 +2,11 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BookingCta from "../../components/BookingCta.astro";
 import Icon from "../../components/Icon.astro";
+import CategoryCard from "../../components/CategoryCard.astro";
 import { jewelry, site } from "../../lib/data";
+import { categoryCount, stepIcons, type JewelryCategory } from "../../lib/content";
 
-// The last paragraph listed the gallery links of the old page; the category cards replace it.
-const guide = jewelry.paragraphs.filter((paragraph) => !paragraph.startsWith("לגלריית"));
-const [intro, ...steps] = guide;
-const stepIcons = ["map-pin", "phone", "sparkle", "calendar"] as const;
+const sampleCategory: JewelryCategory = { slug: "", title: "", subtitle: "", href: "/", cover: { src: "data:," }, count: 0 };
 ---
 
 <BaseLayout
@@ -18,14 +17,20 @@ const stepIcons = ["map-pin", "phone", "sparkle", "calendar"] as const;
   <article class="paper p-5 sm:p-8">
     <header>
       <p class="eyebrow">הסטודיו של טל · קציר</p>
-      <h1 class="page-title mt-1">{jewelry.title}</h1>
+      <h1 class="page-title mt-1" data-cms-text="jewelry:title">{jewelry.title}</h1>
       <hr class="divider-olive mt-4 mb-5" />
     </header>
 
-    <p class="font-display text-[1.25rem] font-medium text-olive-dark">{intro}</p>
-    <ol class="mt-4 grid gap-3 sm:grid-cols-2" role="list">
+    <p class="font-display text-[1.25rem] font-medium text-olive-dark" data-cms-text="jewelry:intro">{jewelry.intro}</p>
+    <ol
+      class="mt-4 grid gap-3 sm:grid-cols-2"
+      role="list"
+      data-cms-paragraphs="jewelry:steps"
+      data-cms-list="jewelry:steps"
+      data-cms-renderer="steps"
+    >
       {
-        steps.map((step, i) => (
+        jewelry.steps.map((step, i) => (
           <li class="flex gap-3 rounded-lg bg-parchment-light px-4 py-3 ring-1 ring-olive/20">
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-purple text-white">
               <Icon name={stepIcons[i % stepIcons.length] ?? "sparkle"} class="size-5" />
@@ -34,53 +39,49 @@ const stepIcons = ["map-pin", "phone", "sparkle", "calendar"] as const;
           </li>
         ))
       }
+      {
+        stepIcons.map((icon) => (
+          <template data-tpl={icon}>
+            <li class="flex gap-3 rounded-lg bg-parchment-light px-4 py-3 ring-1 ring-olive/20">
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-purple text-white">
+                <Icon name={icon} class="size-5" />
+              </span>
+              <span class="text-[1.02rem] leading-relaxed" data-slot="text" />
+            </li>
+          </template>
+        ))
+      }
     </ol>
     <p class="mt-4 text-[0.98rem] text-muted">
-      להזמנה: <a href={site.contact.mobileHref} class="font-medium text-purple hover:underline" dir="ltr">{site.contact.mobileDisplay}</a> ·
-      <a href={site.contact.emailHref} class="font-medium text-purple hover:underline">{site.contact.email}</a>
+      להזמנה: <a
+        href={site.contact.mobileHref}
+        class="font-medium text-purple hover:underline"
+        dir="ltr"
+        data-cms-href="site:contact.mobileHref"
+        data-cms-text="site:contact.mobileDisplay">{site.contact.mobileDisplay}</a
+      > ·
+      <a
+        href={site.contact.emailHref}
+        class="font-medium text-purple hover:underline"
+        data-cms-href="site:contact.emailHref"
+        data-cms-text="site:contact.email">{site.contact.email}</a
+      >
     </p>
   </article>
 
   <section class="mt-8" aria-labelledby="categories-heading">
     <h2 id="categories-heading" class="mb-4 font-display text-[1.4rem] font-bold text-purple">הגלריות</h2>
-    <ul class="grid gap-5 sm:grid-cols-3" role="list">
+    <ul class="grid gap-5 sm:grid-cols-3" role="list" data-cms-list="jewelry:categories" data-cms-renderer="categories">
       {
         jewelry.categories.map((category, i) => (
           <li class:list={[i % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]"]}>
-            <a href={category.href} class="polaroid group h-full">
-              <span class="relative block aspect-[3/2] overflow-hidden bg-parchment-light">
-                <img
-                  src={category.cover.src}
-                  width={category.cover.width}
-                  height={category.cover.height}
-                  alt=""
-                  loading="lazy"
-                  class="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                {category.customOrderOnly && (
-                  <span class="absolute top-2 start-2 rounded-full bg-olive-dark/90 px-2.5 py-0.5 text-xs font-bold text-white shadow">
-                    בסטודיו ובהזמנה אישית
-                  </span>
-                )}
-              </span>
-              <span class="mt-2.5 block px-1">
-                <span class="flex items-center justify-between gap-2">
-                  <span class="font-display text-[1.35rem] font-bold text-purple">{category.title}</span>
-                  {category.count > 0 ? (
-                    <span class="text-sm text-muted">{category.count} תכשיטים</span>
-                  ) : (
-                    <span class="inline-flex items-center gap-1 text-sm font-medium text-olive-dark">
-                      <Icon name="mail" class="size-4" />
-                      צרו קשר
-                    </span>
-                  )}
-                </span>
-                <span class="mt-1 block text-[0.95rem] leading-snug text-muted">{category.subtitle}</span>
-              </span>
-            </a>
+            <CategoryCard category={category} count={categoryCount(jewelry, category)} />
           </li>
         ))
       }
+      <template data-tpl>
+        <li><CategoryCard category={sampleCategory} count={0} /></li>
+      </template>
     </ul>
   </section>
 

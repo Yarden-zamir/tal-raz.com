@@ -68,13 +68,7 @@
         "height": 400,
         "alt": "_נובמבר_2010_050_2"
       }
-    ],
-    "coverImage": {
-      "src": "/images/dsc-0354-905f42d135-a42773b1b8.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "DSC_0354"
-    }
+    ]
   },
   {
     "slug": "cooking-in-nature",
@@ -170,13 +164,7 @@
         "height": 400,
         "alt": "DSCF0026"
       }
-    ],
-    "coverImage": {
-      "src": "/images/13-17e044915b.webp",
-      "width": 640,
-      "height": 480,
-      "alt": "13"
-    }
+    ]
   },
   {
     "slug": "special-events",
@@ -187,8 +175,7 @@
       "חוויה והעשרה לאירועים מיוחדים",
       "זוהי הזמנה ליום קצת אחר... יום מיוחד המשלב בתוכו היכרות עם נופים ואנשים."
     ],
-    "photos": [],
-    "coverImage": null
+    "photos": []
   },
   {
     "slug": "jewelry-workshop",
@@ -258,13 +245,7 @@
         "height": 533,
         "alt": "_באוגוסט_2010_357"
       }
-    ],
-    "coverImage": {
-      "src": "/images/20140610-125756-71c5548a66.webp",
-      "width": 800,
-      "height": 1067,
-      "alt": "20140610_125756"
-    }
+    ]
   },
   {
     "slug": "ramadan-nights",
@@ -385,13 +366,7 @@
         "height": 400,
         "alt": "טיולי לילות רמדאן"
       }
-    ],
-    "coverImage": {
-      "src": "/images/1-cc43abc7ba.webp",
-      "width": 1292,
-      "height": 1600,
-      "alt": "1"
-    }
+    ]
   },
   {
     "slug": "womens-perspective",
@@ -455,13 +430,7 @@
         "height": 400,
         "alt": "_באוגוסט_2010_566"
       }
-    ],
-    "coverImage": {
-      "src": "/images/041-5ab9bc3124.webp",
-      "width": 800,
-      "height": 597,
-      "alt": "041"
-    }
+    ]
   },
   {
     "slug": "race-to-the-wadi",
@@ -540,13 +509,7 @@
         "height": 400,
         "alt": "לעשור 081"
       }
-    ],
-    "coverImage": {
-      "src": "/images/006-7c16c77348-55ee08a7c7.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "לואדי 006"
-    }
+    ]
   },
   {
     "slug": "market-tour",
@@ -622,13 +585,7 @@
         "height": 400,
         "alt": "_גפן"
       }
-    ],
-    "coverImage": {
-      "src": "/images/784f196bc5-25bdcefc57.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "_ירקות"
-    }
+    ]
   },
   {
     "slug": "islam-focus",
@@ -650,8 +607,7 @@
       "במהלך חודש הרמדאן מתקיימים טיולים ייחודים להיכרות עם מנהגי הרמדאן",
       "טיולי \"לילות רמדאן\" לפרטים נוספים"
     ],
-    "photos": [],
-    "coverImage": null
+    "photos": []
   },
   {
     "slug": "womens-listening-circle",
@@ -686,13 +642,7 @@
         "height": 125,
         "alt": "יער"
       }
-    ],
-    "coverImage": {
-      "src": "/images/photo-19e2cea6dd.webp",
-      "width": 427,
-      "height": 640,
-      "alt": "אמנה"
-    }
+    ]
   },
   {
     "slug": "art-tours",
@@ -754,13 +704,7 @@
         "height": 600,
         "alt": "_אגבריה"
       }
-    ],
-    "coverImage": {
-      "src": "/images/1-3e0e2995df.webp",
-      "width": 400,
-      "height": 402,
-      "alt": "1"
-    }
+    ]
   },
   {
     "slug": "light-walking",
@@ -825,13 +769,7 @@
         "height": 400,
         "alt": "_נובמבר_2010_050_2"
       }
-    ],
-    "coverImage": {
-      "src": "/images/dsc-0354-905f42d135-a42773b1b8.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "DSC_0354"
-    }
+    ]
   },
   {
     "slug": "moderate-walking",
@@ -871,13 +809,7 @@
         "height": 400,
         "alt": "_ב_12.3.08_395"
       }
-    ],
-    "coverImage": {
-      "src": "/images/12-3-08-051-cb7b2a71c0-d98cbcbc34.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "_ב_12.3.08_051"
-    }
+    ]
   },
   {
     "slug": "avid-hikers",
@@ -1000,12 +932,6 @@
         "height": 400,
         "alt": "_נובמבר_2010_050_2"
       }
-    ],
-    "coverImage": {
-      "src": "/images/20130118-110735-d1f93c226e-4185cab756.webp",
-      "width": 550,
-      "height": 400,
-      "alt": "20130118_110735"
-    }
+    ]
   }
 ]

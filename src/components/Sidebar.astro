@@ -7,12 +7,17 @@ interface Props {
 
 const { activeTour } = Astro.props;
 const { sidebar } = site;
+const linkBase =
+  "group flex min-h-10 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[1.07rem] no-underline transition-[background-color,color,padding] duration-200";
+const linkIdle = "text-olive-dark hover:bg-paper/55 hover:ps-3.5 hover:text-purple";
+const linkCurrent = "bg-paper/80 font-bold text-purple shadow-sm";
+const dotIdle = "bg-transparent group-hover:bg-olive";
 ---
 
 <aside class="flex flex-col gap-6" aria-label="הטיולים של טל">
   <nav aria-labelledby="sidebar-tours-heading">
-    <h2 id="sidebar-tours-heading" class="pill-heading">{sidebar.toursHeading}</h2>
-    <ul class="mt-2.5">
+    <h2 id="sidebar-tours-heading" class="pill-heading" data-cms-text="site:sidebar.toursHeading">{sidebar.toursHeading}</h2>
+    <ul class="mt-2.5" data-cms-list="tours:items" data-cms-renderer="tourMenu" data-active-tour={activeTour}>
       {
         sidebarTours.map((tour) => {
           const current = activeTour === tour.slug;
@@ -20,27 +25,36 @@ const { sidebar } = site;
             <li class="border-b border-[#cfc6a8]/80 last:border-b-0">
               <a
                 href={tourHref(tour.slug)}
-                class:list={[
-                  "group flex min-h-10 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[1.07rem] no-underline transition-[background-color,color,padding] duration-200",
-                  current
-                    ? "bg-paper/80 font-bold text-purple shadow-sm"
-                    : "text-olive-dark hover:bg-paper/55 hover:ps-3.5 hover:text-purple",
-                ]}
+                class:list={[linkBase, current ? linkCurrent : linkIdle]}
                 aria-current={current ? "page" : undefined}
               >
                 <span>{tour.title}</span>
-                <span
-                  class:list={[
-                    "size-1.5 shrink-0 rounded-full transition-colors",
-                    current ? "bg-purple" : "bg-transparent group-hover:bg-olive",
-                  ]}
-                  aria-hidden="true"
-                />
+                <span class:list={["size-1.5 shrink-0 rounded-full transition-colors", current ? "bg-purple" : dotIdle]} aria-hidden="true" />
               </a>
             </li>
           );
         })
       }
+      <template data-tpl>
+        <li class="border-b border-[#cfc6a8]/80 last:border-b-0">
+          <a
+            href="/"
+            class:list={[linkBase, linkIdle]}
+            data-slot="link"
+            data-class-current={linkCurrent}
+            data-class-idle={linkIdle}
+          >
+            <span data-slot="title"></span>
+            <span
+              class:list={["size-1.5 shrink-0 rounded-full transition-colors", dotIdle]}
+              aria-hidden="true"
+              data-slot="dot"
+              data-class-current="bg-purple"
+              data-class-idle={dotIdle}
+            ></span>
+          </a>
+        </li>
+      </template>
     </ul>
   </nav>
 
@@ -48,22 +62,24 @@ const { sidebar } = site;
     <a href="/about/" class="tilt-hover inline-block rounded-sm" aria-label="מי אני — טל רז">
       <img
         src={sidebar.portrait.src}
-        width={sidebar.portrait.width}
-        height={sidebar.portrait.height}
-        alt={sidebar.portrait.alt}
+        width={sidebar.portrait.width ?? undefined}
+        height={sidebar.portrait.height ?? undefined}
+        alt={sidebar.portrait.alt ?? ""}
         loading="lazy"
         class="h-auto w-[160px]"
+        data-cms-image="site:sidebar.portrait"
       />
     </a>
-    <p class="max-w-[30ch] text-[0.98rem] leading-relaxed text-purple lg:max-w-none">{sidebar.bio}</p>
-    <a href="/recommendations/" class="tilt-hover inline-block rounded-sm">
+    <p class="max-w-[30ch] text-[0.98rem] leading-relaxed text-purple lg:max-w-none" data-cms-text="site:sidebar.bio">{sidebar.bio}</p>
+    <a href="/recommendations/" class="inline-block rotate-[2deg] rounded-sm transition-transform duration-300 hover:rotate-0 focus-visible:rotate-0">
       <img
         src={sidebar.recommendationsRibbon.src}
-        width={sidebar.recommendationsRibbon.width}
-        height={sidebar.recommendationsRibbon.height}
-        alt={sidebar.recommendationsRibbon.alt}
+        width={sidebar.recommendationsRibbon.width ?? undefined}
+        height={sidebar.recommendationsRibbon.height ?? undefined}
+        alt={sidebar.recommendationsRibbon.alt ?? ""}
         loading="lazy"
         class="h-auto w-[160px]"
+        data-cms-image="site:sidebar.recommendationsRibbon"
       />
     </a>
   </div>

@@ -10,6 +10,8 @@ interface Props {
 const { path, activeTour } = Astro.props;
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const { contact, brand } = site;
+const menuIdle = "text-white/90 hover:bg-white/10";
+const menuCurrent = "bg-white text-purple font-bold";
 ---
 
 <header class="px-3 pt-4 sm:px-5 sm:pt-5">
@@ -17,14 +19,18 @@ const { contact, brand } = site;
     <a href="/" class="group inline-block rounded-md" aria-label={`${brand.name} — דף הבית`}>
       <img
         src={brand.logo.src}
-        width={brand.logo.width}
-        height={brand.logo.height}
-        alt={brand.logo.alt}
+        width={brand.logo.width ?? undefined}
+        height={brand.logo.height ?? undefined}
+        alt={brand.logo.alt ?? ""}
+        data-cms-image="site:brand.logo"
         class="h-auto w-[230px] transition-transform duration-500 ease-out group-hover:-rotate-1 group-hover:scale-[1.02] sm:w-[280px]"
         fetchpriority="high"
       />
     </a>
-    <p class="mt-1.5 max-w-[34ch] text-[1.15rem] leading-snug font-medium text-olive sm:max-w-none sm:text-[1.35rem]">
+    <p
+      class="mt-1.5 max-w-[34ch] text-[1.15rem] leading-snug font-medium text-olive sm:max-w-none sm:text-[1.35rem]"
+      data-cms-text="site:brand.tagline"
+    >
       {brand.tagline}
     </p>
   </div>
@@ -65,6 +71,7 @@ const { contact, brand } = site;
       <div class="ms-auto flex items-center gap-0.5">
         <a
           href={contact.youtubeHref}
+          data-cms-href="site:contact.youtubeHref"
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           target="_blank"
           rel="noopener"
@@ -74,6 +81,7 @@ const { contact, brand } = site;
         </a>
         <a
           href={contact.whatsappHref}
+          data-cms-href="site:contact.whatsappHref"
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           target="_blank"
           rel="noopener"
@@ -83,6 +91,7 @@ const { contact, brand } = site;
         </a>
         <a
           href={contact.emailHref}
+          data-cms-href="site:contact.emailHref"
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           title={contact.email}
         >
@@ -112,10 +121,10 @@ const { contact, brand } = site;
       </ul>
       <details class="group mt-2 rounded-md bg-white/8" open={activeTour ? true : undefined}>
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md px-3 text-[1.05rem] font-bold [&::-webkit-details-marker]:hidden">
-          {site.sidebar.toursHeading}
+          <span data-cms-text="site:sidebar.toursHeading">{site.sidebar.toursHeading}</span>
           <Icon name="chevron-down" class="size-5 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <ul class="grid gap-0.5 px-1 pb-2 sm:grid-cols-2">
+        <ul class="grid gap-0.5 px-1 pb-2 sm:grid-cols-2" data-cms-list="tours:items" data-cms-renderer="tourMenu" data-active-tour={activeTour}>
           {
             sidebarTours.map((tour) => (
               <li>
@@ -123,7 +132,7 @@ const { contact, brand } = site;
                   href={tourHref(tour.slug)}
                   class:list={[
                     "flex min-h-11 items-center rounded-md px-3 no-underline",
-                    activeTour === tour.slug ? "bg-white text-purple font-bold" : "text-white/90 hover:bg-white/10",
+                    activeTour === tour.slug ? menuCurrent : menuIdle,
                   ]}
                   aria-current={activeTour === tour.slug ? "page" : undefined}
                 >
@@ -132,6 +141,19 @@ const { contact, brand } = site;
               </li>
             ))
           }
+          <template data-tpl>
+            <li>
+              <a
+                href="/"
+                class:list={["flex min-h-11 items-center rounded-md px-3 no-underline", menuIdle]}
+                data-slot="link"
+                data-class-current={menuCurrent}
+                data-class-idle={menuIdle}
+              >
+                <span data-slot="title"></span>
+              </a>
+            </li>
+          </template>
         </ul>
       </details>
     </div>

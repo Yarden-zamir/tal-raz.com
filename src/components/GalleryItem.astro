@@ -1,0 +1,108 @@
+---
+/**
+ * One photo of a PhotoGallery. The browser renderer (src/scripts/cmsRender.ts) clones this markup from the gallery's
+ * <template> and fills the `data-slot` elements, so edited galleries look like the built ones.
+ */
+import Icon from "./Icon.astro";
+import { jewelryOrder, photoAlt, tiltOf, whatsappLink, type ImageAsset } from "../lib/content";
+import { site } from "../lib/data";
+
+interface Props {
+  photo: ImageAsset;
+  index: number;
+  variant: "photo" | "letter" | "jewelry";
+  group: string;
+  context: string;
+  pieceName: string;
+}
+
+const { photo, index, variant, group, context, pieceName } = Astro.props;
+const piece = jewelryOrder(pieceName, photo.caption, site.contact.whatsappHref);
+const alt = photoAlt(photo, context, index);
+const letter = variant === "letter";
+---
+
+{
+  variant === "jewelry" ? (
+    <li class="paper flex flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <a
+        href={photo.src}
+        class="lightbox-trigger aspect-[3/2] bg-parchment-light"
+        data-slot="link"
+        data-lightbox-item
+        data-lightbox-group={group}
+        data-caption={piece.name}
+      >
+        <img
+          src={photo.src}
+          width={photo.width ?? undefined}
+          height={photo.height ?? undefined}
+          alt={piece.alt}
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover"
+          data-slot="img"
+        />
+        <span
+          class="absolute start-2.5 top-2.5 rounded-full bg-purple/90 px-2.5 py-0.5 text-sm font-bold tracking-wide text-white shadow"
+          data-slot="badge"
+          hidden={piece.label ? undefined : true}
+        >
+          {piece.label}
+        </span>
+      </a>
+      <div class="flex items-stretch border-t border-parchment">
+        <a
+          href={piece.order}
+          class="flex min-h-11 flex-1 items-center justify-center px-2 text-[0.9rem] font-medium whitespace-nowrap text-purple transition-colors hover:bg-parchment-light"
+          data-slot="order"
+        >
+          הזמנה / בירור על תכשיט זה
+        </a>
+        <a
+          href={piece.chat}
+          target="_blank"
+          rel="noopener"
+          class="flex w-11 shrink-0 items-center justify-center border-s border-parchment text-whatsapp-dark transition-colors hover:bg-whatsapp hover:text-white"
+          aria-label={`וואטסאפ על ${piece.name}`}
+          data-slot="chat"
+        >
+          <Icon name="whatsapp" class="size-5" />
+        </a>
+      </div>
+    </li>
+  ) : (
+    <li class:list={["transition-transform duration-300", tiltOf(index)]}>
+      <a
+        href={photo.src}
+        class:list={[
+          "lightbox-trigger bg-paper p-1.5 shadow-[var(--shadow-polaroid)] transition-shadow duration-300 hover:shadow-xl sm:p-2",
+          letter && "pb-1.5",
+        ]}
+        data-slot="link"
+        data-lightbox-item
+        data-lightbox-group={group}
+        data-caption={letter ? `מכתב המלצה ${index + 1}` : alt}
+      >
+        <span class:list={["block overflow-hidden", letter ? "aspect-[3/4] bg-parchment-light" : "aspect-[4/3]"]}>
+          <img
+            src={photo.src}
+            width={photo.width ?? undefined}
+            height={photo.height ?? undefined}
+            alt={letter ? `מכתב המלצה ממטיילים, מס׳ ${index + 1}` : alt}
+            loading="lazy"
+            decoding="async"
+            class:list={["size-full", letter ? "object-cover object-top" : "object-cover"]}
+            data-slot="img"
+          />
+        </span>
+        {letter && (
+          <span class="mt-1.5 flex items-center justify-between px-1 text-sm text-muted">
+            <span data-slot="n">מכתב {index + 1}</span>
+            <Icon name="zoom-in" class="size-4 text-purple" />
+          </span>
+        )}
+      </a>
+    </li>
+  )
+}

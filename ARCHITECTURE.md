@@ -6,11 +6,14 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 
 ## Technology Stack
 
-- **Framework**: Astro 5 (`output: "static"`) + TypeScript (strict), Hebrew RTL (`<html lang="he" dir="rtl">`)
+- **Framework**: Astro 7 on Vite 8 (`output: "static"`, `compressHTML: true`) + TypeScript 7 (strict), Hebrew RTL (`<html lang="he" dir="rtl">`)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`) + custom CSS tokens in `src/styles/global.css`
-- **Interactivity**: Zero-dependency TypeScript modules (Hero slideshow, Photo lightbox with zoom/swipe/keyboard, Lazy YouTube facade, Mobile navigation & tours drawer, Active Site Contact/Inquiry form & `/admin/` owner inbox)
+- **Content editing and widgets**: [kitshn-cms](https://github.com/Yarden-zamir/kitshn-cms), pinned by commit in `package.json`: the live content hydrator, the owner toolbar, inline page editing, the Content Studio, the inquiries inbox, the slideshow, the lightbox and the YouTube facades.
 - **Hosting & Backend**: kitshn v3 Active Site (`kitshn.recipe.ts`) on `place-edge` (Cloudflare R2 + SiteDO SQLite via `/_kitshn/sdk.js`)
-- **Build**: Node 24 (`npm ci && npm run build`). `package.json` pins `vite` to `^6` through `overrides` so `@tailwindcss/vite` shares Astro 5's Vite; without it `astro check` fails on mismatched plugin types.
+- **Build**: Node 24 (`npm ci && npm run build`).
+- **Type check**: `npm run check` runs `astro sync` and `tsc --noEmit --runExternalCode`; `@astrojs/ts-content-mapper` lets TypeScript 7 check `.astro` files, because `astro check` refuses TypeScript 7.
+- **Whitespace**: Astro 7 applies JSX whitespace rules by default, which drop the space between inline elements on separate lines. `compressHTML: true` keeps Astro 5's lossless output.
+- **Audit**: `overrides` lifts `css-what` (svgo, through astro) to `^8.1.0`, so `npm audit` reports no vulnerabilities.
 
 ## Visual Identity (Faithful to Original)
 
@@ -45,7 +48,7 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 1. **True Mobile & Tablet Responsiveness**: Replaces `viewport="width=960px"` with fluid layout, mobile hamburger menu, and accessible collapsible `"בטיולים שלי..."` tours drawer on mobile.
 2. **Seamless Lupine Backdrop**: Full-viewport cover background with gentle bottom vignette, eliminating the harsh mid-page cutoff on tall pages.
 3. **Interactive Polaroids & Framed Slideshow**: Preserves the tilted white-bordered polaroid look with smooth hover-straighten transitions, plus a silky crossfade slideshow with swipe, dots, and keyboard support.
-4. **Zoomable Full-Screen Lightbox**: Replaces legacy Joomla RokBox/Widgetkit with an instant lightbox supporting keyboard arrows/Esc, touch swipe, item counter, and serial-number captions on jewelry photos and readable zoom on the 23 scanned recommendation letters.
+4. **Zoomable Full-Screen Lightbox**: Replaces legacy Joomla RokBox/Widgetkit with the kitshn-cms lightbox: keyboard arrows/Esc, touch swipe, item counter, serial-number captions on jewelry photos and readable zoom on the 23 scanned recommendation letters. Order links sit on each jewelry card.
 5. **Lazy YouTube Facades**: All 5 videos on `כתבות וסרטים` render crisp local thumbnails with play buttons and hydrate `youtube-nocookie.com` embeds only on click.
 6. **Zero Broken Links**: Fixes the old 404 `/index.php/תליונים` link cleanly (explaining pendants are crafted in studio / by custom order) and maps all legacy `/index.php/<hebrew>` URLs via `public/_redirects`.
 7. **Working Modern Contact Form**: Replaces broken Joomla RSForm + CAPTCHA with a clean kitshn Active Site `inquiries` form + instant WhatsApp / phone / email actions.
@@ -64,9 +67,33 @@ Rebuild [tal-raz.com](https://www.tal-raz.com/) ("טל רז — תכשיט של 
 | כתבות וסרטים | `/press/` | `/index.php/כתבות-וסרטים` |
 | צור קשר | `/contact/` | `/index.php/צור-קשר` |
 | 11 Tour Pages + 3 Walking-Level Pages | `/tours/[slug]/` | `/index.php/<hebrew-tour-slug>` |
-| ניהול פניות (kitshn control) | `/admin/` | — |
+| עורך התוכן ותיבת הפניות (kitshn control) | `/admin/` | — |
+| טיול שנוסף בעורך | `/tours/<slug>/` (served by `404.html`) | — |
 
 ## Active Site Features (`/_kitshn/sdk.js`)
 
-- **Contact & Booking Form (`/contact/`)**: Submits to `kitshn.collection("inquiries").add(...)` with `name`, `email`, `phone`, `topic` (auto-selected from `?topic=...`), `groupSize`, `preferredDate`, `message`. Handles 429 rate limits and provides one-click WhatsApp fallback.
-- **Owner Inbox (`/admin/`)**: Checks `await kitshn.me()`. If `!me.canControl`, prompts `kitshn.login()`. When authorized, lists incoming `inquiries` with status toggles (`new` → `replied` → `archived`) via optimistic `ifRevision` patches.
+- **Contact & Booking Form (`/contact/`)**: Adds an `inquiries` row through `submitCollectionRow` (`kitshn-cms/client`) with `name`, `email`, `phone`, `topic` (auto-selected from `?topic=...`), `groupSize`, `preferredDate`, `message`. Handles 429 rate limits and provides one-click WhatsApp and email fallbacks.
+- **Owner login**: every footer holds `<span data-cms-auth-slot>`. Visitors see a quiet „כניסת מנהל“; Members with `control` see „עריכת אתר“ and the floating Hebrew owner toolbar (עריכה בדף, עורך תוכן מלא, פניות, התנתק).
+- **`/admin/`** mounts the full-page Content Studio and inquiries inbox (`mountCmsStudio`). Without `control` it shows a sign-in gate.
+
+## Content Editing (kitshn-cms)
+
+`src/lib/cmsConfig.ts` holds the Hebrew RTL schema. Its defaults are the site's own data files, so the built pages are the defaults and published edits patch them in the browser.
+
+| Section (KV key) | Covers |
+| --- | --- |
+| `site` (`cms-sec-site`) | Brand name, tagline, logo, lupine backdrop; sidebar heading, portrait, bio and ribbon; phones, WhatsApp, email, YouTube, location and map link |
+| `pages` (`cms-sec-pages`) | Home (8-slide hero, 3 polaroids, intro note, Wadi Ara map), About, Our Home (text, links, 6 photos), Recommendations (23 letters), Press (articles and 5 videos) |
+| `tours` (`cms-sec-tours`) | All 14 tours: slug, title, sidebar and walking-level flags, text and photos. New tours are allowed |
+| `jewelry` (`cms-sec-jewelry`) | Ordering guide, categories, rings (18) and earrings (3). A photo's caption is its catalogue number |
+
+`cms-manifest` lists the published sections. Photos upload to the site's uploads (R2). The `inquiries` collection is the inbox, with statuses `new`, `replied` and `archived` and email or WhatsApp replies.
+
+How the pages render edits:
+
+- `data-cms-text`, `data-cms-paragraphs`, `data-cms-image`, `data-cms-href` and `data-cms-gallery` mark every editable element. Refs read `<section>:<path>`, such as `tours:items[slug=art-tours].title`.
+- Lists that attributes cannot express (tour menus, polaroids, links, articles, videos, ordering steps, jewelry categories, the contact form's tour subjects, tour text) use `data-cms-list` with a renderer in `src/scripts/cmsRender.ts`. Each list keeps a `<template data-tpl>` rendered by the same Astro markup as its built items; the renderer clones it and fills the `data-slot` elements. Tour text and ordering steps also carry `data-cms-paragraphs`, so a click in edit mode opens the paragraph editor.
+- `onHydrate` keeps repeated values in step: tour titles and covers (`data-tour-title`, `data-tour-cover`), booking topics (`data-tour-topic`), WhatsApp links (`data-wa-text`), photo counts, the backdrop and the contact form's addresses.
+- `src/lib/content.ts` holds the rules both sides share: jewelry labels and order links, alt texts, gallery tilts and the prose blocks.
+- A tour added in the editor has no built page. The recipe serves `404.html` for missed addresses (`spa.fallback`), and on `/tours/<slug>/` that page renders the tour from the published content. Missed addresses therefore answer 200 with a `noindex` page.
+- `src/scripts/cmsBoot.ts` is the one client entry of every public page: widgets, `hydrateCms`, then a lazy `initCmsEditor`.

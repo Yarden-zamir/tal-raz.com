@@ -1,0 +1,341 @@
+/**
+ * The kitshn-cms schema of tal-raz.com: four sections that cover every content block of the site, and the inquiries
+ * inbox. The defaults are the site's own data files, so a page without published edits shows the build output.
+ *
+ * Each section is stored as one KV key (`cms-sec-<id>`). Refs on the pages read `<section>:<path>`, for example
+ * `tours:items[slug=art-tours].photos`.
+ */
+import type { CollectionSchema, FieldSchema, SectionSchema } from "kitshn-cms/schema";
+import siteJson from "../data/site.json";
+import pagesJson from "../data/pages.json";
+import toursJson from "../data/tours.json";
+import jewelryJson from "../data/jewelry.json";
+import type { Jewelry, Pages, Site, Tour } from "./content";
+
+export interface CmsContent {
+  site: Site;
+  pages: Pages;
+  tours: { items: Tour[] };
+  jewelry: Jewelry;
+}
+
+export const defaults: CmsContent = {
+  site: siteJson,
+  pages: pagesJson,
+  tours: { items: toursJson },
+  jewelry: jewelryJson,
+};
+
+const ltr = { dir: "ltr" } as const;
+
+const jewelryGallery = (key: "rings" | "earrings", label: string): FieldSchema => ({
+  key,
+  type: "object",
+  label: `גלריית ${label}`,
+  collapsed: true,
+  fields: [
+    { key: "title", type: "text", label: "כותרת" },
+    { key: "subtitle", type: "text", label: "תת־כותרת" },
+    {
+      key: "photos",
+      type: "gallery",
+      label: "תמונות",
+      help: "בשדה הכיתוב רושמים את המספר הסידורי של התכשיט (למשל 085). הוא מופיע על התמונה ובקישורי ההזמנה.",
+    },
+  ],
+});
+
+export const sections: SectionSchema[] = [
+  {
+    id: "site",
+    label: "פרטי האתר",
+    description: "הלוגו, הסרגל הצדדי ופרטי ההתקשרות שמופיעים בכל עמוד.",
+    page: "/",
+    fields: [
+      {
+        key: "brand",
+        type: "object",
+        label: "מיתוג",
+        fields: [
+          { key: "name", type: "text", label: "שם האתר", required: true },
+          { key: "shortName", type: "text", label: "שם קצר" },
+          { key: "tagline", type: "text", label: "שורת תיאור מתחת ללוגו" },
+          { key: "logo", type: "image", label: "לוגו" },
+          { key: "backdrop", type: "image", label: "תמונת הרקע (שדה התורמוסים)", maxDim: 2400 },
+        ],
+      },
+      {
+        key: "sidebar",
+        type: "object",
+        label: "סרגל צדדי",
+        fields: [
+          { key: "toursHeading", type: "text", label: "כותרת רשימת הטיולים" },
+          { key: "portrait", type: "image", label: "תמונת פורטרט" },
+          { key: "bio", type: "textarea", label: "כמה מילים עליי", rows: 4 },
+          { key: "recommendationsRibbon", type: "image", label: "סרט „להמלצות מטיילים“" },
+        ],
+      },
+      {
+        key: "contact",
+        type: "object",
+        label: "פרטי התקשרות",
+        fields: [
+          { key: "mobileDisplay", type: "text", label: "נייד (לתצוגה)", ...ltr },
+          { key: "mobileHref", type: "text", label: "קישור חיוג לנייד", help: "בפורמט tel:+972…", ...ltr },
+          { key: "landlineDisplay", type: "text", label: "טלפון בבית (לתצוגה)", ...ltr },
+          { key: "landlineHref", type: "text", label: "קישור חיוג לבית", help: "בפורמט tel:+972…", ...ltr },
+          { key: "whatsappHref", type: "url", label: "קישור וואטסאפ" },
+          { key: "email", type: "text", label: "אימייל", ...ltr },
+          { key: "emailHref", type: "text", label: "קישור אימייל", help: "בפורמט mailto:…", ...ltr },
+          { key: "youtubeHref", type: "url", label: "ערוץ היוטיוב" },
+          { key: "location", type: "text", label: "מיקום" },
+          { key: "mapsHref", type: "url", label: "קישור ל-Google Maps" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "pages",
+    label: "עמודים",
+    description: "דף הבית, מי אני, הבית שלנו, המלצות מטיילים וכתבות וסרטים.",
+    page: "/",
+    fields: [
+      {
+        key: "home",
+        type: "object",
+        label: "דף הבית",
+        fields: [
+          { key: "slides", type: "gallery", label: "מצגת התמונות", captions: false },
+          {
+            key: "polaroids",
+            type: "list",
+            label: "תמונות הפולארויד",
+            itemNoun: "פולארויד",
+            itemLabel: "label",
+            itemImage: "image",
+            defaultItem: { image: { src: "", alt: "" }, href: "/", label: "" },
+            fields: [
+              { key: "image", type: "image", label: "תמונה" },
+              { key: "label", type: "text", label: "כיתוב" },
+              { key: "href", type: "text", label: "קישור", help: "למשל /tours/art-tours/", ...ltr },
+            ],
+          },
+          { key: "introTitle", type: "text", label: "כותרת הפתק" },
+          { key: "locationLine", type: "text", label: "שורת המיקום" },
+          { key: "introParagraphs", type: "paragraphs", label: "פסקאות הפתיחה" },
+          { key: "mapImage", type: "image", label: "מפת ואדי עארה" },
+        ],
+      },
+      {
+        key: "about",
+        type: "object",
+        label: "מי אני",
+        collapsed: true,
+        fields: [
+          { key: "title", type: "text", label: "כותרת" },
+          { key: "lead", type: "textarea", label: "פסקת פתיחה" },
+          { key: "paragraphs", type: "paragraphs", label: "פסקאות" },
+          { key: "closing", type: "textarea", label: "משפט סיום" },
+        ],
+      },
+      {
+        key: "ourHome",
+        type: "object",
+        label: "הבית שלנו",
+        collapsed: true,
+        fields: [
+          { key: "title", type: "text", label: "כותרת" },
+          { key: "lead", type: "textarea", label: "פסקת פתיחה" },
+          { key: "paragraphs", type: "paragraphs", label: "פסקאות" },
+          {
+            key: "links",
+            type: "list",
+            label: "קישורים",
+            itemNoun: "קישור",
+            itemLabel: "label",
+            defaultItem: { label: "", href: "https://" },
+            fields: [
+              { key: "label", type: "text", label: "טקסט" },
+              { key: "href", type: "url", label: "כתובת" },
+            ],
+          },
+          { key: "photos", type: "gallery", label: "גלריית הבית" },
+        ],
+      },
+      {
+        key: "recommendations",
+        type: "object",
+        label: "המלצות מטיילים",
+        collapsed: true,
+        fields: [
+          { key: "title", type: "text", label: "כותרת" },
+          { key: "intro", type: "textarea", label: "פתיח" },
+          {
+            key: "photos",
+            type: "gallery",
+            label: "מכתבי ההמלצה",
+            captions: false,
+            help: "המכתבים ממוספרים לפי הסדר שלהם כאן.",
+            maxDim: 2400,
+          },
+        ],
+      },
+      {
+        key: "press",
+        type: "object",
+        label: "כתבות וסרטים",
+        collapsed: true,
+        fields: [
+          { key: "title", type: "text", label: "כותרת" },
+          {
+            key: "articles",
+            type: "list",
+            label: "כתבות",
+            itemNoun: "כתבה",
+            itemLabel: "title",
+            defaultItem: { title: "", outlet: "", date: "", href: "https://" },
+            fields: [
+              { key: "title", type: "text", label: "כותרת" },
+              { key: "outlet", type: "text", label: "כלי תקשורת" },
+              { key: "date", type: "text", label: "תאריך", placeholder: "17.10.2014", ...ltr },
+              { key: "href", type: "url", label: "קישור לכתבה" },
+            ],
+          },
+          {
+            key: "videos",
+            type: "list",
+            label: "סרטים",
+            itemNoun: "סרט",
+            itemLabel: "label",
+            itemImage: "thumbnail",
+            defaultItem: { id: "", label: "", ytTitle: "", thumbnail: "" },
+            fields: [
+              { key: "id", type: "text", label: "סרטון YouTube", help: "קישור לסרטון או מזהה בן 11 תווים", required: true, ...ltr },
+              { key: "label", type: "text", label: "תיאור" },
+              { key: "ytTitle", type: "text", label: "שם הסרטון ביוטיוב" },
+              {
+                key: "thumbnail",
+                type: "image",
+                label: "תמונה ממוזערת",
+                valueFormat: "src",
+                help: "ריק: התמונה של YouTube",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tours",
+    label: "טיולים",
+    description: "כל הטיולים, הטקסטים והתמונות. טיול חדש מקבל עמוד בכתובת /tours/<מזהה>/.",
+    page: "/tours/nature-and-encounters/",
+    fields: [
+      {
+        key: "items",
+        type: "list",
+        label: "טיולים",
+        itemNoun: "טיול",
+        itemLabel: "title",
+        itemImage: "photos[0]",
+        uniqueKey: "slug",
+        defaultItem: () => ({
+          slug: `new-tour-${Date.now().toString(36)}`,
+          title: "טיול חדש",
+          inSidebar: true,
+          isWalkingLevel: false,
+          paragraphs: [],
+          photos: [],
+        }),
+        fields: [
+          {
+            key: "slug",
+            type: "text",
+            label: "מזהה לכתובת",
+            help: "אותיות לועזיות קטנות, ספרות ומקפים. משנים אותו רק בטיול חדש: קישורים קיימים מפנים אליו.",
+            required: true,
+            ...ltr,
+          },
+          { key: "title", type: "text", label: "שם הטיול", required: true },
+          { key: "inSidebar", type: "boolean", label: "מופיע ברשימת „בטיולים שלי...“" },
+          { key: "isWalkingLevel", type: "boolean", label: "דרגת הליכה (תחת טיולי טבע ומפגשים)" },
+          {
+            key: "paragraphs",
+            type: "paragraphs",
+            label: "טקסט",
+            help: "שורה שמתחילה ב-* היא פריט ברשימה. שורה קצרה שמסתיימת בנקודתיים היא כותרת משנה.",
+          },
+          { key: "photos", type: "gallery", label: "תמונות מהטיול" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "jewelry",
+    label: "תכשיטים",
+    description: "גלריית התכשיטים: הסבר ההזמנה, הקטגוריות, הטבעות והעגילים.",
+    page: "/jewelry/",
+    fields: [
+      { key: "title", type: "text", label: "כותרת" },
+      { key: "intro", type: "textarea", label: "פתיח" },
+      { key: "steps", type: "paragraphs", label: "שלבי ההזמנה" },
+      {
+        key: "categories",
+        type: "list",
+        label: "קטגוריות",
+        itemNoun: "קטגוריה",
+        itemLabel: "title",
+        itemImage: "cover",
+        defaultItem: { slug: "", title: "", subtitle: "", href: "/contact/", cover: { src: "", alt: "" }, count: 0 },
+        fields: [
+          { key: "title", type: "text", label: "שם" },
+          { key: "subtitle", type: "text", label: "תיאור" },
+          { key: "href", type: "text", label: "קישור", ...ltr },
+          { key: "cover", type: "image", label: "תמונת שער" },
+          { key: "customOrderOnly", type: "boolean", label: "בסטודיו ובהזמנה אישית בלבד" },
+        ],
+      },
+      jewelryGallery("rings", "טבעות"),
+      jewelryGallery("earrings", "עגילים"),
+    ],
+  },
+];
+
+export const collections: CollectionSchema[] = [
+  {
+    name: "inquiries",
+    label: "פניות",
+    statusField: "status",
+    statuses: ["new", "replied", "archived"],
+    nameField: "name",
+    emailField: "email",
+    phoneField: "phone",
+    messageField: "message",
+    replySubject: "תשובה לפנייתך — טל רז, תכשיט של טיול",
+    fields: [
+      { key: "topic", label: "נושא" },
+      { key: "groupSize", label: "מספר משתתפים" },
+      { key: "preferredDate", label: "תאריך מועדף", format: "date" },
+      { key: "email", label: "אימייל", format: "email" },
+      { key: "phone", label: "טלפון", format: "phone" },
+      { key: "message", label: "הודעה", format: "multiline" },
+      { key: "page", label: "נשלח מהעמוד" },
+    ],
+  },
+];
+
+/** The configuration shared by every page and the Studio. `onHydrate` and the renderers are added in the browser. */
+export const baseConfig = {
+  siteName: "טל רז — תכשיט של טיול",
+  locale: "he",
+  dir: "rtl",
+  locales: ["he"],
+  defaults,
+  sections,
+  collections,
+  live: true,
+  adminPath: "/admin/",
+  siteUrl: "/",
+  phoneCountryCode: "972",
+} as const;

@@ -1,22 +1,51 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BookingCta from "../components/BookingCta.astro";
 import Icon from "../components/Icon.astro";
-import { sidebarTours, tourHref } from "../lib/data";
+import PhotoGallery from "../components/PhotoGallery.astro";
+import Prose from "../components/Prose.astro";
+import { NEW_TOUR_SLUG, sidebarTours, tourHref } from "../lib/data";
+
+// kitshn serves this page for every address without a file (`spa.fallback` in kitshn.recipe.ts). A tour added in the
+// CMS has no built page: on /tours/<slug>/, cmsBoot.ts swaps NEW_TOUR_SLUG for <slug> in the refs below and shows the
+// tour once the published content has it.
+const ref = `tours:items[slug=${NEW_TOUR_SLUG}]`;
 ---
 
 <BaseLayout title="הדף לא נמצא" noindex>
-  <section class="paper-note -rotate-[0.5deg] p-6 text-center sm:p-10">
+  <section class="paper-note -rotate-[0.5deg] p-6 text-center sm:p-10" data-not-found>
     <p class="font-display text-[3.5rem] leading-none font-bold text-olive">404</p>
     <h1 class="page-title mt-3">הדף שחיפשתם לא נמצא</h1>
     <p class="mx-auto mt-3 max-w-[46ch] text-[1.05rem] text-muted">
       ייתכן שהקישור ישן — האתר התחדש. אפשר לחזור לדף הבית או לבחור אחד הטיולים:
     </p>
     <ul class="mt-5 flex flex-wrap justify-center gap-2" role="list">
-      {sidebarTours.slice(0, 6).map((tour) => <li><a href={tourHref(tour.slug)} class="chip">{tour.title}</a></li>)}
+      {sidebarTours.slice(0, 6).map((tour) => <li><a href={tourHref(tour.slug)} class="chip" data-tour-title={tour.slug}>{tour.title}</a></li>)}
     </ul>
     <a href="/" class="btn btn-primary mt-6">
       <Icon name="arrow-left" class="size-5 rotate-180" />
       לדף הבית
     </a>
   </section>
+
+  <div data-new-tour hidden>
+    <article class="paper p-5 sm:p-8">
+      <header>
+        <p class="eyebrow">בטיולים שלי...</p>
+        <h1 class="page-title mt-1" data-cms-text={`${ref}.title`}></h1>
+        <hr class="divider-olive mt-4 mb-5" />
+      </header>
+      <Prose paragraphs={[]} lead cmsRef={`${ref}.paragraphs`} />
+    </article>
+
+    <section class="mt-8" aria-labelledby="gallery-heading" hidden>
+      <h2 id="gallery-heading" class="mb-4 flex items-center gap-2 font-display text-[1.4rem] font-bold text-purple">
+        מהטיולים
+        <span class="text-base font-normal text-muted" data-photo-count={`${ref}.photos`}></span>
+      </h2>
+      <PhotoGallery photos={[]} cmsRef={`${ref}.photos`} group="tour-new" context="מהטיול" />
+    </section>
+
+    <BookingCta topic="טיול מודרך לקבוצה" tourSlug={NEW_TOUR_SLUG} />
+  </div>
 </BaseLayout>

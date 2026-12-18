@@ -24,6 +24,12 @@
   --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
+/* kitshn-cms editor, owner toolbar and lightbox in Tal's royal purple and olive. */
+:root {
+  --cms-accent: #5a0165;
+  --cms-accent-2: #79855d;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -68,7 +74,8 @@
 }
 
 @layer components {
-  /* Full-bleed lupine meadow. A fixed layer instead of background-attachment: fixed, which mobile Safari ignores. */
+  /* Full-bleed lupine meadow. A fixed layer instead of background-attachment: fixed, which mobile Safari ignores.
+     An edited backdrop sets --meadow-image. */
   .meadow {
     position: fixed;
     inset: 0;
@@ -76,7 +83,7 @@
     background-image:
       linear-gradient(180deg, rgb(40 14 52 / 0.06) 0%, rgb(40 14 52 / 0) 35%, rgb(52 32 18 / 0.22) 100%),
       radial-gradient(120% 80% at 50% 40%, rgb(0 0 0 / 0) 55%, rgb(26 8 36 / 0.35) 100%),
-      url("/images/lupine-bg.webp");
+      var(--meadow-image, url("/images/lupine-bg.webp"));
     background-size: cover, cover, cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -218,68 +225,13 @@
   }
 }
 
-/* Lightbox (one <dialog> per page) */
-.lightbox {
-  @apply m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 text-white;
-}
-
-.lightbox::backdrop {
-  background: rgb(18 8 24 / 0.92);
-  backdrop-filter: blur(4px);
-}
-
-.lightbox[open] {
-  animation: lightbox-in 0.22s var(--ease-soft);
-}
-
-@keyframes lightbox-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.lightbox-stage {
-  @apply absolute inset-0 flex items-center justify-center overflow-hidden px-3 pt-16 pb-20 sm:px-20;
-  touch-action: pan-y pinch-zoom;
-}
-
-.lightbox-stage img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border: 6px solid #fff;
-  border-radius: 4px;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
-  background: #fff;
-  cursor: zoom-in;
-  transition: opacity 0.2s ease;
-  user-select: none;
-}
-
-.lightbox.is-zoomed .lightbox-stage {
-  @apply block overflow-auto;
-  touch-action: auto;
-}
-
-.lightbox.is-zoomed .lightbox-stage img {
-  display: block;
-  max-width: none;
-  max-height: none;
-  margin: 0 auto;
-  cursor: zoom-out;
-}
-
-.lightbox-btn {
-  @apply inline-flex size-11 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur transition-colors duration-150 hover:bg-white/25;
-}
-
-/* Hero slideshow */
-.slide {
+/* Hero slideshow (kitshn-cms initSlideshow). The first slide shows before the script runs. */
+.slideshow [data-slide] {
   opacity: 0;
   transition: opacity 0.9s ease;
 }
 
-.slide.is-active {
+.slideshow [data-slide].is-active {
   opacity: 1;
 }
 

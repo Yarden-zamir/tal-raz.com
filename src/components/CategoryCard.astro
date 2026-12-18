@@ -1,0 +1,44 @@
+---
+/** One jewelry category card. `cmsRender.ts` fills a copy of this markup when the categories are edited. */
+import Icon from "./Icon.astro";
+import type { JewelryCategory } from "../lib/content";
+
+interface Props {
+  category: JewelryCategory;
+  count: number;
+}
+
+const { category, count } = Astro.props;
+---
+
+<a href={category.href} class="polaroid group h-full" data-slot="link">
+  <span class="relative block aspect-[3/2] overflow-hidden bg-parchment-light">
+    <img
+      src={category.cover.src}
+      width={category.cover.width ?? undefined}
+      height={category.cover.height ?? undefined}
+      alt=""
+      loading="lazy"
+      class="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+      data-slot="img"
+    />
+    <span
+      class="absolute start-2 top-2 rounded-full bg-olive-dark/90 px-2.5 py-0.5 text-xs font-bold text-white shadow"
+      data-slot="custom"
+      hidden={category.customOrderOnly ? undefined : true}
+    >
+      בסטודיו ובהזמנה אישית
+    </span>
+  </span>
+  <span class="mt-2.5 block px-1">
+    <span class="flex items-center justify-between gap-2">
+      <span class="font-display text-[1.35rem] font-bold text-purple" data-slot="title">{category.title}</span>
+      <span class="text-sm text-muted" data-slot="count" hidden={count > 0 ? undefined : true}>{count} תכשיטים</span>
+      <span class="inline-flex items-center gap-1 text-sm font-medium text-olive-dark" data-slot="contact" hidden={count > 0 ? true : undefined}>
+        <Icon name="mail" class="size-4" />
+        צרו קשר
+      </span>
+    </span>
+    <span class="mt-1 block text-[0.95rem] leading-snug text-muted" data-slot="subtitle">{category.subtitle}</span>
+  </span>
+</a>

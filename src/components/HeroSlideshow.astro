@@ -1,36 +1,35 @@
 ---
+/** The home slideshow. kitshn-cms `initSlideshow` runs it; `cmsRender.ts` rebuilds the slides after an edit. */
 import Icon from "./Icon.astro";
-import type { ImageAsset } from "../lib/data";
+import type { ImageAsset } from "../lib/content";
 
 interface Props {
   slides: ImageAsset[];
+  cmsRef: string;
 }
 
-const { slides } = Astro.props;
+const { slides, cmsRef } = Astro.props;
 ---
 
 <section
   class="slideshow relative bg-paper p-2 shadow-[var(--shadow-paper)] sm:p-2.5"
   style="border-radius: 3px 5px 3px 6px"
-  aria-roledescription="מצגת"
   aria-label="תמונות מואדי עארה"
   data-slideshow
 >
-  <div class="relative aspect-[51/32] overflow-hidden bg-parchment-light" data-slideshow-track>
+  <div class="relative aspect-[51/32] overflow-hidden bg-parchment-light" data-cms-gallery={cmsRef} data-gallery="slides">
     {
       slides.map((slide, i) => (
         <figure
-          class:list={["slide absolute inset-0 m-0", i === 0 && "is-active"]}
-          aria-roledescription="שקופית"
+          class:list={["absolute inset-0 m-0", i === 0 && "is-active"]}
           aria-label={`${i + 1} מתוך ${slides.length}`}
-          aria-hidden={i === 0 ? undefined : "true"}
           data-slide
         >
           <img
             src={slide.src}
-            width={slide.width}
-            height={slide.height}
-            alt={slide.alt}
+            width={slide.width ?? undefined}
+            height={slide.height ?? undefined}
+            alt={slide.alt ?? ""}
             class="size-full object-cover"
             loading={i === 0 ? "eager" : "lazy"}
             fetchpriority={i === 0 ? "high" : undefined}
@@ -39,33 +38,23 @@ const { slides } = Astro.props;
         </figure>
       ))
     }
-
-    <button type="button" class="slideshow-arrow right-2.5" data-slideshow-prev>
-      <Icon name="chevron-right" class="size-6" label="התמונה הקודמת" />
-    </button>
-    <button type="button" class="slideshow-arrow left-2.5" data-slideshow-next>
-      <Icon name="chevron-left" class="size-6" label="התמונה הבאה" />
-    </button>
-
-    <div class="absolute inset-x-0 bottom-0 flex justify-center gap-1.5 bg-gradient-to-t from-black/35 to-transparent pt-6 pb-2.5">
-      {
-        slides.map((slide, i) => (
-          <button
-            type="button"
-            class="group grid size-6 place-items-center"
-            aria-label={`מעבר לתמונה ${i + 1}: ${slide.alt}`}
-            aria-current={i === 0 ? "true" : undefined}
-            data-slideshow-dot={i}
-          >
-            <span class="block size-2.5 rounded-full bg-white/60 ring-1 ring-black/10 transition-all duration-300 group-hover:bg-white group-aria-[current=true]:w-5 group-aria-[current=true]:bg-white" />
-          </button>
-        ))
-      }
-    </div>
+    <template data-tpl>
+      <figure class="absolute inset-0 m-0" data-slide>
+        <img src="data:," alt="" class="size-full object-cover" loading="lazy" decoding="async" />
+      </figure>
+    </template>
   </div>
-</section>
 
-<script>
-  import { initSlideshows } from "../scripts/slideshow";
-  initSlideshows();
-</script>
+  <button type="button" class="slideshow-arrow right-4.5 sm:right-5" data-slide-prev>
+    <Icon name="chevron-right" class="size-6" label="התמונה הקודמת" />
+  </button>
+  <button type="button" class="slideshow-arrow left-4.5 sm:left-5" data-slide-next>
+    <Icon name="chevron-left" class="size-6" label="התמונה הבאה" />
+  </button>
+  <div
+    class="pointer-events-none absolute inset-x-2 bottom-2 flex justify-center bg-gradient-to-t from-black/35 to-transparent pt-6 pb-2.5 sm:inset-x-2.5 sm:bottom-2.5"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="absolute inset-x-2 bottom-3.5 z-10 flex justify-center gap-2 sm:inset-x-2.5 sm:bottom-4" data-slide-dots></div>
+</section>
