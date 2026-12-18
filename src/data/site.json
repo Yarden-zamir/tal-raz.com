@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "name": "טל רז — תכשיט של טיול",
+    "shortName": "טל רז",
+    "tagline": "ואדי עארה מזוית אחרת — מפגש בין נוף, אומנויות ותרבויות",
+    "logo": {
+      "src": "/images/logo.png",
+      "width": 300,
+      "height": 98,
+      "alt": "טל רז — תכשיט של טיול"
+    },
+    "backdrop": {
+      "src": "/images/lupine-bg.webp",
+      "width": 1920,
+      "height": 1200,
+      "alt": "שדה תורמוסים בואדי עארה"
+    }
+  },
+  "sidebar": {
+    "toursHeading": "בטיולים שלי...",
+    "portrait": {
+      "src": "/images/tal-portrait.png",
+      "width": 160,
+      "height": 182,
+      "alt": "טל רז"
+    },
+    "bio": "מורת דרך מוסמכת, B.A בארכיאולוגיה ואומנות, M.A פיתוח משאבי תיירות, מוזאולוגית מוסמכת. טל משלבת בסיוריה הייחודיים את מקצועה כצורפת ל\"תכשיט של טיול\".",
+    "recommendationsRibbon": {
+      "src": "/images/recommendations-ribbon.png",
+      "width": 160,
+      "height": 63,
+      "alt": "להמלצות מטיילים"
+    }
+  },
+  "contact": {
+    "mobileDisplay": "050-3841513",
+    "mobileHref": "tel:+972503841513",
+    "landlineDisplay": "04-6253717",
+    "landlineHref": "tel:+97246253717",
+    "whatsappHref": "https://api.whatsapp.com/send?phone=972503841513",
+    "email": "talraz20@gmail.com",
+    "emailHref": "mailto:talraz20@gmail.com",
+    "youtubeHref": "https://www.youtube.com/user/talraz20",
+    "location": "קציר, רכס הר אמיר (ואדי עארה)",
+    "mapsHref": "https://www.google.com/maps/place/%D7%A7%D7%A6%D7%99%D7%A8/@32.485178,35.10873,14z"
+  },
+  "nav": [
+    {
+      "label": "דף הבית",
+      "href": "/"
+    },
+    {
+      "label": "מי אני",
+      "href": "/about/"
+    },
+    {
+      "label": "הבית שלנו",
+      "href": "/our-home/"
+    },
+    {
+      "label": "גלריית תכשיטים",
+      "href": "/jewelry/"
+    },
+    {
+      "label": "המלצות מטיילים",
+      "href": "/recommendations/"
+    },
+    {
+      "label": "כתבות וסרטים",
+      "href": "/press/"
+    },
+    {
+      "label": "צור קשר",
+      "href": "/contact/"
+    }
+  ]
+}

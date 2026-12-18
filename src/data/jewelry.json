@@ -1,0 +1,191 @@
+{
+  "title": "גלריית תכשיטים",
+  "paragraphs": [
+    "רכישת התכשיטים מתבצעת בשתי דרכים:",
+    "דרך אחת היא להגיע לסטודיו שבביתי, בתיאום מראש.",
+    "דרך שניה היא בהזמנה טלפונית או במשלוח מייל, ע\"פ מספרם הסידורי של התכשיטים כפי שמוצג באתר.",
+    "למשלוח בדואר יש להוסיף 15 ש\"ח למחירו של התכשיט.",
+    "לא כל התכשיטים המוצגים בקטלוג מצויים במלאי בכל עת לכן יש לקחת בחשבון היתכנות של זמן אספקה בין שבוע לשבועיים בהתאם לתכשיט.",
+    "לגלריית תליונים לגלריית עגילים לגלריית טבעות"
+  ],
+  "categories": [
+    {
+      "slug": "rings",
+      "title": "טבעות",
+      "subtitle": "כסף, ציפוי זהב, רימונים וטקסטורות טבעיות בעבודת יד",
+      "href": "/jewelry/rings/",
+      "cover": {
+        "src": "/images/085-ea763be419.webp",
+        "width": 375,
+        "height": 250,
+        "alt": "085"
+      },
+      "count": 18
+    },
+    {
+      "slug": "earrings",
+      "title": "עגילים",
+      "subtitle": "כסף, ציפוי זהב ורימונים בעבודת יד",
+      "href": "/jewelry/earrings/",
+      "cover": {
+        "src": "/images/050-d96dd2631f.webp",
+        "width": 413,
+        "height": 276,
+        "alt": "תכשיטים 050"
+      },
+      "count": 3
+    },
+    {
+      "slug": "pendants",
+      "title": "תליונים",
+      "subtitle": "זמינים בסטודיו בקציר ובהזמנה אישית — צרו קשר לפרטים ולתמונות נוספות",
+      "href": "/contact/?topic=תכשיטים+-+תליונים",
+      "cover": {
+        "src": "/images/045-b3051ea111.webp",
+        "width": 413,
+        "height": 276,
+        "alt": "תכשיטים 045"
+      },
+      "count": 0,
+      "customOrderOnly": true
+    }
+  ],
+  "rings": {
+    "title": "גלריית טבעות",
+    "subtitle": "כסף, ציפוי זהב ורימונים בעבודת יד",
+    "photos": [
+      {
+        "src": "/images/085-b01075e96d.webp",
+        "width": 375,
+        "height": 250,
+        "alt": "085"
+      },
+      {
+        "src": "/images/dscf0005-b50a00c2c8.webp",
+        "width": 273,
+        "height": 306,
+        "alt": "dscf0005"
+      },
+      {
+        "src": "/images/092-95f98276a1.webp",
+        "width": 431,
+        "height": 288,
+        "alt": "_092"
+      },
+      {
+        "src": "/images/094-01ab813c13.webp",
+        "width": 388,
+        "height": 259,
+        "alt": "_094"
+      },
+      {
+        "src": "/images/097-f47642920b.webp",
+        "width": 349,
+        "height": 233,
+        "alt": "_097"
+      },
+      {
+        "src": "/images/098-c716ea5fdd.webp",
+        "width": 335,
+        "height": 224,
+        "alt": "_098"
+      },
+      {
+        "src": "/images/099-2a1ff4a171.webp",
+        "width": 379,
+        "height": 253,
+        "alt": "_099"
+      },
+      {
+        "src": "/images/100-5230d14a16.webp",
+        "width": 328,
+        "height": 219,
+        "alt": "_100"
+      },
+      {
+        "src": "/images/102-5f43f1c391.webp",
+        "width": 426,
+        "height": 284,
+        "alt": "_102"
+      },
+      {
+        "src": "/images/105-3559cb5e6d.webp",
+        "width": 387,
+        "height": 258,
+        "alt": "_105"
+      },
+      {
+        "src": "/images/106-406e2d33d2.webp",
+        "width": 396,
+        "height": 264,
+        "alt": "_106"
+      },
+      {
+        "src": "/images/107-6dc4bf04df.webp",
+        "width": 357,
+        "height": 238,
+        "alt": "_107"
+      },
+      {
+        "src": "/images/109-497e3b5011.webp",
+        "width": 265,
+        "height": 177,
+        "alt": "_109"
+      },
+      {
+        "src": "/images/111-4bad64a126.webp",
+        "width": 318,
+        "height": 212,
+        "alt": "_111"
+      },
+      {
+        "src": "/images/112-4aba930cac.webp",
+        "width": 268,
+        "height": 179,
+        "alt": "_112"
+      },
+      {
+        "src": "/images/116-b3c1825ff4.webp",
+        "width": 305,
+        "height": 204,
+        "alt": "_116"
+      },
+      {
+        "src": "/images/121-63295e99d7.webp",
+        "width": 353,
+        "height": 236,
+        "alt": "_121"
+      },
+      {
+        "src": "/images/125-e3a4275326.webp",
+        "width": 283,
+        "height": 189,
+        "alt": "_125"
+      }
+    ]
+  },
+  "earrings": {
+    "title": "גלריית עגילים",
+    "subtitle": "כסף, ציפוי זהב ורימונים בעבודת יד",
+    "photos": [
+      {
+        "src": "/images/050-a7bdd2bfbc.webp",
+        "width": 413,
+        "height": 276,
+        "alt": "_050"
+      },
+      {
+        "src": "/images/051-6a69f2dae7.webp",
+        "width": 562,
+        "height": 375,
+        "alt": "_051"
+      },
+      {
+        "src": "/images/052-9ea1a52383.webp",
+        "width": 396,
+        "height": 264,
+        "alt": "_052"
+      }
+    ]
+  }
+}
