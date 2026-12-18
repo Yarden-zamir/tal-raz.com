@@ -90,7 +90,7 @@
   }
 
   .sheet {
-    @apply relative mx-auto w-full max-w-[1080px] overflow-hidden bg-parchment sm:my-6 sm:rounded-xl;
+    @apply relative mx-2.5 my-2.5 w-[calc(100%-1.25rem)] max-w-[1080px] overflow-hidden rounded-xl bg-parchment sm:mx-auto sm:my-6 sm:w-full;
     border: 1px solid rgb(0 0 0 / 0.15);
     box-shadow: var(--shadow-sheet);
     background-image: radial-gradient(140% 70% at 50% 0%, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 60%);

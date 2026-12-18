@@ -76,7 +76,7 @@ const polaroidLabel =
             width={home.mapImage.width ?? undefined}
             height={home.mapImage.height ?? undefined}
             alt={home.mapImage.alt ?? ""}
-            loading="lazy"
+            loading="eager"
             class="h-auto w-full"
           />
           <span class="absolute bottom-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-purple shadow">
@@ -93,7 +93,7 @@ const polaroidLabel =
     </div>
   </section>
 
-  <section class="mt-9 grid gap-4 md:grid-cols-3" aria-label="קיצורי דרך">
+  <section class="mt-9 hidden gap-4 md:grid md:grid-cols-3" aria-label="קיצורי דרך">
     <div class="rounded-xl bg-parchment-light/80 p-4 ring-1 ring-olive/25">
       <h2 class="flex items-center gap-2 text-[1.1rem] font-bold text-purple">
         <Icon name="sparkle" class="size-5 text-olive" />

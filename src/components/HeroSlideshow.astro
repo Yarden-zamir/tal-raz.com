@@ -17,7 +17,7 @@ const { slides, cmsRef } = Astro.props;
   aria-label="תמונות מואדי עארה"
   data-slideshow
 >
-  <div class="relative aspect-[51/32] overflow-hidden bg-parchment-light" data-cms-gallery={cmsRef} data-gallery="slides">
+  <div class="relative aspect-[4/3] overflow-hidden bg-parchment-light sm:aspect-[51/32]" data-cms-gallery={cmsRef} data-gallery="slides">
     {
       slides.map((slide, i) => (
         <figure
