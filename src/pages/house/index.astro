@@ -1,0 +1,262 @@
+---
+/** World 02 — הבית על הוואדי: Tal and Noam's wooden house in Katzir, gallery, hospitality, guest book, and map. */
+import PuzzleLayout from "../../layouts/PuzzleLayout.astro";
+import Icon from "../../components/Icon.astro";
+import TalProfile from "../../puzzle/TalProfile.astro";
+import { contact, contactHref, home, housePhotos, mapImage, ourHome } from "../../puzzle/shared";
+import { waHouseProps, worlds } from "../../puzzle/worlds";
+
+const world = worlds.find((candidate) => candidate.id === "house");
+const lead = housePhotos[0];
+const guestBook = ourHome.photos.filter((photo) => !housePhotos.includes(photo));
+const p = ourHome.paragraphs;
+const chapters = [
+  { title: "בית מעץ ממוחזר", paragraphs: p.slice(2, 7) },
+  { title: "גלריה משפחתית", paragraphs: p.slice(7, 11) },
+  { title: "ביקור ואירוח", paragraphs: p.slice(11) },
+].filter((chapter) => chapter.paragraphs.length);
+const noam = ourHome.links.find((link) => link.href.includes("noamzamir"));
+const otherLinks = ourHome.links.filter((link) => link !== noam);
+const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
+---
+
+<PuzzleLayout
+  title={world?.title ?? "הבית על הוואדי"}
+  description="בית העץ של טל רז ונעם זמיר בקציר — אירוח, גלריה משפחתית, סדנאות וביקורים לקבוצות."
+  image={lead?.src}
+  preloadImage={lead?.src}
+>
+  <section class="relative isolate overflow-hidden bg-l-surface">
+    {
+      lead && (
+        <img
+          src={lead.src}
+          width={lead.width ?? undefined}
+          height={lead.height ?? undefined}
+          alt="בית העץ של טל ונעם על רכס הר אמיר בקציר"
+          class="absolute inset-0 -z-10 size-full object-cover object-[50%_45%]"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )
+    }
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1630]/80 via-[#2b1630]/30 to-transparent" aria-hidden="true"></div>
+    <div class="mx-auto flex min-h-[52svh] max-w-6xl flex-col justify-end px-5 pt-24 pb-12 text-white sm:min-h-[60svh] sm:px-8 sm:pb-16">
+      <nav class="text-sm text-white/80" aria-label="פירורי לחם">
+        <a href="/" class="hover:text-white">דף הבית</a>
+        <span aria-hidden="true"> / </span>
+        <span>עולם 02</span>
+      </nav>
+      <p class="mt-4 text-sm font-semibold tracking-[0.25em] text-l-gold">02 · {world?.meta}</p>
+      <h1 class="l-display mt-2 text-[3rem] leading-[1.02] sm:text-[4.6rem]">{world?.title}</h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl" data-cms-text="pages:ourHome.lead">
+        {ourHome.lead}
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <TalProfile layout="card" class="mb-10 lg:hidden" />
+
+      {p[0] && <p class="l-display text-[1.7rem] leading-snug text-l-accent sm:text-[2rem]">{p[0]}</p>}
+      {p[1] && <p class="mt-3 text-lg leading-[1.85] text-l-ink/85">{p[1]}</p>}
+
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2" role="list">
+        {
+          housePhotos.map((photo, i) => (
+            <li>
+              <a
+                href={photo.src}
+                class="zoomable block overflow-hidden rounded-[1.5rem] bg-l-surface"
+                data-lightbox-item
+                data-lightbox-group="house-gallery"
+                data-caption={i === 0 ? "הבית על הוואדי" : "המקלחת: פסיפס קרמיקה וכיורים מעץ חביות"}
+              >
+                <img
+                  src={photo.src}
+                  width={photo.width ?? undefined}
+                  height={photo.height ?? undefined}
+                  alt={i === 0 ? "בית העץ בקציר" : "חדר הרחצה בפסיפס קרמיקה, אמבטיה וכיורים מעץ חבית"}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  class="aspect-[4/3] w-full object-cover"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        chapters.map((chapter, i) => (
+          <section class="mt-12 grid gap-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8" aria-labelledby={`house-ch-${i}`}>
+            <div>
+              <span class="l-display block text-[2.6rem] leading-none text-l-gold">0{i + 1}</span>
+              <h2 id={`house-ch-${i}`} class="l-display mt-1 text-[1.8rem] leading-tight">
+                {chapter.title}
+              </h2>
+            </div>
+            <div class="grid gap-3 text-[1.06rem] leading-[1.85] text-l-ink/85">
+              {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+          </section>
+        ))
+      }
+
+      <section
+        class="mt-14 grid gap-6 overflow-hidden rounded-[1.75rem] bg-l-tint p-6 sm:p-8 md:grid-cols-[1.2fr_1fr] md:items-center"
+        aria-labelledby="house-visit-heading"
+      >
+        <div>
+          <p class={eyebrow}>אירוח בבית</p>
+          <h2 id="house-visit-heading" class="l-display mt-2 text-[2.3rem] leading-tight text-l-accent">רוצים לבקר בבית?</h2>
+          <p class="mt-2 leading-relaxed text-l-ink/80">
+            ביקורי קבוצות מאורגנות כוללים הסבר על הבית ובנייתו, חליטת צמחים מהגינה, קפה ועוגה ביתית — כשעה. אפשר לשלב סדנת תכשיטים.
+          </p>
+        </div>
+        <div class="grid gap-2">
+          <a
+            {...waHouseProps}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-whatsapp-ink hover:brightness-105"
+          >
+            <Icon name="whatsapp" class="size-5" />
+            תיאום ביקור בוואטסאפ
+          </a>
+          <a
+            href={contactHref("ביקור בבית שלנו")}
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-l-card px-6 font-semibold text-l-accent ring-1 ring-l-accent/20 hover:bg-l-accent hover:text-white"
+          >
+            <Icon name="mail" class="size-5" />
+            פנייה לאירוח
+          </a>
+          <a
+            href={contact.mobileHref}
+            data-cms-href="site:contact.mobileHref"
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"
+            dir="ltr"
+          >
+            <Icon name="phone" class="size-5" />
+            <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+          </a>
+        </div>
+      </section>
+
+      {
+        noam && (
+          <a
+            href={noam.href}
+            target="_blank"
+            rel="noopener"
+            class="group mt-6 flex items-center justify-between gap-4 rounded-[1.5rem] border border-l-ink/10 bg-l-card p-6 transition-shadow hover:shadow-lg"
+          >
+            <span>
+              <span class={`block ${eyebrow}`}>העבודות של נעם</span>
+              <span class="l-display mt-1 block text-[1.8rem] leading-tight group-hover:text-l-accent">פיסול שימושי מעץ ממוחזר</span>
+              <span class="mt-1 block text-l-muted">{noam.label}</span>
+            </span>
+            <Icon name="external" class="size-6 shrink-0 text-l-accent" />
+          </a>
+        )
+      }
+
+      {
+        guestBook.length > 0 && (
+          <section class="mt-16" aria-labelledby="house-guestbook-heading">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="house-guestbook-heading" class="l-display text-[2.3rem] leading-tight">
+                מספר האורחים
+              </h2>
+              <p class="text-l-muted">{guestBook.length} מכתבים בכתב יד מאורחי הבית</p>
+            </div>
+            <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" role="list">
+              {guestBook.map((letter, i) => (
+                <li>
+                  <a
+                    href={letter.src}
+                    class="zoomable block overflow-hidden rounded-xl bg-l-surface p-2 ring-1 ring-l-ink/8"
+                    data-lightbox-item
+                    data-lightbox-group="house-guestbook"
+                    data-caption={`מספר האורחים — מכתב ${i + 1}`}
+                  >
+                    <img
+                      src={letter.src}
+                      width={letter.width ?? undefined}
+                      height={letter.height ?? undefined}
+                      alt={`מכתב מאורחי הבית, מס׳ ${i + 1}`}
+                      loading="lazy"
+                      class="aspect-[3/4] w-full rounded-lg bg-white object-cover object-top"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section class="mt-16 grid gap-6 rounded-[1.75rem] bg-l-surface p-6 sm:p-8 md:grid-cols-[1fr_1.1fr]" aria-labelledby="house-map-heading">
+        <div>
+          <p class={eyebrow}>איפה הבית</p>
+          <h2 id="house-map-heading" class="l-display mt-2 text-[2.2rem] leading-tight">על רכס הר אמיר</h2>
+          <p class="mt-2 text-lg font-semibold text-l-leaf" data-cms-text="site:contact.location">
+            {contact.location}
+          </p>
+          <p class="mt-1 text-l-muted" data-cms-text="pages:home.locationLine">
+            {home.locationLine}
+          </p>
+          <a
+            href={contact.mapsHref}
+            data-cms-href="site:contact.mapsHref"
+            target="_blank"
+            rel="noopener"
+            class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white hover:bg-l-accent-deep"
+          >
+            <Icon name="map-pin" class="size-5" />
+            ניווט ב-Google Maps
+          </a>
+          {
+            otherLinks.length > 0 && (
+              <ul class="mt-5 grid gap-1" role="list">
+                {otherLinks.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener"
+                      class="inline-flex items-center gap-2 font-semibold text-l-accent hover:underline"
+                    >
+                      {link.label}
+                      <Icon name="external" class="size-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+        <a
+          href={mapImage.src}
+          class="zoomable block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
+          data-lightbox-item
+          data-caption="ואדי עארה — 5 דקות ממחלף עירון"
+          data-cms-image="pages:home.mapImage"
+        >
+          <img
+            src={mapImage.src}
+            width={mapImage.width ?? undefined}
+            height={mapImage.height ?? undefined}
+            alt={mapImage.alt ?? ""}
+            loading="lazy"
+            class="aspect-[16/9] w-full bg-white object-cover"
+          />
+        </a>
+      </section>
+    </div>
+
+    <div class="max-lg:hidden lg:sticky lg:top-24 lg:self-start">
+      <TalProfile layout="card" />
+    </div>
+  </div>
+</PuzzleLayout>

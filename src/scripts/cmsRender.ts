@@ -5,6 +5,7 @@
  */
 import { resolveRef, type HydrateContext, type OnHydrateContext } from "kitshn-cms/hydrate";
 import { initSlideshow, parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
+import { initHeroAutoplay } from "./heroAutoplay";
 import {
   NEW_TOUR_SLUG,
   categoryCount,
@@ -128,10 +129,37 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
   initSlideshow(el.closest("[data-slideshow]"));
 }
 
+function renderHeroAutoplay(el: HTMLElement, photos: ImageAsset[], store: Store): void {
+  if (photos.length === 0) return;
+  const backdrop = store.site?.brand?.backdrop;
+  const combined =
+    backdrop && typeof backdrop.src === "string" && backdrop.src && !photos.some((p) => p.src === backdrop.src)
+      ? [backdrop, ...photos]
+      : photos;
+  const nodes = combined.map((photo, i) => {
+    const figure = clone(el);
+    if (!figure) return null;
+    figure.classList.toggle("is-active", i === 0);
+    const img = figure.querySelector("img");
+    setImage(img, photo);
+    if (img) {
+      img.setAttribute("loading", i < 3 ? "eager" : "lazy");
+      if (i === 0) img.setAttribute("fetchpriority", "high");
+      else img.removeAttribute("fetchpriority");
+    }
+    return figure;
+  });
+  replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  const host = el.closest<HTMLElement>("[data-hero-autoplay]");
+  if (host) initHeroAutoplay(host);
+}
+
 function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void {
+  if (photos.length === 0 && el.hasAttribute("data-keep-fallback")) return;
   const variant = el.dataset.gallery;
   const context = el.dataset.context ?? "";
   const pieceName = el.dataset.piece ?? "תכשיט";
+  const noTilt = el.hasAttribute("data-no-tilt");
   const nodes = photos.map((photo, i) => {
     const item = clone(el);
     if (!item) return null;
@@ -148,8 +176,10 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
       slot(item, "chat")?.setAttribute("aria-label", `וואטסאפ על ${piece.name}`);
       return item;
     }
-    item.classList.remove(...galleryTilts);
-    item.classList.add(tiltOf(i));
+    if (!noTilt) {
+      item.classList.remove(...galleryTilts);
+      item.classList.add(tiltOf(i));
+    }
     if (variant === "letter") {
       link?.setAttribute("data-caption", `מכתב המלצה ${i + 1}`);
       setImage(slot(item, "img"), photo, `מכתב המלצה ממטיילים, מס׳ ${i + 1}`);
@@ -164,12 +194,13 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
   replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
 }
 
-/** `config.renderGallery`: the slideshow and the photo grids of PhotoGallery.astro. */
+/** `config.renderGallery`: the slideshow, autoplay hero and photo grids. */
 export function renderGallery(el: Element, items: unknown[], ctx: HydrateContext): void | boolean {
   if (!(el instanceof HTMLElement)) return false;
   const photos = photosOf(items);
   const variant = el.dataset.gallery;
   if (variant === "slides") renderSlides(el, photos);
+  else if (variant === "hero-autoplay") renderHeroAutoplay(el, photos, ctx.store as Store);
   else if (variant === "photo" || variant === "letter" || variant === "jewelry") renderPhotos(el, photos, ctx.store);
   else return false;
   return true;
@@ -295,6 +326,46 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     const chosen = select?.value;
     el.replaceChildren(...list<Tour>(value).filter((t) => t?.title).map((tour) => new Option(tour.title, tour.title)));
     if (select && chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
+  },
+
+  /** The ordering steps of the jewelry page, numbered 1..N. */
+  numberedSteps(el, value) {
+    const nodes = list<string>(value).map((text, i) => {
+      const item = clone(el);
+      if (item) {
+        setText(item, "n", String(i + 1));
+        setText(item, "text", String(text));
+      }
+      return item;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Tour text for the puzzle layout, as VProse.astro renders it. */
+  vprose(el, value) {
+    const doc = el.ownerDocument;
+    const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+      const node = doc.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const lead = el.hasAttribute("data-lead");
+    const nodes = proseBlocks(list<string>(value).map(String), el.hasAttribute("data-routes")).map((block) => {
+      if (block.kind === "list") {
+        const ul = make("ul", "vp-list");
+        for (const text of block.items) ul.append(make("li", undefined, text));
+        return ul;
+      }
+      if (block.kind === "label") return make("p", "vp-label", block.text);
+      if (block.kind === "route") {
+        const p = make("p", "vp-route");
+        p.append(make("strong", undefined, block.name), block.text);
+        return p;
+      }
+      return make("p", lead && block.first ? "vp-lead" : undefined, block.text);
+    });
+    el.replaceChildren(...nodes);
   },
 
   /** Tour text, as Prose.astro renders it. */

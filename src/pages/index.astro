@@ -1,144 +1,272 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import HeroSlideshow from "../components/HeroSlideshow.astro";
+import PuzzleLayout from "../layouts/PuzzleLayout.astro";
+import Puzzle from "../puzzle/Puzzle.astro";
 import Icon from "../components/Icon.astro";
-import { pages, popularTours, site, tourHref, whatsappProps } from "../lib/data";
+import HeroAutoplay from "../puzzle/HeroAutoplay.astro";
+import TalProfile from "../puzzle/TalProfile.astro";
+import TourCard from "../puzzle/TourCard.astro";
+import LettersPress from "../puzzle/LettersPress.astro";
+import {
+  about,
+  allPieces,
+  brand,
+  contact,
+  home,
+  mainTourCards,
+  mapImage,
+  panoramaSlides,
+  talCloseUp,
+  waBookingProps,
+  whatsappProps,
+  type TourCard as Card,
+} from "../puzzle/shared";
+import { worlds } from "../puzzle/worlds";
 
-const { home } = pages;
-const polaroidLabel =
-  "pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 rounded-sm bg-purple/90 px-2 py-1 text-center text-[0.8rem] leading-tight font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1 max-md:translate-y-0 max-md:bg-transparent max-md:p-0 max-md:text-purple max-md:opacity-100";
+const featured = ["nature-and-encounters", "ramadan-nights", "cooking-in-nature", "art-tours"]
+  .map((slug) => mainTourCards.find((card) => card.tour.slug === slug))
+  .filter((card): card is Card => Boolean(card));
+const selectedPieces = allPieces.slice(0, 8);
+const toursWorld = worlds.find((world) => world.id === "tours");
+const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
+const pill = "inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold transition-colors";
 ---
 
-<BaseLayout preloadImage={home.slides[0]?.src}>
-  <h1 class="sr-only">{site.brand.name} — {site.brand.tagline}</h1>
-
-  <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_170px] md:items-start">
-    <HeroSlideshow slides={home.slides} cmsRef="pages:home.slides" />
-
-    <ul
-      class="grid grid-cols-3 gap-3 md:grid-cols-1 md:gap-4"
-      role="list"
-      aria-label="טיולים נבחרים"
-      data-cms-list="pages:home.polaroids"
-      data-cms-renderer="polaroids"
-    >
-      {
-        home.polaroids.map((polaroid) => (
-          <li class="flex justify-center">
-            <a href={polaroid.href} class="tilt-hover group relative block w-full max-w-[160px] rounded-sm">
-              <img
-                src={polaroid.image.src}
-                width={polaroid.image.width ?? undefined}
-                height={polaroid.image.height ?? undefined}
-                alt={polaroid.image.alt ?? ""}
-                loading="eager"
-                class="h-auto w-full"
-              />
-              <span class={polaroidLabel}>{polaroid.label}</span>
-            </a>
-          </li>
-        ))
-      }
-      <template data-tpl>
-        <li class="flex justify-center">
-          <a href="/" class="tilt-hover group relative block w-full max-w-[160px] rounded-sm" data-slot="link">
-            <img src="data:," alt="" class="h-auto w-full" data-slot="img" />
-            <span class={polaroidLabel} data-slot="label"></span>
-          </a>
-        </li>
-      </template>
-    </ul>
-  </div>
-
-  <section class="paper-note mt-9 -rotate-[0.6deg] p-4 sm:p-6" aria-labelledby="intro-heading">
-    <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center">
-      <div class="rotate-[0.6deg]">
-        <h2 id="intro-heading" class="font-display text-[1.5rem] leading-snug font-bold text-purple" data-cms-text="pages:home.introTitle">
+<PuzzleLayout preloadImage={panoramaSlides[0]?.src}>
+  <HeroAutoplay
+    id="home-hero"
+    slides={panoramaSlides}
+    cmsRef="pages:home.slides"
+    class="h-[60svh] min-h-[420px] sm:h-[74svh] sm:min-h-[540px]"
+    controlsClass="end-4 bottom-16 text-white sm:end-8 lg:bottom-7"
+    scrim="bg-gradient-to-t from-[#2b1630]/75 via-[#2b1630]/20 to-[#2b1630]/5"
+  >
+    <div class="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl items-end gap-10 px-5 pb-32 sm:px-8 lg:pb-24">
+      <div class="min-w-0 flex-1 text-white">
+        <p class="text-[0.82rem] font-semibold tracking-[0.28em] text-white/85">ארבעה עולמות · ואדי עארה</p>
+        <h1
+          class="l-display mt-3 max-w-3xl text-[2.9rem] leading-[1.02] sm:text-[4.4rem] lg:text-[5rem]"
+          data-cms-text="pages:home.introTitle"
+        >
           {home.introTitle}
-        </h2>
-        <p class="mt-2 flex items-center gap-1.5 text-[1.06rem] leading-[1.8] font-bold text-ink">
-          <Icon name="map-pin" class="size-5 shrink-0 text-purple" /><span data-cms-text="pages:home.locationLine">{home.locationLine}</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl" data-cms-text="site:brand.tagline">
+          {brand.tagline}
         </p>
-        <div class="mt-2 grid gap-2 text-[1.06rem] leading-[1.8] text-olive-dark" data-cms-paragraphs="pages:home.introParagraphs">
-          {home.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        <div class="pointer-events-auto mt-7 flex flex-wrap gap-3 max-sm:hidden">
+          <a href="#worlds" class:list={[pill, "bg-white text-l-ink shadow-lg hover:bg-l-bg"]}>
+            ארבעת העולמות
+            <Icon name="chevron-down" class="size-5" />
+          </a>
+          <a
+            {...waBookingProps}
+            target="_blank"
+            rel="noopener"
+            class:list={[pill, "bg-white/15 text-white ring-1 ring-white/45 backdrop-blur hover:bg-white/25"]}
+          >
+            <Icon name="whatsapp" class="size-5" />
+            שיחה עם טל
+          </a>
         </div>
       </div>
-      <figure class="m-0 rotate-[0.6deg]">
-        <a
-          href={home.mapImage.src}
-          class="lightbox-trigger rounded-sm border border-black/10 bg-paper p-1 shadow-sm"
-          data-lightbox-item
-          data-caption="ואדי עארה — 5 דקות ממחלף עירון"
-          data-cms-image="pages:home.mapImage"
-        >
-          <img
-            src={home.mapImage.src}
-            width={home.mapImage.width ?? undefined}
-            height={home.mapImage.height ?? undefined}
-            alt={home.mapImage.alt ?? ""}
-            loading="eager"
-            class="h-auto w-full"
-          />
-          <span class="absolute bottom-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-purple shadow">
-            <Icon name="zoom-in" class="size-4" />
-          </span>
-        </a>
-        <figcaption class="mt-2 text-center">
-          <a href={site.contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[0.95rem] font-medium text-purple underline decoration-purple/30 underline-offset-4 hover:decoration-purple">
-            ניווט ב-Google Maps
-            <Icon name="external" class="size-4" />
-          </a>
-        </figcaption>
-      </figure>
+      <TalProfile layout="card" class="pointer-events-auto hidden w-[340px] shrink-0 lg:block" />
     </div>
+  </HeroAutoplay>
+
+  <!-- On phones and tablets Tal's card rises over the hero's lower edge. -->
+  <div class="relative z-10 -mt-12 px-4 lg:hidden">
+    <TalProfile layout="card" class="mx-auto max-w-md" />
+  </div>
+
+  <section id="worlds" class="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-8 sm:pt-20 sm:pb-24" aria-labelledby="home-worlds-heading">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class={eyebrow}>ארבעה עולמות · פאזל אחד</p>
+      <h2 id="home-worlds-heading" class="l-display mt-2 text-[2.5rem] leading-[1.1] sm:text-[3.4rem]">
+        כל מה שטל עושה, במקום אחד
+      </h2>
+      <p class="mt-3 text-lg leading-relaxed text-l-muted">
+        טיולים, אירוח בבית העץ, ייעוץ תיירות וצורפות — ארבע חתיכות שמרכיבות יחד את הסיפור של טל רז בואדי עארה.
+      </p>
+    </div>
+    <Puzzle class="mx-auto mt-10 max-w-md sm:mt-12 md:max-w-none" />
   </section>
 
-  <section class="mt-9 hidden gap-4 md:grid md:grid-cols-3" aria-label="קיצורי דרך">
-    <div class="rounded-xl bg-parchment-light/80 p-4 ring-1 ring-olive/25">
-      <h2 class="flex items-center gap-2 text-[1.1rem] font-bold text-purple">
-        <Icon name="sparkle" class="size-5 text-olive" />
-        טיולים מבוקשים
-      </h2>
-      <ul class="mt-3 flex flex-wrap gap-2" role="list">
+  <section id="tours" class="border-t border-l-ink/8 bg-l-card py-20" aria-labelledby="home-tours-heading">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class={eyebrow}>01 · {toursWorld?.title}</p>
+          <h2 id="home-tours-heading" class="l-display mt-2 text-[2.5rem] leading-tight sm:text-[3.2rem]">טיולים נבחרים</h2>
+          <div class="mt-2 grid max-w-xl gap-1.5 text-l-muted" data-cms-paragraphs="pages:home.introParagraphs">
+            {home.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </div>
+        <a href={toursWorld?.href ?? "/tours/"} class:list={[pill, "bg-l-accent text-white hover:bg-l-accent-deep"]}>
+          כל {mainTourCards.length} הטיולים
+          <Icon name="arrow-left" class="size-5" />
+        </a>
+      </div>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
         {
-          popularTours.map((tour) => (
+          featured.map((card) => (
             <li>
-              <a href={tourHref(tour.slug)} class="chip" data-tour-title={tour.slug}>
-                {tour.title}
-              </a>
+              <TourCard card={card} look="overlay" frame="aspect-[4/5] rounded-[1.5rem]" />
             </li>
           ))
         }
       </ul>
     </div>
+  </section>
 
-    <a
-      href="/jewelry/"
-      class="group relative flex min-h-36 overflow-hidden rounded-xl ring-1 ring-olive/25 transition-shadow hover:shadow-lg"
-    >
-      <img src="/images/085-ea763be419.webp" alt="" width="375" height="250" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-      <span class="absolute inset-0 bg-gradient-to-t from-purple-dark/90 via-purple/40 to-transparent" aria-hidden="true"></span>
-      <span class="relative mt-auto p-4 text-white">
-        <span class="flex items-center gap-2 text-[1.1rem] font-bold"><Icon name="gem" class="size-5" />גלריית תכשיטים</span>
-        <span class="mt-0.5 block text-sm text-white/85">טבעות ועגילים בעבודת יד, מהסטודיו בקציר</span>
-      </span>
-    </a>
-
-    <div class="flex flex-col justify-between gap-3 rounded-xl bg-purple p-4 text-white shadow-md">
+  <section id="jewelry" class="py-20" aria-labelledby="home-jewelry-heading">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8">
       <div>
-        <h2 class="text-[1.1rem] font-bold">מתכננים יום בואדי?</h2>
-        <p class="mt-1 text-sm text-white/85">קבוצות, משפחות, צוותי עבודה ובתי ספר — כל טיול נבנה במיוחד עבורכם.</p>
+        <p class={eyebrow}>04 · צורפות</p>
+        <h2 id="home-jewelry-heading" class="l-display mt-2 text-[2.5rem] leading-tight sm:text-[3.2rem]">
+          טבעות נבחרות מהסטודיו
+        </h2>
+        <p class="mt-2 max-w-xl text-l-muted">כסף, ציפוי זהב, רימונים וטקסטורות מהטבע. לכל תכשיט מספר קטלוגי להזמנה.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <a href="/contact/" class="btn min-h-10 bg-white px-4 py-2 text-purple hover:bg-parchment-light">
-          <Icon name="mail" class="size-5" />
-          צור קשר
+      <a href="/jewelry/" class:list={[pill, "bg-l-accent text-white hover:bg-l-accent-deep"]}>
+        לגלריה המלאה
+        <Icon name="arrow-left" class="size-5" />
+      </a>
+    </div>
+    <ul class="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto v-strip pb-4" role="list">
+      {
+        selectedPieces.map((piece) => (
+          <li class="w-[min(64vw,240px)] shrink-0 snap-start">
+            <figure class="m-0 overflow-hidden rounded-[1.25rem] bg-l-card shadow-[0_16px_40px_-26px_rgb(43_22_48/0.5)] ring-1 ring-l-ink/5">
+              <a
+                href={piece.photo.src}
+                class="zoomable relative block aspect-square overflow-hidden"
+                data-lightbox-item
+                data-lightbox-group="home-jewelry"
+                data-caption={piece.name}
+              >
+                <img
+                  src={piece.photo.src}
+                  width={piece.photo.width ?? undefined}
+                  height={piece.photo.height ?? undefined}
+                  alt={piece.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="size-full object-cover"
+                />
+                {piece.label && (
+                  <span class="absolute start-3 top-3 rounded-full bg-l-card/95 px-2.5 py-0.5 text-sm font-bold text-l-accent shadow">
+                    {piece.label}
+                  </span>
+                )}
+              </a>
+              <figcaption class="flex items-center justify-between gap-2 px-3 py-2.5">
+                <span class="l-display text-[1.2rem]">{piece.kind === "rings" ? "טבעת" : "עגילים"}</span>
+                <a
+                  {...whatsappProps(piece.chatText)}
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex h-10 items-center gap-1.5 rounded-full bg-whatsapp/15 px-3 text-sm font-semibold text-whatsapp-ink hover:bg-whatsapp/30"
+                  aria-label={`וואטסאפ על ${piece.name}`}
+                >
+                  <Icon name="whatsapp" class="size-4" />
+                  לבירור
+                </a>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <LettersPress />
+
+  <section id="about" class="mx-auto max-w-6xl px-5 pb-20 sm:px-8" aria-labelledby="home-about-heading">
+    <div class="grid gap-5 md:grid-cols-[1.1fr_1fr]">
+      <div class="rounded-[1.75rem] bg-l-surface p-6 sm:p-8">
+        <p class={eyebrow}>איך מגיעים</p>
+        <h2 id="home-about-heading" class="l-display mt-2 text-[2.2rem] leading-tight">ואדי עארה, קציר</h2>
+        <p class="mt-1 text-lg font-semibold text-l-leaf" data-cms-text="pages:home.locationLine">
+          {home.locationLine}
+        </p>
+        <p class="mt-1 text-l-muted" data-cms-text="site:contact.location">
+          {contact.location}
+        </p>
+        <a
+          href={mapImage.src}
+          class="zoomable relative mt-5 block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
+          data-lightbox-item
+          data-caption="ואדי עארה — 5 דקות ממחלף עירון"
+          data-cms-image="pages:home.mapImage"
+        >
+          <img
+            src={mapImage.src}
+            width={mapImage.width ?? undefined}
+            height={mapImage.height ?? undefined}
+            alt={mapImage.alt ?? ""}
+            loading="lazy"
+            class="aspect-[16/9] w-full bg-white object-cover"
+          />
         </a>
-        <a {...whatsappProps("שלום טל, אשמח לתאם טיול בואדי עארה")} target="_blank" rel="noopener" class="btn btn-whatsapp min-h-10 px-4 py-2">
-          <Icon name="whatsapp" class="size-5" />
-          וואטסאפ
+        <a
+          href={contact.mapsHref}
+          data-cms-href="site:contact.mapsHref"
+          target="_blank"
+          rel="noopener"
+          class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white hover:bg-l-accent-deep"
+        >
+          <Icon name="map-pin" class="size-5" />
+          ניווט ב-Google Maps
         </a>
+      </div>
+      <div id="contact" class="flex flex-col justify-between gap-6 rounded-[1.75rem] bg-l-tint p-6 sm:p-8">
+        <div>
+          <img
+            src={talCloseUp.src}
+            width={talCloseUp.width ?? undefined}
+            height={talCloseUp.height ?? undefined}
+            alt="טל רז"
+            loading="lazy"
+            class="size-20 rounded-full object-cover object-[50%_28%] ring-4 ring-l-card"
+          />
+          <h2 class="l-display mt-4 text-[2.2rem] leading-tight text-l-accent" data-cms-text="pages:about.closing">
+            {about.closing}
+          </h2>
+          <p class="mt-2 leading-relaxed text-l-ink/80">
+            טיול, ביקור בבית, שיחת ייעוץ או תכשיט — כתבו לי ונבנה יחד את מה שמתאים לכם.
+          </p>
+        </div>
+        <div class="grid gap-2 sm:grid-cols-2">
+          <a
+            {...waBookingProps}
+            target="_blank"
+            rel="noopener"
+            class:list={[pill, "justify-center bg-whatsapp text-whatsapp-ink hover:brightness-105"]}
+          >
+            <Icon name="whatsapp" class="size-5" />
+            וואטסאפ לטל
+          </a>
+          <a
+            href={contact.mobileHref}
+            data-cms-href="site:contact.mobileHref"
+            class:list={[pill, "justify-center bg-l-card text-l-accent ring-1 ring-l-accent/20"]}
+            dir="ltr"
+          >
+            <Icon name="phone" class="size-5" />
+            <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+          </a>
+          <a
+            href={contact.emailHref}
+            data-cms-href="site:contact.emailHref"
+            class:list={[pill, "justify-center px-4 text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"]}
+          >
+            <Icon name="mail" class="size-5" />
+            אימייל
+          </a>
+          <a href="/contact/" class:list={[pill, "justify-center px-4 text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"]}>
+            טופס פנייה
+          </a>
+        </div>
       </div>
     </div>
   </section>
-</BaseLayout>
+</PuzzleLayout>

@@ -1,0 +1,76 @@
+---
+/** Edge-to-edge hero with 4-second autoplay crossfade (src/scripts/heroAutoplay.ts) and live CMS gallery binding. */
+import Icon from "../components/Icon.astro";
+import type { ImageAsset } from "../lib/content";
+
+interface Props {
+  id: string;
+  slides: ImageAsset[];
+  cmsRef?: string;
+  class?: string;
+  scrim?: string;
+  controlsClass?: string;
+  progress?: boolean;
+  zoom?: boolean;
+  label?: string;
+}
+
+const {
+  id,
+  slides,
+  cmsRef,
+  class: className,
+  scrim = "bg-gradient-to-t from-[#2b1630]/70 via-[#2b1630]/15 to-transparent",
+  controlsClass = "end-5 bottom-6 text-white sm:end-8",
+  progress = false,
+  zoom = true,
+  label = "תמונות מואדי עארה",
+} = Astro.props;
+const control =
+  "grid size-11 place-items-center rounded-full bg-white/18 ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/35";
+---
+
+<section class:list={["relative isolate w-full overflow-hidden bg-l-surface", className]} aria-label={label}>
+  <div id={id} class:list={["absolute inset-0", zoom && "kb"]} data-hero-autoplay data-interval="4000">
+    <div
+      class="absolute inset-0"
+      data-hero-slides
+      data-cms-gallery={cmsRef}
+      data-gallery={cmsRef ? "hero-autoplay" : undefined}
+    >
+      {
+        slides.map((slide, i) => (
+          <figure class:list={["absolute inset-0 m-0 overflow-hidden", i === 0 && "is-active"]} data-slide>
+            <img
+              src={slide.src}
+              width={slide.width ?? undefined}
+              height={slide.height ?? undefined}
+              alt={slide.alt ?? ""}
+              class="size-full object-cover"
+              loading={i < 3 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : undefined}
+              decoding={i === 0 ? "sync" : "async"}
+            />
+          </figure>
+        ))
+      }
+      <template data-tpl>
+        <figure class="absolute inset-0 m-0 overflow-hidden" data-slide>
+          <img src="data:," alt="" class="size-full object-cover" loading="lazy" decoding="async" />
+        </figure>
+      </template>
+    </div>
+    <div class:list={["pointer-events-none absolute inset-0 z-[2]", scrim]} aria-hidden="true"></div>
+    {progress && <div class="hero-progress" data-hero-progress aria-hidden="true"><span></span></div>}
+    <div class:list={["absolute z-20 flex items-center gap-2", controlsClass]} data-hero-controls>
+      <button type="button" class={control} data-slide-prev>
+        <Icon name="chevron-right" class="size-5" label="התמונה הקודמת" />
+      </button>
+      <div class="flex max-sm:hidden" data-slide-dots></div>
+      <button type="button" class={control} data-slide-next>
+        <Icon name="chevron-left" class="size-5" label="התמונה הבאה" />
+      </button>
+    </div>
+  </div>
+  <slot />
+</section>
