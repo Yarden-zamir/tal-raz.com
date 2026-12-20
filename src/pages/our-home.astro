@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
 import BookingCta from "../components/BookingCta.astro";
 import Icon from "../components/Icon.astro";
-import { pages } from "../lib/data";
+import { pages, safeHref } from "../lib/data";
 
 const { ourHome } = pages;
 const linkClass =
@@ -33,7 +33,7 @@ const linkClass =
       {
         ourHome.links.map((link) => (
           <li>
-            <a href={link.href} target="_blank" rel="noopener" class={linkClass}>
+            <a href={safeHref(link.href)} target="_blank" rel="noopener" class={linkClass}>
               <span>{link.label}</span>
               <Icon name="external" class="size-5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
             </a>

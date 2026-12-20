@@ -1,7 +1,7 @@
 ---
 /** One jewelry category card. `cmsRender.ts` fills a copy of this markup when the categories are edited. */
 import Icon from "./Icon.astro";
-import type { JewelryCategory } from "../lib/content";
+import { safeHref, safeSrc, type JewelryCategory } from "../lib/content";
 
 interface Props {
   category: JewelryCategory;
@@ -11,10 +11,10 @@ interface Props {
 const { category, count } = Astro.props;
 ---
 
-<a href={category.href} class="polaroid group h-full" data-slot="link">
+<a href={safeHref(category.href, "/")} class="polaroid group h-full" data-slot="link">
   <span class="relative block aspect-[3/2] overflow-hidden bg-parchment-light">
     <img
-      src={category.cover.src}
+      src={safeSrc(category.cover.src) ?? undefined}
       width={category.cover.width ?? undefined}
       height={category.cover.height ?? undefined}
       alt=""

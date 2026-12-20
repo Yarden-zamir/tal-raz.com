@@ -4,6 +4,7 @@
  * The `data-slot` elements let `cmsRender.ts` fill a copy of this markup for edited videos.
  */
 import { parseYouTubeId, youTubeThumbnailUrl } from "kitshn-cms/widgets";
+import { safeSrc } from "../lib/content";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -14,8 +15,8 @@ interface Props {
 }
 
 const { id, label, title, thumbnail } = Astro.props;
-const ytId = parseYouTubeId(id) ?? id;
-const thumb = thumbnail?.trim() || (ytId ? youTubeThumbnailUrl(ytId) : "data:,");
+const ytId = parseYouTubeId(id) ?? "";
+const thumb = safeSrc(thumbnail) || (ytId ? youTubeThumbnailUrl(ytId) : undefined);
 ---
 
 <figure class="paper m-0 overflow-hidden">

@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import YouTubeFacade from "../components/YouTubeFacade.astro";
 import Icon from "../components/Icon.astro";
-import { pages, site } from "../lib/data";
+import { pages, safeHref, site } from "../lib/data";
 
 const { press } = pages;
 const articleClass =
@@ -21,7 +21,7 @@ const articleClass =
       {
         press.articles.map((article) => (
           <li>
-            <a href={article.href} target="_blank" rel="noopener" class={articleClass}>
+            <a href={safeHref(article.href)} target="_blank" rel="noopener" class={articleClass}>
               <span>
                 <span class="inline-block rounded-full bg-purple px-3 py-0.5 text-sm font-bold text-white" dir="auto">
                   {article.outlet}
@@ -62,7 +62,7 @@ const articleClass =
   <section class="mt-9" aria-labelledby="videos-heading">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
       <h2 id="videos-heading" class="font-display text-[1.4rem] font-bold text-purple">סרטים</h2>
-      <a href={site.contact.youtubeHref} data-cms-href="site:contact.youtubeHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[0.98rem] font-medium text-purple hover:underline">
+      <a href={safeHref(site.contact.youtubeHref)} data-cms-href="site:contact.youtubeHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[0.98rem] font-medium text-purple hover:underline">
         <Icon name="youtube" class="size-5 text-[#c4302b]" />
         לערוץ היוטיוב של טל
       </a>
@@ -76,7 +76,7 @@ const articleClass =
         ))
       }
       <template data-tpl>
-        <li><YouTubeFacade id="" label="" title="" thumbnail="data:," /></li>
+        <li><YouTubeFacade id="" label="" title="" thumbnail="" /></li>
       </template>
     </ul>
   </section>

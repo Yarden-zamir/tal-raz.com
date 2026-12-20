@@ -6,6 +6,8 @@ import {
   emailToMailtoHref,
   pages,
   phoneToTelHref,
+  safeHref,
+  safeSrc,
   site,
   tours,
   whatsappHref,
@@ -147,7 +149,7 @@ const contactPage = {
             </a>
           </li>
           <li>
-            <a href={contact.whatsappHref} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
+            <a href={safeHref(contact.whatsappHref)} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
               <span class="grid size-9 place-items-center rounded-full bg-whatsapp/15 text-whatsapp-dark"><Icon name="whatsapp" class="size-5" /></span>
               <span><span class="block text-sm text-muted">וואטסאפ</span><span class="font-medium">שליחת הודעה</span></span>
             </a>
@@ -167,7 +169,7 @@ const contactPage = {
 
       <div class="paper overflow-hidden">
         <a
-          href={pages.home.mapImage.src}
+          href={safeSrc(pages.home.mapImage.src) ?? "#"}
           class="lightbox-trigger"
           data-lightbox-item
           data-caption={contact.location}
@@ -175,7 +177,7 @@ const contactPage = {
           data-cms-image="pages:home.mapImage"
         >
           <img
-            src={pages.home.mapImage.src}
+            src={safeSrc(pages.home.mapImage.src) ?? undefined}
             width={pages.home.mapImage.width ?? undefined}
             height={pages.home.mapImage.height ?? undefined}
             alt={pages.home.mapImage.alt ?? ""}
@@ -191,7 +193,7 @@ const contactPage = {
               <span class="block text-sm text-muted" data-cms-text="pages:home.locationLine">{pages.home.locationLine}</span>
             </span>
           </p>
-          <a href={contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 px-4 py-2 text-sm">
+          <a href={safeHref(contact.mapsHref)} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 px-4 py-2 text-sm">
             ניווט
             <Icon name="external" class="size-4" />
           </a>

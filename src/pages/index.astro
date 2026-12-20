@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSlideshow from "../components/HeroSlideshow.astro";
 import Icon from "../components/Icon.astro";
-import { DEFAULT_HOME_CTA, jewelry, pages, popularTours, site, tourHref, whatsappProps } from "../lib/data";
+import { DEFAULT_HOME_CTA, jewelry, pages, popularTours, safeHref, safeSrc, site, tourHref, whatsappProps } from "../lib/data";
 
 const { home } = pages;
 const cta = {
@@ -37,9 +37,9 @@ const polaroidLabel =
       {
         home.polaroids.map((polaroid) => (
           <li class="flex justify-center">
-            <a href={polaroid.href} class="tilt-hover group relative block w-full max-w-[160px] rounded-sm">
+            <a href={safeHref(polaroid.href, "/")} class="tilt-hover group relative block w-full max-w-[160px] rounded-sm">
               <img
-                src={polaroid.image.src}
+                src={safeSrc(polaroid.image.src) ?? undefined}
                 width={polaroid.image.width ?? undefined}
                 height={polaroid.image.height ?? undefined}
                 alt={polaroid.image.alt ?? ""}
@@ -54,7 +54,7 @@ const polaroidLabel =
       <template data-tpl>
         <li class="flex justify-center">
           <a href="/" class="tilt-hover group relative block w-full max-w-[160px] rounded-sm" data-slot="link">
-            <img src="data:," alt="" class="h-auto w-full" data-slot="img" />
+            <img alt="" class="h-auto w-full" data-slot="img" />
             <span class={polaroidLabel} data-slot="label"></span>
           </a>
         </li>
@@ -77,7 +77,7 @@ const polaroidLabel =
       </div>
       <figure class="m-0 rotate-[0.6deg]">
         <a
-          href={home.mapImage.src}
+          href={safeSrc(home.mapImage.src) ?? "#"}
           class="lightbox-trigger rounded-sm border border-black/10 bg-paper p-1 shadow-sm"
           data-lightbox-item
           data-caption={home.locationLine || site.contact.location}
@@ -85,7 +85,7 @@ const polaroidLabel =
           data-cms-image="pages:home.mapImage"
         >
           <img
-            src={home.mapImage.src}
+            src={safeSrc(home.mapImage.src) ?? undefined}
             width={home.mapImage.width ?? undefined}
             height={home.mapImage.height ?? undefined}
             alt={home.mapImage.alt ?? ""}
@@ -97,7 +97,7 @@ const polaroidLabel =
           </span>
         </a>
         <figcaption class="mt-2 text-center">
-          <a href={site.contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[0.95rem] font-medium text-purple underline decoration-purple/30 underline-offset-4 hover:decoration-purple">
+          <a href={safeHref(site.contact.mapsHref)} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[0.95rem] font-medium text-purple underline decoration-purple/30 underline-offset-4 hover:decoration-purple">
             ניווט ב-Google Maps
             <Icon name="external" class="size-4" />
           </a>

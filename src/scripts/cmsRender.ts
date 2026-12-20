@@ -3,7 +3,7 @@
  * content. Each list clones the markup of its `<template data-tpl>` (rendered by the same Astro component as the
  * built items) and fills the `data-slot` elements, so an edited page keeps the built page's look.
  */
-import { resolveRef, type HydrateContext, type OnHydrateContext } from "kitshn-cms/hydrate";
+import { resolveRef, sanitizeUrl, type HydrateContext, type OnHydrateContext } from "kitshn-cms/hydrate";
 import { initSlideshow, parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
 import {
   NEW_TOUR_SLUG,
@@ -18,6 +18,8 @@ import {
   popularToursOf,
   proseBlocks,
   proseClass,
+  safeHref,
+  safeSrc,
   stepIcons,
   tiltOf,
   tourHref,
@@ -76,8 +78,13 @@ function setText(node: Element, name: string, text: string): void {
   if (el) el.textContent = text;
 }
 
-function setHref(node: Element, name: string, href: string): void {
-  slot(node, name)?.setAttribute("href", href);
+function setHref(node: Element, name: string, href: string | undefined, fallback = "#"): void {
+  const el = slot(node, name);
+  if (!el) return;
+  const safe = sanitizeUrl(href, { allowMailTel: true });
+  if (safe) el.setAttribute("href", safe);
+  else if (fallback) el.setAttribute("href", fallback);
+  else el.removeAttribute("href");
 }
 
 function setHidden(node: Element, name: string, hidden: boolean): void {
@@ -88,7 +95,9 @@ function setHidden(node: Element, name: string, hidden: boolean): void {
 function setImage(img: Element | null, photo: ImageAsset | string | undefined, alt?: string): void {
   if (!img) return;
   const value = typeof photo === "string" ? { src: photo } : photo;
-  img.setAttribute("src", value?.src || "data:,");
+  const src = safeSrc(value?.src);
+  if (src) img.setAttribute("src", src);
+  else img.removeAttribute("src");
   img.setAttribute("alt", alt ?? value?.alt ?? "");
   for (const dim of ["width", "height"] as const) {
     const n = value?.[dim];
@@ -108,7 +117,8 @@ function setCurrent(el: HTMLElement | null, current: boolean): void {
 }
 
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
-const photosOf = (value: unknown) => list<ImageAsset>(value).filter((p) => p && typeof p.src === "string" && p.src);
+const photosOf = (value: unknown) =>
+  list<ImageAsset>(value).filter((p) => p && typeof p.src === "string" && Boolean(safeSrc(p.src)));
 const whatsappBase = (store: Store) => store.site?.contact?.whatsappHref ?? "";
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -140,7 +150,9 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
     const item = clone(el);
     if (!item) return null;
     const link = slot(item, "link");
-    link?.setAttribute("href", photo.src);
+    const safePhotoSrc = safeSrc(photo.src);
+    if (safePhotoSrc) link?.setAttribute("href", safePhotoSrc);
+    else link?.removeAttribute("href");
     if (variant === "jewelry") {
       const piece = jewelryOrder(pieceName, photo.caption, whatsappBase(store));
       link?.setAttribute("data-caption", piece.name);
@@ -150,7 +162,7 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
       setHref(item, "order", piece.order);
       const chat = slot<HTMLAnchorElement>(item, "chat");
       if (chat) {
-        chat.setAttribute("href", piece.chat);
+        chat.setAttribute("href", safeHref(piece.chat));
         chat.dataset.waText = piece.chatText;
         chat.setAttribute("aria-label", `וואטסאפ על ${piece.name}`);
       }
@@ -223,47 +235,56 @@ function renderProse(el: Element, value: unknown): void {
   el.replaceChildren(...nodes);
 }
 
+function renderSiteNav(el: Element, value: unknown): void {
+  const currentPath = (el instanceof HTMLElement ? el.dataset.currentPath : undefined) || location.pathname;
+  const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
+  const nodes = list<NavItem>(value)
+    .filter((item) => item?.label && item.href)
+    .map((item) => {
+      const node = clone(el);
+      if (!node) return null;
+      const link = slot(node, "link");
+      const safe = safeHref(item.href);
+      const active = safe !== "#" && isActive(safe);
+      link?.setAttribute("href", safe);
+      if (active) link?.setAttribute("aria-current", "page");
+      else link?.removeAttribute("aria-current");
+      setCurrent(link, active);
+      setText(node, "label", item.label);
+      return node;
+    });
+  replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+}
+
+function renderTourMenu(el: Element, value: unknown): void {
+  const active = el instanceof HTMLElement ? el.dataset.activeTour : undefined;
+  const nodes = list<Tour>(value)
+    .filter((tour) => tour?.inSidebar && tour.slug)
+    .map((tour) => {
+      const item = clone(el);
+      if (!item) return null;
+      const link = slot(item, "link");
+      const current = tour.slug === active;
+      link?.setAttribute("href", safeHref(tourHref(tour.slug), "/"));
+      if (current) link?.setAttribute("aria-current", "page");
+      else link?.removeAttribute("aria-current");
+      setCurrent(link, current);
+      setCurrent(slot(item, "dot"), current);
+      setText(item, "title", tour.title);
+      return item;
+    });
+  replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+}
+
 export const renderers: Record<string, (el: Element, value: unknown, ctx: HydrateContext) => void> = {
   /** Primary navigation links (desktop bar and mobile drawer). */
   siteNav(el, value) {
-    const currentPath = (el instanceof HTMLElement ? el.dataset.currentPath : undefined) || location.pathname;
-    const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
-    const nodes = list<NavItem>(value)
-      .filter((item) => item?.label && item.href)
-      .map((item) => {
-        const node = clone(el);
-        if (!node) return null;
-        const link = slot(node, "link");
-        const active = isActive(item.href);
-        link?.setAttribute("href", item.href);
-        if (active) link?.setAttribute("aria-current", "page");
-        else link?.removeAttribute("aria-current");
-        setCurrent(link, active);
-        setText(node, "label", item.label);
-        return node;
-      });
-    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+    renderSiteNav(el, value);
   },
 
   /** The tour menus of the sidebar and the mobile drawer. */
   tourMenu(el, value) {
-    const active = el instanceof HTMLElement ? el.dataset.activeTour : undefined;
-    const nodes = list<Tour>(value)
-      .filter((tour) => tour?.inSidebar && tour.slug)
-      .map((tour) => {
-        const item = clone(el);
-        if (!item) return null;
-        const link = slot(item, "link");
-        const current = tour.slug === active;
-        link?.setAttribute("href", tourHref(tour.slug));
-        if (current) link?.setAttribute("aria-current", "page");
-        else link?.removeAttribute("aria-current");
-        setCurrent(link, current);
-        setCurrent(slot(item, "dot"), current);
-        setText(item, "title", tour.title);
-        return item;
-      });
-    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+    renderTourMenu(el, value);
   },
 
   /** Popular/featured tours shortcut chips on the home page. */
@@ -320,11 +341,11 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
       const item = id ? clone(el) : null;
       if (!item || !id) return null;
       const link = slot(item, "link");
-      link?.setAttribute("href", `https://www.youtube.com/watch?v=${id}`);
+      link?.setAttribute("href", safeHref(`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`));
       link?.setAttribute("data-yt-id", id);
       link?.setAttribute("data-yt-title", video.ytTitle || video.label || "");
       link?.setAttribute("aria-label", `הפעלת הסרטון: ${video.label ?? ""}`);
-      setImage(slot(item, "img"), video.thumbnail || youTubeThumbnailUrl(id), "");
+      setImage(slot(item, "img"), safeSrc(video.thumbnail) || youTubeThumbnailUrl(id), "");
       setText(item, "label", video.label ?? "");
       setText(item, "title", video.ytTitle ?? "");
       return item;
@@ -413,7 +434,9 @@ export function prepareNewTour(doc: Document = document): void {
   const slug = /^\/tours\/([a-z0-9-]+)\/?$/.exec(location.pathname)?.[1];
   if (!host || !slug) return;
   host.dataset.slug = slug;
-  for (const menu of doc.querySelectorAll<HTMLElement>('[data-cms-renderer="tourMenu"]')) menu.dataset.activeTour = slug;
+  for (const menu of doc.querySelectorAll<HTMLElement>('[data-cms-renderer="tourMenu"], [data-mobile-tour-menu]')) {
+    menu.dataset.activeTour = slug;
+  }
   for (const el of host.querySelectorAll("*")) {
     for (const attr of [...el.attributes]) {
       if (attr.value.includes(NEW_TOUR_SLUG)) el.setAttribute(attr.name, attr.value.split(NEW_TOUR_SLUG).join(slug));
@@ -426,6 +449,20 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   const store = raw as Store;
   const root = ctx.root;
   const tours = new Map(list<Tour>(store.tours?.items).map((tour) => [tour.slug, tour]));
+
+  // Keep mobile drawer navigation live-synced without making drawer taps hijack into Studio during edit mode.
+  if (Array.isArray(store.site?.nav)) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-nav]")) renderSiteNav(el, store.site.nav);
+  }
+  if (Array.isArray(store.tours?.items)) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-tour-menu]")) renderTourMenu(el, store.tours.items);
+  }
+  const toursHeading = store.site?.sidebar?.toursHeading;
+  if (typeof toursHeading === "string" && toursHeading) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-tours-heading]")) {
+      if (el.textContent !== toursHeading) el.textContent = toursHeading;
+    }
+  }
 
   for (const el of root.querySelectorAll<HTMLElement>("[data-tour-title]")) {
     const title = tours.get(el.dataset.tourTitle ?? "")?.title;
@@ -450,7 +487,7 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   for (const el of root.querySelectorAll<HTMLElement>("[data-tour-topic]")) {
     const title = tours.get(el.dataset.tourTopic ?? "")?.title;
     if (!title) continue;
-    if (el.dataset.cta === "contact") el.setAttribute("href", contactHref(title));
+    if (el.dataset.cta === "contact") el.setAttribute("href", safeHref(contactHref(title), "/contact/"));
     else el.dataset.waText = `שלום טל, אשמח לפרטים על "${title}"`;
   }
   for (const el of root.querySelectorAll<HTMLElement>("[data-jewelry-wa]")) {
@@ -460,7 +497,9 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   }
   const base = whatsappBase(store);
   if (base) {
-    for (const el of root.querySelectorAll<HTMLElement>("[data-wa-text]")) el.setAttribute("href", whatsappLink(base, el.dataset.waText));
+    for (const el of root.querySelectorAll<HTMLElement>("[data-wa-text]")) {
+      el.setAttribute("href", safeHref(whatsappLink(base, el.dataset.waText)));
+    }
   }
   for (const el of root.querySelectorAll<HTMLElement>("[data-photo-count]")) {
     const count = photosOf(resolveRef(store, el.dataset.photoCount ?? "")).length;
@@ -484,9 +523,11 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   }
 
   const brand = store.site?.brand;
-  const backdrop = brand?.backdrop?.src;
+  const backdrop = safeSrc(brand?.backdrop?.src);
   const meadow = root.querySelector<HTMLElement>("[data-meadow]");
-  if (meadow && backdrop) meadow.style.setProperty("--meadow-image", `url(${JSON.stringify(backdrop)})`);
+  if (meadow && backdrop) {
+    meadow.style.setProperty("--meadow-image", `url("${backdrop.replace(/["\\]/g, "\\$&")}")`);
+  }
   if (brand?.name) {
     for (const el of root.querySelectorAll<HTMLElement>("[data-brand-home-link]")) {
       el.setAttribute("aria-label", `${brand.name} — דף הבית`);
@@ -496,13 +537,13 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   const form = root.querySelector<HTMLFormElement>("[data-inquiry-form]");
   const contact = store.site?.contact;
   if (contact) {
-    const mobileTel = phoneToTelHref(contact.mobileDisplay, contact.mobileHref);
+    const mobileTel = sanitizeUrl(phoneToTelHref(contact.mobileDisplay, contact.mobileHref), { allowMailTel: true });
     if (mobileTel) {
       for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-cms-tel="site:contact.mobileDisplay"]')) {
         a.setAttribute("href", mobileTel);
       }
     }
-    const landlineTel = phoneToTelHref(contact.landlineDisplay, contact.landlineHref);
+    const landlineTel = sanitizeUrl(phoneToTelHref(contact.landlineDisplay, contact.landlineHref), { allowMailTel: true });
     for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-cms-tel="site:contact.landlineDisplay"]')) {
       if (landlineTel) a.setAttribute("href", landlineTel);
       else a.removeAttribute("href");
@@ -518,11 +559,12 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
       el.hidden = !hasLandline;
     }
     if (form) {
-      form.dataset.whatsapp = contact.whatsappHref ?? "";
+      const safeWa = sanitizeUrl(contact.whatsappHref, { allowMailTel: true }) ?? "";
+      form.dataset.whatsapp = safeWa;
       form.dataset.email = contact.email ?? "";
       form.dataset.phone = contact.mobileDisplay ?? "";
       const fallback = form.querySelector<HTMLAnchorElement>("[data-whatsapp-fallback]");
-      if (fallback && contact.whatsappHref) fallback.href = whatsappLink(contact.whatsappHref);
+      if (fallback) fallback.setAttribute("href", safeWa ? whatsappLink(safeWa) : "#");
       form.dispatchEvent(new Event("change"));
     }
   }

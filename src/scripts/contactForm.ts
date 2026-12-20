@@ -1,5 +1,6 @@
 import { loadKitshnSdk, submitCollectionRow } from "kitshn-cms/client";
-import { whatsappLink } from "../lib/content";
+import { sanitizeUrl } from "kitshn-cms/hydrate";
+import { emailToMailtoHref, whatsappLink } from "../lib/content";
 
 /** One row of the Active Site `inquiries` collection (see kitshn.recipe.ts). */
 export interface Inquiry {
@@ -89,11 +90,13 @@ export function initInquiryForm(): void {
       const row = document.createElement("p");
       row.className = "mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium";
       for (const link of links) {
+        const safe = sanitizeUrl(link.href, { allowMailTel: true });
+        if (!safe || safe === "#") continue;
         const a = document.createElement("a");
-        a.href = link.href;
+        a.setAttribute("href", safe);
         a.textContent = link.label;
         a.className = "underline underline-offset-4";
-        if (link.href.startsWith("http")) {
+        if (safe.startsWith("http")) {
           a.target = "_blank";
           a.rel = "noopener";
         }
@@ -117,7 +120,7 @@ export function initInquiryForm(): void {
   const syncFallback = () => {
     if (!fallback) return;
     const data = read();
-    fallback.href = whatsappLink(contact().whatsapp, data.name || data.message ? whatsappText(data) : undefined);
+    fallback.setAttribute("href", whatsappLink(contact().whatsapp, data.name || data.message ? whatsappText(data) : undefined));
   };
   form.addEventListener("input", syncFallback);
   form.addEventListener("change", syncFallback);
@@ -140,7 +143,10 @@ export function initInquiryForm(): void {
 
     const data = read();
     const chat = whatsappLink(contact().whatsapp, whatsappText(data));
-    const mail = `mailto:${contact().email}?subject=${encodeURIComponent(data.topic ?? "פנייה מהאתר")}&body=${encodeURIComponent(whatsappText(data))}`;
+    const mailBase = emailToMailtoHref(contact().email);
+    const mail = mailBase
+      ? `${mailBase}?subject=${encodeURIComponent(data.topic ?? "פנייה מהאתר")}&body=${encodeURIComponent(whatsappText(data))}`
+      : "#";
     const fallbacks = [
       { label: "שליחה בוואטסאפ", href: chat },
       { label: "שליחה במייל", href: mail },
