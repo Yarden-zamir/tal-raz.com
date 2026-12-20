@@ -59,19 +59,27 @@ function savesData(): boolean {
   return Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 }
 
+/** True when viewing a draft preview URL (`?draft=...`). */
+function hasDraftParam(): boolean {
+  return new URLSearchParams(location.search).has("draft");
+}
+
 /**
- * Registers /sw.js once the page is idle after load, never on /admin/ and only where service workers exist. Once the
- * worker is active and the browser is idle again, it asks the worker to precache the top-level pages, unless the
- * visitor saves data.
+ * Registers /sw.js once the page is idle after load, never on /admin/ or preview hosts and only where service workers
+ * exist. Once the worker is active, waits 3000ms + idle before asking it to precache top-level pages one URL at a time,
+ * skipping precache on draft URLs, preview mode, or Save-Data.
  */
-export function registerServiceWorker(): void {
-  if (!("serviceWorker" in navigator) || isAdminPath(location.pathname)) return;
+export function registerServiceWorker(opts?: { previewMode?: boolean }): void {
+  if (opts?.previewMode || !("serviceWorker" in navigator) || isAdminPath(location.pathname)) return;
   const register = async () => {
     try {
       await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-      if (savesData()) return;
+      if (opts?.previewMode || hasDraftParam() || savesData()) return;
       const ready = await navigator.serviceWorker.ready;
-      whenIdle(() => ready.active?.postMessage("precache"));
+      setTimeout(() => {
+        if (opts?.previewMode || hasDraftParam() || savesData()) return;
+        whenIdle(() => ready.active?.postMessage("precache"));
+      }, 3000);
     } catch {
       // A failed registration only costs the cache; the site works without it.
     }

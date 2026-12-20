@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
-import { mergeStore } from "kitshn-cms/hydrate";
+import { mergeStore, normalizeManifest, type CmsManifest } from "kitshn-cms/hydrate";
 import { defaults, sections, type CmsContent } from "./cmsConfig";
 import {
   NATURE_SLUG,
@@ -31,6 +31,7 @@ interface LoadedContent {
   readonly tours: Tour[];
   readonly jewelry: Jewelry;
   readonly worlds: WorldsSection;
+  readonly manifest: CmsManifest | null;
   readonly manifestRevision: string | null;
 }
 
@@ -67,12 +68,15 @@ function parseFixturePayload(raw: unknown, sourceLabel: string): LoadedContent {
   }
 
   const manifestRevision = typeof obj.manifestRevision === "string" ? obj.manifestRevision : null;
+  const parsedManifest = obj.manifest && typeof obj.manifest === "object" ? normalizeManifest(obj.manifest) : null;
+  const manifest = parsedManifest && Object.keys(parsedManifest.sections).length > 0 ? parsedManifest : null;
   return {
     site: siteData,
     pages: pagesData,
     tours: toursData,
     jewelry: jewelryData,
     worlds: merged.worlds ?? defaults.worlds,
+    manifest,
     manifestRevision,
   };
 }
@@ -139,6 +143,7 @@ async function loadBuildContent(): Promise<LoadedContent> {
         tours: asToursArray(content.tours),
         jewelry: content.jewelry,
         worlds: content.worlds ?? defaults.worlds,
+        manifest: Object.keys(res.manifest.sections).length > 0 ? res.manifest : null,
         manifestRevision: res.manifestRevision,
       };
     } catch (error) {
@@ -154,8 +159,13 @@ async function loadBuildContent(): Promise<LoadedContent> {
 
 const loaded = await loadBuildContent();
 
-export const cmsBuildMeta: { readonly manifestRevision: string | null; readonly isPreview: boolean } = {
+export const cmsBuildMeta: {
+  readonly manifestRevision: string | null;
+  readonly manifest: CmsManifest | null;
+  readonly isPreview: boolean;
+} = {
   manifestRevision: loaded.manifestRevision,
+  manifest: loaded.manifest,
   isPreview,
 };
 

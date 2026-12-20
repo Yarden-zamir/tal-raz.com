@@ -42,12 +42,13 @@ const control =
         slides.map((slide, i) => (
           <figure class:list={["absolute inset-0 m-0 overflow-hidden", i === 0 && "is-active"]} data-slide>
             <img
-              src={slide.src}
+              src={i === 0 ? slide.src : undefined}
+              data-src={i > 0 ? slide.src : undefined}
               width={slide.width ?? undefined}
               height={slide.height ?? undefined}
               alt={slide.alt ?? ""}
               class="size-full object-cover"
-              loading={i < 3 ? "eager" : "lazy"}
+              loading={i === 0 ? "eager" : "lazy"}
               fetchpriority={i === 0 ? "high" : undefined}
               decoding={i === 0 ? "sync" : "async"}
             />

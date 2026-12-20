@@ -6,7 +6,8 @@ interface Props {
 }
 
 const { activeTour } = Astro.props;
-const { sidebar } = site;
+const { brand, sidebar } = site;
+const portrait = sidebar.portrait;
 const linkBase =
   "group flex min-h-10 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[1.07rem] no-underline transition-[background-color,color,padding] duration-200";
 const linkIdle = "text-olive-dark hover:bg-paper/55 hover:ps-3.5 hover:text-purple";
@@ -59,16 +60,26 @@ const dotIdle = "bg-transparent group-hover:bg-olive";
   </nav>
 
   <div class="flex flex-col items-center gap-4 text-center lg:items-end lg:text-start">
-    <a href="/about/" class="tilt-hover inline-block rounded-sm" aria-label="מי אני — טל רז">
-      <img
-        src={sidebar.portrait.src}
-        width={sidebar.portrait.width ?? undefined}
-        height={sidebar.portrait.height ?? undefined}
-        alt={sidebar.portrait.alt ?? ""}
-        loading="lazy"
-        class="h-auto w-[160px]"
-        data-cms-image="site:sidebar.portrait"
-      />
+    <a href="/about/" class="tilt-hover inline-block rounded-sm no-underline" aria-label="מי אני — טל רז">
+      <figure class="inline-block w-[168px] rounded-sm bg-white p-2 pb-2.5 shadow-[0_6px_18px_rgba(45,35,20,0.16)] ring-1 ring-black/8">
+        <div class="overflow-hidden rounded-[2px] bg-parchment-light">
+          <img
+            src={portrait.src || "/images/tal-portrait.webp"}
+            width={portrait.width ?? 400}
+            height={portrait.height ?? 500}
+            alt={portrait.alt ?? ""}
+            loading="lazy"
+            class="aspect-[4/5] w-full object-cover object-[50%_18%]"
+            data-cms-image="site:sidebar.portrait"
+          />
+        </div>
+        <figcaption
+          class="mt-2 text-center font-display text-[1.15rem] leading-none font-bold text-purple"
+          data-cms-text="site:brand.shortName"
+        >
+          {brand.shortName}
+        </figcaption>
+      </figure>
     </a>
     <p class="max-w-[30ch] text-[0.98rem] leading-relaxed text-purple lg:max-w-none" data-cms-text="site:sidebar.bio">{sidebar.bio}</p>
     <a href="/recommendations/" class="inline-block rotate-[2deg] rounded-sm transition-transform duration-300 hover:rotate-0 focus-visible:rotate-0">

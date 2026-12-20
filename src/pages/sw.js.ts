@@ -135,20 +135,29 @@ async function pageSwr(request, url, event) {
   return network;
 }
 
+let precaching = false;
+
 async function precache() {
+  if (precaching) return;
   if (self.navigator && self.navigator.connection && self.navigator.connection.saveData) return;
-  const pages = await caches.open(PAGES);
-  const assets = await caches.open(ASSETS);
-  for (const path of PRECACHE) {
-    const url = new URL(path, self.location.origin).href;
-    const cache = isAsset(path) ? assets : pages;
-    if (await cache.match(url)) continue;
-    try {
-      const response = await fetch(url, { credentials: "same-origin" });
-      if (storable(response)) await cache.put(url, response);
-    } catch {
-      // Offline or rate limited: the next visit tries again.
+  precaching = true;
+  try {
+    const pages = await caches.open(PAGES);
+    const assets = await caches.open(ASSETS);
+    for (const path of PRECACHE) {
+      const url = new URL(path, self.location.origin).href;
+      const cache = isAsset(path) ? assets : pages;
+      if (await cache.match(url)) continue;
+      try {
+        const response = await fetch(url, { credentials: "same-origin" });
+        if (storable(response)) await cache.put(url, response);
+      } catch {
+        // Offline or rate limited: the next visit tries again.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150));
     }
+  } finally {
+    precaching = false;
   }
 }
 

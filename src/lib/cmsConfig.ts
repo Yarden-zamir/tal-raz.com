@@ -90,7 +90,12 @@ export const sections: SectionSchema[] = [
         label: "סרגל צדדי",
         fields: [
           { key: "toursHeading", type: "text", label: "כותרת רשימת הטיולים" },
-          { key: "portrait", type: "image", label: "תמונת פורטרט" },
+          {
+            key: "portrait",
+            type: "image",
+            label: "תמונת פורטרט",
+            default: { src: "/images/tal-portrait.webp", width: 400, height: 500, alt: "טל רז" },
+          },
           { key: "bio", type: "textarea", label: "כמה מילים עליי", rows: 4 },
           { key: "recommendationsRibbon", type: "image", label: "סרט „להמלצות מטיילים“" },
         ],
