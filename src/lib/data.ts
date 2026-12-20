@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
-import { mergeStore, normalizeManifest, type CmsManifest } from "kitshn-cms/hydrate";
+import { mergeStore, type CmsManifest } from "kitshn-cms/hydrate";
 import { defaults, sections, type CmsContent } from "./cmsConfig";
 import {
   NATURE_SLUG,
@@ -29,7 +29,11 @@ interface LoadedContent {
   readonly pages: Pages;
   readonly tours: Tour[];
   readonly jewelry: Jewelry;
-  readonly manifest: CmsManifest | null;
+  /**
+   * The manifest pages may embed as `<meta name="kcms-built-manifest">`. Non-null only for a complete live build
+   * without a draft; offline, fixture, partial and draft builds keep it null so the browser always hydrates.
+   */
+  readonly builtManifest: CmsManifest | null;
   readonly manifestRevision: string | null;
 }
 
@@ -66,9 +70,8 @@ function parseFixturePayload(raw: unknown, sourceLabel: string): LoadedContent {
   }
 
   const manifestRevision = typeof obj.manifestRevision === "string" ? obj.manifestRevision : null;
-  const parsedManifest = obj.manifest && typeof obj.manifest === "object" ? normalizeManifest(obj.manifest) : null;
-  const manifest = parsedManifest && Object.keys(parsedManifest.sections).length > 0 ? parsedManifest : null;
-  return { site: siteData, pages: pagesData, tours: toursData, jewelry: jewelryData, manifest, manifestRevision };
+  // Offline and fixture content may lag live SiteDO, so never let the browser skip hydration against it.
+  return { site: siteData, pages: pagesData, tours: toursData, jewelry: jewelryData, builtManifest: null, manifestRevision };
 }
 
 function hasRequiredSections(content: Record<string, unknown>): boolean {
@@ -132,7 +135,7 @@ async function loadBuildContent(): Promise<LoadedContent> {
         pages: content.pages,
         tours: asToursArray(content.tours),
         jewelry: content.jewelry,
-        manifest: Object.keys(res.manifest.sections).length > 0 ? res.manifest : null,
+        builtManifest: res.complete ? res.builtManifest : null,
         manifestRevision: res.manifestRevision,
       };
     } catch (error) {
@@ -150,11 +153,12 @@ const loaded = await loadBuildContent();
 
 export const cmsBuildMeta: {
   readonly manifestRevision: string | null;
-  readonly manifest: CmsManifest | null;
+  /** See `LoadedContent.builtManifest`; layouts emit it only when `!isPreview`. */
+  readonly builtManifest: CmsManifest | null;
   readonly isPreview: boolean;
 } = {
   manifestRevision: loaded.manifestRevision,
-  manifest: loaded.manifest,
+  builtManifest: loaded.builtManifest,
   isPreview,
 };
 

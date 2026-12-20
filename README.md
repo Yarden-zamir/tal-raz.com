@@ -11,7 +11,7 @@ At build time, `src/lib/data.ts` fetches the live `cms` sections from `https://t
 
 ## Editing the site
 
-Sign in from the „כניסת מנהל“ link in the footer or open `https://tal-raz.com/admin/`. Members with `control` get:
+Sign in from the „כניסת מנהל“ link in the footer (it returns you to the same page) or open `https://tal-raz.com/admin/`. Members with `control` get:
 
 - **Inline editing (עריכה בדף)** on every public page.
 - **Content Studio (עורך תוכן מלא)** for site details, pages, tours (including new tours), and jewelry galleries, with automatic HEIC-to-WebP photo conversion and R2 uploads.
