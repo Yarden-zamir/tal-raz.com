@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://www.tal-raz.com/sitemap.xml
+Sitemap: https://tal-raz.com/sitemap.xml

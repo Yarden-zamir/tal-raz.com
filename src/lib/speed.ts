@@ -1,7 +1,7 @@
 /**
- * Navigation speedups shared by the public site and the review variants: the Speculation Rules that prerender
- * same-site pages, the paths the service worker precaches, and the lazy service worker registration.
- * Nothing here touches /admin/ or /_kitshn/: the CMS Studio, sign-in and the Active Site API always go to the network.
+ * Navigation speedups for the public site: Speculation Rules that prerender same-site pages,
+ * and lazy service worker registration. Nothing here touches /admin/ or /_kitshn/: the CMS
+ * Studio, sign-in and the Active Site API always go to the network.
  */
 
 /** Paths the browser must never prerender, prefetch or serve from the service worker. */

@@ -1,16 +1,17 @@
 /**
- * The one client entry of every public page: the shared widgets, published CMS edits and, for owners, the editor.
- * Anonymous visitors get the footer's quiet owner login; Members with `control` get the owner toolbar.
+ * The one client entry of every public page: shared widgets, published/draft CMS hydration, trusted-editor PR preview
+ * receiver, and (for owners on the live host) the inline editor and toolbar.
  */
 import "kitshn-cms/styles.css";
 import type { EditorConfig } from "kitshn-cms/editor";
 import { hydrateCms } from "kitshn-cms/hydrate";
 import { initLightbox, initSlideshow, initYouTubeFacades } from "kitshn-cms/widgets";
-import { baseConfig } from "../lib/cmsConfig";
+import { cmsConfig, isPreviewMode } from "../lib/cmsConfig";
 import { markNoPrefetch, registerServiceWorker } from "../lib/speed";
 import { collectTemplates, onHydrate, prepareNewTour, renderGallery, renderers, setYouTubeFacades } from "./cmsRender";
 
-const config: EditorConfig = { ...baseConfig, renderers, renderGallery, onHydrate };
+const previewMode = isPreviewMode();
+const config: EditorConfig = { ...cmsConfig, previewMode, renderers, renderGallery, onHydrate };
 
 collectTemplates();
 prepareNewTour();
@@ -18,11 +19,12 @@ initLightbox();
 for (const slideshow of document.querySelectorAll("[data-slideshow]")) initSlideshow(slideshow);
 setYouTubeFacades(initYouTubeFacades(document));
 markNoPrefetch();
-registerServiceWorker();
+if (!previewMode) registerServiceWorker();
 
 void (async () => {
   await hydrateCms(config);
   // The editor loads after the published content, so it never delays the page.
+  // In previewMode, kitshn-cms shows only the standalone preview banner (or nothing when embedded in Studio).
   const { initCmsEditor } = await import("kitshn-cms/editor");
   await initCmsEditor(config);
   // The owner toolbar links to /admin/; keep hover prefetch off it.

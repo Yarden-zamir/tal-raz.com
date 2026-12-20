@@ -1,18 +1,34 @@
+import { execFileSync } from "node:child_process";
 import type { APIRoute } from "astro";
-import { site } from "../lib/data";
+import { cmsBuildMeta, site } from "../lib/data";
 
 /**
  * /sw.js: a scoped service worker for faster repeat navigation.
  *
  * - `/_astro/*` (hashed build assets) and `/images/*` are cache-first in the long-lived `tal-assets-v1` cache.
- * - Public HTML navigations are stale-while-revalidate in `tal-pages-<VERSION>`. Each build changes VERSION, so the
- *   browser installs the new worker on the next visit and `activate` deletes the previous pages cache.
- * - Everything else goes straight to the network without `respondWith`: non-GET, cross-origin, Range and
- *   event-stream requests, `/_kitshn/*` (sign-in, Active Site API, live updates), `/admin` and `/admin/*`, and
- *   `/sw.js` itself. Owner edits therefore never come from a cache: published content hydrates from `/_kitshn/`.
+ * - Public HTML navigations without query strings are stale-while-revalidate in `tal-pages-<VERSION>`. VERSION is
+ *   derived deterministically from the git commit SHA and the build-time CMS manifest revision, so the browser
+ *   installs the new worker on code or content rebuilds and `activate` deletes older page caches.
+ * - Everything else goes straight to the network without `respondWith`: non-GET, cross-origin, any URL with a query
+ *   string (`?draft=…`, `?topic=…`), Range and event-stream requests, `/_kitshn/*` (sign-in, Active Site API, live
+ *   updates), `/admin` and `/admin/*`, and `/sw.js` itself.
  */
 
-const VERSION = Date.now().toString(36);
+function gitCommitSha(): string {
+  const envSha = process.env.GITHUB_SHA?.trim();
+  if (envSha) return envSha.slice(0, 12);
+  try {
+    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "nogit";
+  }
+}
+
+const manifestTag = (cmsBuildMeta.manifestRevision ?? "norev").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);
+const VERSION = `${gitCommitSha()}-${manifestTag}`;
 
 const PRECACHE = [
   "/",
@@ -25,7 +41,7 @@ const PRECACHE = [
   "/tours/nature-and-encounters/",
   site.brand.backdrop.src,
   site.brand.logo.src,
-];
+].filter((path): path is string => typeof path === "string" && path.startsWith("/") && !path.startsWith("/_kitshn/"));
 
 function worker(version: string, precache: readonly string[]): string {
   return `/* tal-raz.com service worker ${version} */
@@ -57,6 +73,7 @@ function cacheable(response) {
 function bypass(request, url) {
   if (request.method !== "GET") return true;
   if (url.origin !== self.location.origin) return true;
+  if (url.search) return true;
   if (request.headers.has("range")) return true;
   if ((request.headers.get("accept") || "").includes("text/event-stream")) return true;
   const path = url.pathname;
@@ -96,7 +113,6 @@ async function assetFirst(request, event) {
 
 async function pageSwr(request, url, event) {
   const cache = await caches.open(PAGES);
-  // Query strings (?topic=…) render the same built page, so they share one entry.
   const key = url.origin + url.pathname;
   const hit = await cache.match(key);
   const network = fetch(request).then(async (response) => {

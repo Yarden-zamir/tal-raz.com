@@ -1,32 +1,40 @@
 # tal-raz.com — Instructions for Claude Code
 
-This repository builds and deploys **טל רז — תכשיט של טיול** (`https://tal-raz.yarden-zamir.com/`).
+This repository builds and deploys **טל רז — תכשיט של טיול** (`https://tal-raz.com/`).
+
+## Decide where a change belongs
+
+- **Content and photos** (text, contact details, pages, tours, jewelry catalog, uploaded images) live ONLY in kitshn **SiteDO** (`cms`, `cms_drafts`, `cms_submissions`) and **R2** (`/_kitshn/uploads/<id>`).
+  - **Never create `src/data/*.json` in Git** and never store mutable Hebrew copy or uploaded photos in the repository.
+  - **Never write directly to live `cms`** unless Tal explicitly asks to publish immediately. Default to a shareable draft in `cms_drafts` (`https://tal-raz.com/?draft=<slug>`) or an owner-reviewed submission in `cms_submissions`.
+- **Code, design, layout, and schema** (`.astro`, `.ts`, `.css`, `src/lib/cmsConfig.ts`, `kitshn.recipe.ts`) live in **Git** and preview via **GitHub Pull Request previews**.
+
+Read `.claude/skills/tal-raz-site/SKILL.md` for step-by-step commands for browser editing, fast agent content fills, PR preview `<iframe>` linking, and `kitshn` CLI setup.
 
 ## Working with Tal
 
 - Reply in warm, clear, everyday **Hebrew** unless Tal writes in English. Avoid technical jargon unless she asks.
 - **Preview before publishing:**
-  - On a local computer (macOS/Windows): start `npm run dev` (`http://localhost:4321`) and open it in her browser so she can review before pushing to `main`.
-  - In a cloud/mobile Claude Code session (where she cannot open `localhost`): never ask her to open `localhost`. Push to a new branch and open a GitHub Pull Request — kitshn automatically builds and deploys a live preview URL (`previews: true`) she can open on her phone, and merging the PR publishes to `https://tal-raz.yarden-zamir.com/`.
-- Only push directly to `main` (or merge a PR) once she confirms she likes the result, or when she explicitly asks to publish immediately. Pushing to `main` deploys the live site automatically via GitHub Actions — she does not need `kitshn` CLI for normal code or content edits.
-- Read `.claude/skills/tal-raz-site/SKILL.md` for procedures on editing content, adding photos, changing design, promoting a review variant (`/v/1/`–`/v/10/`), syncing `/admin/` edits, and verifying live deploys.
+  - **Content changes:** Stage into a draft (`cms_drafts`) and send Tal `https://tal-raz.com/?draft=<slug>` (or guide her to edit in `https://tal-raz.com/admin/` and click **שמירה כטיוטה חדשה**).
+  - **Design or code changes:** Push a branch and open a Pull Request. kitshn deploys an isolated live preview URL (`previews: true`) that works on desktop and mobile/web Claude Code without a local server. Link that preview URL to a draft in `https://tal-raz.com/admin/` to test real or draft content live inside the redesigned layout. Only use `npm run dev` (`http://localhost:4321`) when working locally on her computer.
+- Only push directly to `main`, merge a PR, or publish a draft to live `cms` once Tal confirms she wants it live.
 
 ## Repository map
 
-- `src/data/` — Built-in Hebrew content:
-  - `site.json` — brand name, tagline, contact details (phone, WhatsApp, email, YouTube), sidebar bio, navigation.
-  - `pages.json` — home hero slides & intro, About, Our Home, Recommendations (23 letters), Press & YouTube videos.
-  - `tours.json` — all 14 tours (11 sidebar tours + 3 walking levels) and their photo galleries.
-  - `jewelry.json` — ordering guide, categories, rings, and earrings (each photo's `caption` is its catalog serial number).
-- `public/images/` — Local optimized WebP/PNG images. Keep new photos resized (max 1600px) and compressed as `.webp` (or `.jpg`). Never commit raw `.heic` or multi-megabyte camera originals.
-- `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/global.css` — The live site (`/`).
-- `src/variants/` & `src/pages/v/` — Design review variants (`/v/1/`–`/v/10/`, `noindex`).
-- `src/lib/cmsConfig.ts` & `src/scripts/cmsRender.ts` — Schema and live DOM hydration for `kitshn-cms` (`/admin/`).
+- `src/lib/data.ts` — Build-time loader (`kitshn-cms/fetch`) that reads authoritative content from `https://tal-raz.com/_kitshn/data/cms` (supports `CMS_ORIGIN`, `CMS_DRAFT_ID`, `CMS_PREVIEW=1`, `CMS_FIXTURE_FILE`, and `CMS_OFFLINE=1` with `.cms-cache.json`).
+- `src/lib/cmsConfig.ts` — `kitshn-cms` schema (`site`, `pages`, `tours`, `jewelry`, `inquiries`), empty schema-derived defaults (`createEmptyStore`), drafts config, and `trustedPreviewOrigins`.
+- `src/scripts/cmsBoot.ts` & `src/scripts/cmsRender.ts` — Client hydration, `postMessage` preview receiver, and DOM list/gallery renderers.
+- `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/global.css` — Static Astro 7 site (`https://tal-raz.com/`), including `/admin/` and dynamic `/tours/<slug>/` fallback in `404.astro`.
+- `public/images/` — Legacy static images bundled with the site (new photos uploaded in `/admin/` go directly to R2 `/_kitshn/uploads/<id>`).
+- `scripts/cms.mjs` — Zero-dependency CLI helper (`npm run cms -- export | list-drafts | pull-cache | draft-set | submit`).
+- `kitshn.recipe.ts` — Active Site recipe (`cms`, `cms_drafts`, `cms_submissions`, `inquiries`, `uploads`, `previews: true`).
+- `.github/workflows/kitshn.yml` & `.github/workflows/cms-backup.yml` — OIDC deploy workflow and daily read-only CMS backup artifact.
 
 ## Critical invariants
 
-1. **Live CMS overrides beat `src/data/*.json`:** If Tal previously edited a section (`site`, `pages`, `tours`, `jewelry`) through the live browser editor at `https://tal-raz.yarden-zamir.com/admin/`, that published override takes precedence over edits to `src/data/*.json` for that section until it is reset or synced. Before editing `src/data/*.json`, check `https://tal-raz.yarden-zamir.com/_kitshn/data/cms/manifest` (public read, no login needed): if it returns HTTP `200` and lists the section you plan to change, tell Tal and follow the sync procedure in `.claude/skills/tal-raz-site/SKILL.md`.
-2. **Never break hosting or auth:** Do not edit `kitshn.recipe.ts`, `.github/workflows/kitshn.yml`, or the `/_kitshn/*` and `/admin/*` bypasses in `src/pages/sw.js.ts` unless Tal explicitly asks for a hosting change and you understand the kitshn Active Site rules in `kitshn.md`.
-3. **Never force-push or rewrite `main` history.** Always run `git pull --rebase origin main` before starting work if the repo might have updates from Yarden.
-4. **Verify before pushing:** Always run `npm run check` and `npm run build` and confirm both exit `0` before committing and pushing.
-5. **Preserve `data-cms-*` attributes:** When changing layouts or promoting a variant to `/`, keep `data-cms-*` hooks and `<template data-tpl>` blocks intact (or update `cmsConfig.ts` + `cmsRender.ts` together) so Tal's browser editor at `/admin/` continues to work.
+1. **Single source of truth (`SiteDO` + R2):** Never add `src/data/*.json` back to Git. Always read current content from live `SiteDO` (`npm run cms -- export`) before preparing a draft or submission.
+2. **Never weaken security or hosting:** Keep `trustedPreviewOrigins` pinned to exact origins (never `"*"`). Do not alter `kitshn.recipe.ts` collection rules, `.github/workflows/kitshn.yml`, or the `/_kitshn/*`, `/admin/*`, and query-string (`?draft=...`) bypasses in `src/pages/sw.js.ts` unless explicitly asked.
+3. **Never force-push or rewrite `main` history.** Run `git pull --rebase origin main` before starting code changes.
+4. **Verify code changes before pushing:** Run `npm run check` and `npm run build` (both must exit `0`) and `kitshn check` when `kitshn.recipe.ts` changed.
+5. **Preserve CMS hooks:** Keep `data-cms-*` attributes, `<template data-tpl>` blocks, `[data-landline-item]` toggles, and `<span data-cms-auth-slot>` intact (or update `cmsConfig.ts` and `cmsRender.ts` together) so `/admin/`, inline editing, drafts, and PR `<iframe>` previews keep working.
+6. **External references:** Use **[kitshn install instructions](https://kitshn.com/install/)** if `kitshn` CLI is missing, and **[kitshn-cms docs](https://github.com/Yarden-zamir/kitshn-cms)** for CMS API and schema details.

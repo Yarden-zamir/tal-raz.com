@@ -24,10 +24,29 @@ import { site } from "../lib/data";
     <script>
       import "kitshn-cms/styles.css";
       import { mountCmsStudio } from "kitshn-cms/editor";
-      import { baseConfig } from "../lib/cmsConfig";
+      import { cmsConfig, isPreviewMode } from "../lib/cmsConfig";
 
       const container = document.querySelector<HTMLElement>("#studio");
-      if (container) void mountCmsStudio(container, baseConfig);
+      if (container) {
+        if (isPreviewMode()) {
+          const gate = document.createElement("div");
+          gate.className = "kcms-root kcms-root-page";
+          gate.dir = "rtl";
+          const card = document.createElement("div");
+          card.className = "kcms-gate";
+          const text = document.createElement("p");
+          text.textContent = "זוהי תצוגה מקדימה של עיצוב בלבד. כדי לערוך תוכן ותמונות יש להיכנס לעורך באתר הראשי.";
+          const link = document.createElement("a");
+          link.className = "kcms-btn kcms-btn-primary";
+          link.href = cmsConfig.productionAdminUrl;
+          link.textContent = "פתיחת העורך באתר הראשי";
+          card.append(text, link);
+          gate.append(card);
+          container.replaceChildren(gate);
+        } else {
+          void mountCmsStudio(container, cmsConfig);
+        }
+      }
     </script>
   </body>
 </html>

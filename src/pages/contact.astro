@@ -4,11 +4,13 @@ import Icon from "../components/Icon.astro";
 import { pages, site, tours, whatsappHref } from "../lib/data";
 
 const { contact } = site;
+const hasLandline = Boolean(contact.landlineDisplay?.trim());
+const contactBits = [contact.mobileDisplay, contact.landlineDisplay, contact.email].filter((value) => value?.trim());
 const general = ["טיול מודרך לקבוצה", "סדנת תכשיטים", "ביקור בבית שלנו", "אירוע מיוחד / גיבוש צוות", "שאלה כללית"];
 const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגילים", "תכשיטים - תליונים", "רכישת תכשיט"];
 ---
 
-<BaseLayout title="צור קשר" description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contact.mobileDisplay} · ${contact.landlineDisplay} · ${contact.email}`}>
+<BaseLayout title="צור קשר" description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contactBits.join(" · ")}`}>
   <header class="paper p-5 sm:p-7">
     <p class="eyebrow">נשמח לשמוע מכם</p>
     <h1 class="page-title mt-1">צור קשר</h1>
@@ -104,7 +106,7 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
               <span><span class="block text-sm text-muted">נייד</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span></span>
             </a>
           </li>
-          <li>
+          <li data-landline-item hidden={!hasLandline || undefined}>
             <a href={contact.landlineHref} data-cms-href="site:contact.landlineHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
               <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="phone" class="size-5" /></span>
               <span><span class="block text-sm text-muted">בבית</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.landlineDisplay">{contact.landlineDisplay}</span></span>

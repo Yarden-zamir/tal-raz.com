@@ -1,15 +1,13 @@
 /**
  * The kitshn-cms schema of tal-raz.com: four sections that cover every content block of the site, and the inquiries
- * inbox. The defaults are the site's own data files, so a page without published edits shows the build output.
+ * inbox. SiteDO (`cms` + `cms_drafts` + `cms_submissions`) and R2 uploads are the single source of truth; `defaults`
+ * holds only empty schema-derived shapes so no site copy is baked into Git or client bundles.
  *
- * Each section is stored as one KV key (`cms-sec-<id>`). Refs on the pages read `<section>:<path>`, for example
- * `tours:items[slug=art-tours].photos`.
+ * Each published section is stored as an immutable row in collection `cms`, referenced by `cms/manifest`.
+ * Refs on the pages read `<section>:<path>`, for example `tours:items[slug=art-tours].photos`.
  */
+import { createEmptyStore } from "kitshn-cms/fetch";
 import type { CollectionSchema, FieldSchema, SectionSchema } from "kitshn-cms/schema";
-import siteJson from "../data/site.json";
-import pagesJson from "../data/pages.json";
-import toursJson from "../data/tours.json";
-import jewelryJson from "../data/jewelry.json";
 import type { Jewelry, Pages, Site, Tour } from "./content";
 
 export interface CmsContent {
@@ -18,13 +16,6 @@ export interface CmsContent {
   tours: { items: Tour[] };
   jewelry: Jewelry;
 }
-
-export const defaults: CmsContent = {
-  site: siteJson,
-  pages: pagesJson,
-  tours: { items: toursJson },
-  jewelry: jewelryJson,
-};
 
 const ltr = { dir: "ltr" } as const;
 
@@ -325,8 +316,25 @@ export const collections: CollectionSchema[] = [
   },
 ];
 
+const emptyStore = createEmptyStore(sections, { locales: ["he"] });
+
+/** Schema-derived empty defaults: never embeds mutable copy in Git or client JS. */
+export const defaults: CmsContent = {
+  site: { ...(emptyStore.site as Site), nav: [] },
+  pages: emptyStore.pages as Pages,
+  tours: emptyStore.tours as { items: Tour[] },
+  jewelry: emptyStore.jewelry as Jewelry,
+};
+
+/** True when built as a PR preview or running on an isolated kitshn PR preview hostname. */
+export function isPreviewMode(): boolean {
+  if (import.meta.env.PUBLIC_CMS_PREVIEW === "1") return true;
+  if (typeof location !== "undefined" && /(?:^|-)pr-\d+(?:-|\.)/.test(location.hostname)) return true;
+  return false;
+}
+
 /** The configuration shared by every page and the Studio. `onHydrate` and the renderers are added in the browser. */
-export const baseConfig = {
+export const cmsConfig = {
   siteName: "טל רז — תכשיט של טיול",
   locale: "he",
   dir: "rtl",
@@ -334,9 +342,26 @@ export const baseConfig = {
   defaults,
   sections,
   collections,
+  authoritative: true,
   storage: { kind: "collection", collection: "cms" },
+  drafts: {
+    collection: "cms_drafts",
+    submissionsCollection: "cms_submissions",
+    param: "draft",
+    schemaVersion: 1,
+  },
+  trustedPreviewOrigins: [
+    "https://tal-raz.com",
+    "https://tal-raz.yarden-zamir.com",
+    "http://127.0.0.1:4321",
+    "http://localhost:4321",
+  ],
+  productionAdminUrl: "https://tal-raz.com/admin/",
+  previewMode: isPreviewMode(),
   live: false,
   adminPath: "/admin/",
   siteUrl: "/",
   phoneCountryCode: "972",
 } as const;
+
+export const baseConfig = cmsConfig;

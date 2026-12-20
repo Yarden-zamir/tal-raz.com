@@ -1,7 +1,4 @@
 @import "tailwindcss";
-/* The review variants (/v/*) build their own stylesheet from src/variants/variants.css. */
-@source not "../variants";
-@source not "../pages/v";
 
 @theme {
   --color-purple: #5a0165;

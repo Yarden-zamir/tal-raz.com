@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .astro/
+.cms-cache.json
 .DS_Store
 .env
 .env.*

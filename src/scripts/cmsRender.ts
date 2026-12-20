@@ -105,7 +105,7 @@ function setCurrent(el: HTMLElement | null, current: boolean): void {
 
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const photosOf = (value: unknown) => list<ImageAsset>(value).filter((p) => p && typeof p.src === "string" && p.src);
-const whatsappBase = (store: Store) => store.site?.contact.whatsappHref ?? "";
+const whatsappBase = (store: Store) => store.site?.contact?.whatsappHref ?? "";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Galleries
@@ -379,16 +379,22 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     if (section) section.hidden = count === 0;
   }
 
-  const backdrop = store.site?.brand.backdrop?.src;
+  const backdrop = store.site?.brand?.backdrop?.src;
   const meadow = root.querySelector<HTMLElement>("[data-meadow]");
   if (meadow && backdrop) meadow.style.setProperty("--meadow-image", `url(${JSON.stringify(backdrop)})`);
 
   const form = root.querySelector<HTMLFormElement>("[data-inquiry-form]");
   const contact = store.site?.contact;
-  if (form && contact) {
-    form.dataset.whatsapp = contact.whatsappHref;
-    form.dataset.email = contact.email;
-    form.dataset.phone = contact.mobileDisplay;
+  if (contact) {
+    const hasLandline = Boolean(contact.landlineDisplay?.trim());
+    for (const el of root.querySelectorAll<HTMLElement>("[data-landline-item]")) {
+      el.hidden = !hasLandline;
+    }
+    if (form) {
+      form.dataset.whatsapp = contact.whatsappHref ?? "";
+      form.dataset.email = contact.email ?? "";
+      form.dataset.phone = contact.mobileDisplay ?? "";
+    }
   }
 
   const newTour = root.querySelector<HTMLElement>("[data-new-tour]");
@@ -397,6 +403,6 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     newTour.hidden = false;
     const notFound = root.querySelector<HTMLElement>("[data-not-found]");
     if (notFound) notFound.hidden = true;
-    document.title = `${tour.title} | ${store.site?.brand.name ?? ""}`;
+    document.title = `${tour.title} | ${store.site?.brand?.name ?? ""}`;
   }
 }

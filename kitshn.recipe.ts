@@ -1,9 +1,9 @@
 import { defineApp, site } from "kitshn";
 
-// Static Astro site on place-edge (Cloudflare R2 + SiteDO SQLite for tour & jewelry inquiries).
-// Anonymous visitors hold `view` through the Public apps Room: they read the site and submit contact
-// or tour/jewelry inquiries. Only signed-in Members with `control` can read or update rows, and
-// edit the site through kitshn-cms: collection `cms` (atomic manifest + immutable section rows), photos in uploads.
+// Static Astro site on place-edge (Cloudflare R2 + SiteDO SQLite for authoritative CMS content, drafts, and inquiries).
+// Anonymous visitors hold `view` through the Public apps Room: they read the site, view public `?draft=<slug>`
+// previews, and submit contact or tour/jewelry inquiries. Only signed-in Members with `control` can write `cms`,
+// `cms_drafts`, `cms_submissions`, or manage `inquiries` and uploaded photos.
 // Missed addresses serve 404.html, which also renders tours added in the CMS at /tours/<slug>/.
 export default defineApp(({ zones }) =>
   site({
@@ -24,6 +24,14 @@ export default defineApp(({ zones }) =>
     collections: {
       cms: {
         rules: { read: "view", create: "control", update: "control", delete: "control" },
+      },
+      cms_drafts: {
+        rules: { read: "view", create: "control", update: "control", delete: "control" },
+        indexes: ["id"],
+      },
+      cms_submissions: {
+        rules: { read: "control", create: "control", update: "control", delete: "control" },
+        indexes: ["draftId"],
       },
       inquiries: {
         shape: {
