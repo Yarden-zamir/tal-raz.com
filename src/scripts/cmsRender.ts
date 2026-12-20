@@ -132,9 +132,22 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
     figure.setAttribute("aria-label", `${i + 1} מתוך ${photos.length}`);
     const img = figure.querySelector("img");
     setImage(img, photo);
-    if (img && i === 0) {
-      img.setAttribute("loading", "eager");
-      img.setAttribute("fetchpriority", "high");
+    if (img) {
+      if (i === 0) {
+        img.removeAttribute("data-src");
+        img.setAttribute("loading", "eager");
+        img.setAttribute("fetchpriority", "high");
+        img.setAttribute("decoding", "sync");
+      } else {
+        const src = img.getAttribute("src");
+        if (src) {
+          img.setAttribute("data-src", src);
+          img.removeAttribute("src");
+        }
+        img.setAttribute("loading", "lazy");
+        img.removeAttribute("fetchpriority");
+        img.setAttribute("decoding", "async");
+      }
     }
     return figure;
   });

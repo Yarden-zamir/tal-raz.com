@@ -26,7 +26,8 @@ const { slides, cmsRef } = Astro.props;
           data-slide
         >
           <img
-            src={slide.src}
+            src={i === 0 ? slide.src : undefined}
+            data-src={i > 0 ? slide.src : undefined}
             width={slide.width ?? undefined}
             height={slide.height ?? undefined}
             alt={slide.alt ?? ""}

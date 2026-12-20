@@ -4,19 +4,32 @@ import BookingCta from "../components/BookingCta.astro";
 import { pages, site } from "../lib/data";
 
 const { about } = pages;
+const { brand, sidebar } = site;
+const portrait = sidebar.portrait;
 ---
 
 <BaseLayout title={about.title} description="טל רז — מורת דרך, צורפת ומוזאולוגית מקציר שבואדי עארה, מובילה מאז 2006 תיירות חברתית ושיתופית באזור.">
   <article class="paper p-5 sm:p-8">
     <div class="flex flex-col gap-5 sm:flex-row-reverse sm:items-start sm:justify-between">
-      <img
-        src={site.sidebar.portrait.src}
-        width={site.sidebar.portrait.width ?? undefined}
-        height={site.sidebar.portrait.height ?? undefined}
-        alt={site.sidebar.portrait.alt ?? ""}
-        class="tilt-hover h-auto w-[140px] self-center sm:w-[150px] sm:self-start"
-        data-cms-image="site:sidebar.portrait"
-      />
+      <figure class="tilt-hover inline-block w-[152px] shrink-0 self-center rounded-sm bg-white p-2 pb-2.5 shadow-[0_6px_18px_rgba(45,35,20,0.16)] ring-1 ring-black/8 sm:w-[164px] sm:self-start">
+        <div class="overflow-hidden rounded-[2px] bg-parchment-light">
+          <img
+            src={portrait.src || "/images/tal-portrait.webp"}
+            width={portrait.width ?? 400}
+            height={portrait.height ?? 500}
+            alt={portrait.alt ?? ""}
+            loading="lazy"
+            class="aspect-[4/5] w-full object-cover object-[50%_18%]"
+            data-cms-image="site:sidebar.portrait"
+          />
+        </div>
+        <figcaption
+          class="mt-2 text-center font-display text-[1.15rem] leading-none font-bold text-purple"
+          data-cms-text="site:brand.shortName"
+        >
+          {brand.shortName}
+        </figcaption>
+      </figure>
       <header class="min-w-0">
         <p class="eyebrow" data-cms-text="site:brand.name">{site.brand.name}</p>
         <h1 class="page-title mt-1" data-cms-text="pages:about.title">{about.title}</h1>
