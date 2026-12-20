@@ -131,22 +131,22 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
     figure.classList.toggle("is-active", i === 0);
     figure.setAttribute("aria-label", `${i + 1} מתוך ${photos.length}`);
     const img = figure.querySelector("img");
-    setImage(img, photo);
     if (img) {
+      // Hidden slides keep their URL in data-src (the slideshow promotes it on advance), so a re-render never fetches them.
       if (i === 0) {
         img.removeAttribute("data-src");
         img.setAttribute("loading", "eager");
         img.setAttribute("fetchpriority", "high");
         img.setAttribute("decoding", "sync");
+        setImage(img, photo);
       } else {
-        const src = img.getAttribute("src");
-        if (src) {
-          img.setAttribute("data-src", src);
-          img.removeAttribute("src");
-        }
         img.setAttribute("loading", "lazy");
         img.removeAttribute("fetchpriority");
         img.setAttribute("decoding", "async");
+        setImage(img, { ...photo, src: "" });
+        const src = safeSrc(photo.src);
+        if (src) img.setAttribute("data-src", src);
+        else img.removeAttribute("data-src");
       }
     }
     return figure;

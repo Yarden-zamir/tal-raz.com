@@ -3,6 +3,7 @@
  * receiver, and (for owners on the live host, or draft/preview sessions) the lazily loaded inline editor and toolbar.
  */
 import "kitshn-cms/widgets.css";
+import studioCssUrl from "kitshn-cms/styles.css?url";
 import { getMe } from "kitshn-cms/client";
 import { getActiveDraftId } from "kitshn-cms/drafts";
 import type { EditorConfig } from "kitshn-cms/editor";
@@ -52,24 +53,24 @@ function renderPublicAdminLink(): void {
 
 let editorStylesPromise: Promise<void> | null = null;
 
+/**
+ * Attaches the Studio stylesheet only when the editor loads. A static `?url` import yields just the hashed URL, so
+ * public pages ship none of the Studio CSS. Resolves on load, error or a short timeout so a stalled stylesheet never
+ * blocks the editor.
+ */
 function loadEditorStyles(): Promise<void> {
-  if (!editorStylesPromise) {
-    editorStylesPromise = import("kitshn-cms/styles.css?url")
-      .then(({ default: href }) => {
-        if (document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`)) return;
-        return new Promise<void>((resolve) => {
-          const link = document.createElement("link");
-          link.rel = "stylesheet";
-          link.href = href;
-          link.onload = () => resolve();
-          link.onerror = () => resolve();
-          document.head.appendChild(link);
-        });
-      })
-      .catch(() => {
-        editorStylesPromise = null;
-      });
-  }
+  editorStylesPromise ??= new Promise<void>((resolve) => {
+    if (document.querySelector("link[data-kcms-studio-css]")) return resolve();
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = studioCssUrl;
+    link.dataset.kcmsStudioCss = "";
+    const done = () => resolve();
+    link.addEventListener("load", done, { once: true });
+    link.addEventListener("error", done, { once: true });
+    setTimeout(done, 4000);
+    document.head.appendChild(link);
+  });
   return editorStylesPromise;
 }
 
