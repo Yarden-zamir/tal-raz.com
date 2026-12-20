@@ -5,7 +5,9 @@ import { cmsBuildMeta, site } from "../lib/data";
 /**
  * /sw.js: a scoped service worker for faster repeat navigation.
  *
- * - `/_astro/*` (hashed build assets) and `/images/*` are cache-first in the long-lived `tal-assets-v1` cache.
+ * - `/_astro/*` (hashed build assets) and `/images/*` are cache-first in the long-lived `tal-assets-v2` cache.
+ *   `activate` deletes every older `tal-assets-*` cache, so a bumped name evicts replaced images (for example the old
+ *   portrait and backdrop) for returning visitors.
  * - Public HTML navigations without query strings are stale-while-revalidate in `tal-pages-<VERSION>`. VERSION is
  *   derived deterministically from the git commit SHA and the build-time CMS manifest revision, so the browser
  *   installs the new worker on code or content rebuilds and `activate` deletes older page caches. Responses with
@@ -50,7 +52,7 @@ function worker(version: string, precache: readonly string[]): string {
   return `/* tal-raz.com service worker ${version} */
 "use strict";
 const PAGES = "tal-pages-${version}";
-const ASSETS = "tal-assets-v1";
+const ASSETS = "tal-assets-v2";
 const PRECACHE = ${JSON.stringify(precache)};
 const MAX_ASSETS = 400;
 
@@ -62,7 +64,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
-      await Promise.all(names.filter((name) => name.startsWith("tal-pages-") && name !== PAGES).map((name) => caches.delete(name)));
+      const stale = names.filter(
+        (name) => (name.startsWith("tal-pages-") && name !== PAGES) || (name.startsWith("tal-assets-") && name !== ASSETS),
+      );
+      await Promise.all(stale.map((name) => caches.delete(name)));
       await self.clients.claim();
     })(),
   );

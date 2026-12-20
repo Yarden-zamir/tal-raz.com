@@ -7,6 +7,7 @@
 @source "../components/Icon.astro";
 @source "../pages";
 @source "../scripts/contactForm.ts";
+@source "../scripts/cmsBoot.ts";
 
 @theme {
   --color-whatsapp: #25d366;

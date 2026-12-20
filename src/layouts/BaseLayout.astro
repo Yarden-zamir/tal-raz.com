@@ -23,11 +23,7 @@ const { brand, contact } = site;
 const safeBackdrop = safeSrc(brand.backdrop?.src);
 const safePreloadImage = safeSrc(preloadImage);
 const builtManifestJson =
-  !cmsBuildMeta.isPreview &&
-  cmsBuildMeta.manifest?.sections &&
-  Object.keys(cmsBuildMeta.manifest.sections).length > 0
-    ? JSON.stringify(cmsBuildMeta.manifest)
-    : null;
+  !cmsBuildMeta.isPreview && cmsBuildMeta.builtManifest ? JSON.stringify(cmsBuildMeta.builtManifest) : null;
 const fontsHref =
   "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap";
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
@@ -96,7 +92,7 @@ const jsonLd = {
     <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
     {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body data-page-title={title ?? ""} data-home={title ? undefined : ""}>
     <div
