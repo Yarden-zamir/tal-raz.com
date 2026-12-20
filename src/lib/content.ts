@@ -2,6 +2,17 @@
  * Content types and pure helpers shared by the Astro pages (build time) and the CMS renderers (browser). Nothing here
  * imports the build-time SiteDO loader (`data.ts`), so the browser applies the same rules to live and draft edits.
  */
+import { sanitizeUrl } from "kitshn-cms/hydrate";
+
+/** Safe URL for an `<a href>` (including `mailto:` and `tel:`), falling back when missing or unsafe. */
+export function safeHref(raw: unknown, fallback = "#"): string {
+  return sanitizeUrl(raw, { allowMailTel: true }) ?? fallback;
+}
+
+/** Safe URL for `<img src>` or CSS `url(...)` (never `javascript:`, `data:`, `mailto:`, or `tel:`), or null. */
+export function safeSrc(raw: unknown): string | null {
+  return sanitizeUrl(raw);
+}
 
 export interface ImageAsset {
   src: string;
@@ -376,7 +387,7 @@ export function consultingProjectsOf(
   }));
 }
 
-export const tourHref = (slug: string): string => `/tours/${slug}/`;
+export const tourHref = (slug: string): string => safeHref(`/tours/${encodeURIComponent(String(slug ?? "").trim())}/`, "/");
 
 /** The parent of a walking-level page, and the tour every walking level belongs to. */
 export const NATURE_SLUG = "nature-and-encounters";
@@ -450,27 +461,35 @@ export function phoneToTelHref(display: string | undefined, fallback?: string): 
   const raw = (display ?? "").trim();
   if (!raw) return "";
   const cleaned = raw.replace(/[^\d+]/g, "");
-  if (!/\d/.test(cleaned)) return fallback ?? "";
-  if (cleaned.startsWith("+")) return `tel:${cleaned}`;
-  if (cleaned.startsWith("0") && cleaned.length >= 9 && cleaned.length <= 10) return `tel:+972${cleaned.slice(1)}`;
-  return `tel:${cleaned}`;
+  if (!/\d/.test(cleaned)) return sanitizeUrl(fallback, { allowMailTel: true }) ?? "";
+  let candidate: string;
+  if (cleaned.startsWith("+")) candidate = `tel:${cleaned}`;
+  else if (cleaned.startsWith("0") && cleaned.length >= 9 && cleaned.length <= 10) candidate = `tel:+972${cleaned.slice(1)}`;
+  else candidate = `tel:${cleaned}`;
+  return sanitizeUrl(candidate, { allowMailTel: true }) ?? "";
 }
 
 /** Derives a `mailto:` href from an email address so display text and href never drift apart. */
 export function emailToMailtoHref(email: string | undefined, fallback?: string): string {
   const addr = (email ?? "").trim();
-  return addr ? `mailto:${addr}` : (fallback ?? "");
+  if (addr) {
+    if (/[\s<>]/.test(addr) || !addr.includes("@")) return "";
+    return sanitizeUrl(`mailto:${addr}`, { allowMailTel: true }) ?? "";
+  }
+  return sanitizeUrl(fallback, { allowMailTel: true }) ?? "";
 }
 
 /** `/contact/?topic=…` for one subject, so the form opens with that subject selected. */
 export function contactHref(topic: string): string {
-  return `/contact/?topic=${encodeURIComponent(topic)}`;
+  return safeHref(`/contact/?topic=${encodeURIComponent(topic)}`, "/contact/");
 }
 
 /** A WhatsApp chat link (`base` from the site contact details) that starts with `text`. */
 export function whatsappLink(base: string, text?: string): string {
-  if (!text) return base;
-  return `${base}${base.includes("?") ? "&" : "?"}text=${encodeURIComponent(text)}`;
+  const safeBase = sanitizeUrl(base, { allowMailTel: true });
+  if (!safeBase) return "#";
+  if (!text) return safeBase;
+  return sanitizeUrl(`${safeBase}${safeBase.includes("?") ? "&" : "?"}text=${encodeURIComponent(text)}`, { allowMailTel: true }) ?? "#";
 }
 
 /** "מס׳ 085" for a catalogue number, "סימוכין DSCF0005" for a camera file name, "" without a caption. */

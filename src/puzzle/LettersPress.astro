@@ -3,13 +3,14 @@
 import Icon from "../components/Icon.astro";
 import YouTube from "./YouTube.astro";
 import { contact, press, recommendations } from "./shared";
+import { safeHref } from "../lib/content";
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
-const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
+const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "" };
 ---
 
 <section id="letters" class:list={["border-y border-l-ink/8 bg-l-card py-20", className]} aria-labelledby="home-letters-heading">
@@ -96,7 +97,7 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
       </h2>
     </div>
     <a
-      href={contact.youtubeHref}
+      href={safeHref(contact.youtubeHref)}
       data-cms-href="site:contact.youtubeHref"
       target="_blank"
       rel="noopener"
@@ -116,7 +117,7 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
       {
         press.articles.map((article) => (
           <li>
-            <a href={article.href} target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5">
+            <a href={safeHref(article.href)} target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5">
               <span>
                 <span class="block text-xs font-semibold tracking-[0.2em] text-l-leaf">
                   <span>{article.outlet}</span> · <span>{article.date || "פרופיל"}</span>

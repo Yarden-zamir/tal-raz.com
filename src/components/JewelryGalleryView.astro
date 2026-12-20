@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PhotoGallery from "./PhotoGallery.astro";
 import Icon from "./Icon.astro";
-import { jewelry, jewelryShippingNote, whatsappProps, type JewelryGallery } from "../lib/data";
+import { jewelry, jewelryShippingNote, safeHref, whatsappProps, type JewelryGallery } from "../lib/data";
 
 interface Props {
   slug: "rings" | "earrings" | "pendants";
@@ -59,7 +59,7 @@ const shippingNote = jewelryShippingNote(jewelry);
     >
       {
         siblings.map((category) => (
-          <a href={category.href} class="chip">
+          <a href={safeHref(category.href, "/")} class="chip">
             {category.title}
           </a>
         ))

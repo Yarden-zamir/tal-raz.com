@@ -3,8 +3,9 @@ import PuzzleLayout from "../layouts/PuzzleLayout.astro";
 import Icon from "../components/Icon.astro";
 import YouTube from "../puzzle/YouTube.astro";
 import { contact, press } from "../puzzle/shared";
+import { safeHref } from "../lib/content";
 
-const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
+const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "" };
 ---
 
 <PuzzleLayout
@@ -20,7 +21,7 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
         </h1>
       </div>
       <a
-        href={contact.youtubeHref}
+        href={safeHref(contact.youtubeHref)}
         data-cms-href="site:contact.youtubeHref"
         target="_blank"
         rel="noopener"
@@ -41,7 +42,7 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
         {
           press.articles.map((article) => (
             <li>
-              <a href={article.href} target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5">
+              <a href={safeHref(article.href)} target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5">
                 <span>
                   <span class="block text-xs font-semibold tracking-[0.2em] text-l-leaf">
                     <span>{article.outlet}</span> · <span>{article.date || "פרופיל"}</span>

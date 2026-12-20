@@ -5,7 +5,7 @@ import Icon from "../../components/Icon.astro";
 import TalProfile from "../../puzzle/TalProfile.astro";
 import { contact, contactHref, home, mapImage, ourHome, photoAlt } from "../../puzzle/shared";
 import { waHouseProps, worlds } from "../../puzzle/worlds";
-import { DEFAULT_HOUSE_PAGE, houseChaptersOf, pages, phoneToTelHref } from "../../lib/data";
+import { DEFAULT_HOUSE_PAGE, houseChaptersOf, pages, phoneToTelHref, safeHref, safeSrc } from "../../lib/data";
 
 const world = worlds.find((candidate) => candidate.id === "house");
 const house = {
@@ -192,7 +192,7 @@ const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
           ourHome.links.map((link) => (
             <li>
               <a
-                href={link.href}
+                href={safeHref(link.href)}
                 target="_blank"
                 rel="noopener"
                 class="group flex h-full items-center justify-between gap-4 rounded-[1.5rem] border border-l-ink/10 bg-l-card p-5 transition-shadow hover:shadow-lg"
@@ -297,7 +297,7 @@ const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
             {home.locationLine}
           </p>
           <a
-            href={contact.mapsHref}
+            href={safeHref(contact.mapsHref)}
             data-cms-href="site:contact.mapsHref"
             target="_blank"
             rel="noopener"
@@ -308,7 +308,7 @@ const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
           </a>
         </div>
         <a
-          href={mapImage.src}
+          href={safeSrc(mapImage.src) ?? "#"}
           class="zoomable block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
           data-lightbox-item
           data-caption={home.locationLine || contact.location}
@@ -316,7 +316,7 @@ const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
           data-cms-image="pages:home.mapImage"
         >
           <img
-            src={mapImage.src}
+            src={safeSrc(mapImage.src) ?? undefined}
             width={mapImage.width ?? undefined}
             height={mapImage.height ?? undefined}
             alt={mapImage.alt ?? ""}

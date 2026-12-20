@@ -47,7 +47,8 @@ const jewelryGallery = (
       key: "photos",
       type: "gallery",
       label: "תמונות",
-      help: "בשדה הכיתוב רושמים את המספר הסידורי של התכשיט (למשל 085). הוא מופיע על התמונה ובקישורי ההזמנה.",
+      captionLabel: "מספר סידורי",
+      help: "בשדה המספר הסידורי רושמים את קוד התכשיט (למשל 085). הוא מופיע על התמונה ובקישורי ההזמנה.",
     },
   ],
 });
@@ -80,7 +81,7 @@ export const sections: SectionSchema[] = [
         defaultItem: { label: "", href: "/" },
         fields: [
           { key: "label", type: "text", label: "טקסט", required: true },
-          { key: "href", type: "url", label: "כתובת", help: "למשל /about/ או /jewelry/", ...ltr },
+          { key: "href", type: "url", label: "כתובת", placeholder: "/about/", help: "כתובת פנימית באתר או קישור מלא.", ...ltr },
         ],
       },
       {
@@ -133,7 +134,7 @@ export const sections: SectionSchema[] = [
             fields: [
               { key: "image", type: "image", label: "תמונה" },
               { key: "label", type: "text", label: "כיתוב" },
-              { key: "href", type: "url", label: "קישור", help: "למשל /tours/art-tours/", ...ltr },
+              { key: "href", type: "url", label: "קישור", placeholder: "/tours/art-tours/", help: "כתובת העמוד שאליו התמונה מפנה.", ...ltr },
             ],
           },
           { key: "introTitle", type: "text", label: "כותרת הפתק" },
@@ -421,7 +422,7 @@ export const sections: SectionSchema[] = [
   {
     id: "tours",
     label: "טיולים",
-    description: "כל הטיולים, הטקסטים והתמונות. טיול חדש מקבל עמוד בכתובת /tours/<מזהה>/.",
+    description: "כל הטיולים, הטקסטים והתמונות. לכל טיול נוצר עמוד עצמאי באתר לפי המזהה שלו.",
     page: "/tours/nature-and-encounters/",
     fields: [
       {
@@ -450,7 +451,9 @@ export const sections: SectionSchema[] = [
             key: "slug",
             type: "text",
             label: "מזהה לכתובת",
-            help: "אותיות לועזיות קטנות, ספרות ומקפים. משנים אותו רק בטיול חדש: קישורים קיימים מפנים אליו.",
+            pattern: "^[a-z0-9][a-z0-9-]*$",
+            placeholder: "art-tours",
+            help: "אותיות אנגליות קטנות, ספרות ומקפים בלבד. משנים אותו רק בטיול חדש, כי קישורים קיימים מפנים אליו.",
             required: true,
             ...ltr,
           },
@@ -480,7 +483,7 @@ export const sections: SectionSchema[] = [
             key: "paragraphs",
             type: "paragraphs",
             label: "טקסט",
-            help: "שורה שמתחילה ב-* היא פריט ברשימה. שורה קצרה שמסתיימת בנקודתיים היא כותרת משנה.",
+            help: "שורה שמתחילה בכוכבית (*) הופכת לפריט ברשימה. שורה קצרה שמסתיימת בנקודתיים היא כותרת משנה.",
           },
           { key: "photos", type: "gallery", label: "תמונות מהטיול" },
         ],
@@ -500,7 +503,8 @@ export const sections: SectionSchema[] = [
         key: "shippingNote",
         type: "text",
         label: "הערת משלוח",
-        help: "מופיעה בראש גלריות התכשיטים. אם ריק — מוצג שלב המשלוח מתוך „שלבי ההזמנה“.",
+        placeholder: 'למשלוח בדואר יש להוסיף 15 ש"ח למחירו של התכשיט.',
+        help: "מופיעה בראש גלריות התכשיטים. אם ריק, מוצגת הערת ברירת המחדל מתוך שלבי ההזמנה.",
       },
       {
         key: "categories",
@@ -519,7 +523,16 @@ export const sections: SectionSchema[] = [
           count: 0,
         }),
         fields: [
-          { key: "slug", type: "text", label: "מזהה", help: "rings, earrings, pendants או מזהה ייחודי", required: true, ...ltr },
+          {
+            key: "slug",
+            type: "text",
+            label: "מזהה",
+            pattern: "^[a-z0-9][a-z0-9-]*$",
+            placeholder: "rings",
+            help: "אותיות אנגליות קטנות, ספרות ומקפים בלבד (למשל rings, earrings, pendants).",
+            required: true,
+            ...ltr,
+          },
           { key: "title", type: "text", label: "שם", required: true },
           { key: "subtitle", type: "text", label: "תיאור" },
           { key: "href", type: "url", label: "קישור", ...ltr },
@@ -578,6 +591,15 @@ export function isPreviewMode(): boolean {
   return false;
 }
 
+const trustedPreviewOrigins: readonly string[] = import.meta.env.DEV
+  ? [
+      "https://tal-raz.com",
+      "https://tal-raz.yarden-zamir.com",
+      "http://127.0.0.1:4321",
+      "http://localhost:4321",
+    ]
+  : ["https://tal-raz.com", "https://tal-raz.yarden-zamir.com"];
+
 /** The configuration shared by every page and the Studio. `onHydrate` and the renderers are added in the browser. */
 export const cmsConfig = {
   siteName: "טל רז — תכשיט של טיול",
@@ -595,12 +617,19 @@ export const cmsConfig = {
     param: "draft",
     schemaVersion: 1,
   },
-  trustedPreviewOrigins: [
-    "https://tal-raz.com",
-    "https://tal-raz.yarden-zamir.com",
-    "http://127.0.0.1:4321",
-    "http://localhost:4321",
+  trustedPreviewOrigins,
+  previewPages: [
+    { label: "דף הבית", path: "/" },
+    { label: "טיולים", path: "/tours/" },
+    { label: "הבית על הוואדי", path: "/house/" },
+    { label: "ייעוץ תיירות", path: "/consulting/" },
+    { label: "צורפות", path: "/jewelry/" },
+    { label: "מי אני", path: "/about/" },
+    { label: "המלצות", path: "/recommendations/" },
+    { label: "כתבות וסרטים", path: "/press/" },
+    { label: "צור קשר", path: "/contact/" },
   ],
+  /** Always points preview hosts (including *.yarden-zamir.com PR previews) back to the live production Studio. */
   productionAdminUrl: "https://tal-raz.com/admin/",
   previewMode: isPreviewMode(),
   live: false,

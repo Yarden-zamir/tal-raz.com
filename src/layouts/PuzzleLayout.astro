@@ -9,7 +9,7 @@ import Icon from "../components/Icon.astro";
 import TalProfile from "../puzzle/TalProfile.astro";
 import { brand, contact, hasLandline, waBookingProps } from "../puzzle/shared";
 import { worldNav, worldOfPath, worlds } from "../puzzle/worlds";
-import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref } from "../lib/data";
+import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref, safeHref, safeSrc } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
 
 const { title, description, image, preloadImage, noindex: explicitNoindex = false } = Astro.props;
 const noindex = explicitNoindex || cmsBuildMeta.isPreview;
+const safePreloadImage = safeSrc(preloadImage);
 const current = worldOfPath(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
@@ -59,6 +60,18 @@ const bodyClass =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style is:inline>
+      html[data-draft-veil] { background-color: #faf7f2; }
+      html[data-draft-veil] body { opacity: 0; visibility: hidden; }
+    </style>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("draft")) {
+        document.documentElement.dataset.draftVeil = "";
+        setTimeout(function () {
+          delete document.documentElement.dataset.draftVeil;
+        }, 2500);
+      }
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -76,7 +89,7 @@ const bodyClass =
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontHref} />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
@@ -106,7 +119,7 @@ const bodyClass =
               worldNav.map((item) => (
                 <li>
                   <a
-                    href={item.href}
+                    href={safeHref(item.href)}
                     data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
                     data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
                     aria-current={item.id === current ? "page" : undefined}
@@ -145,7 +158,7 @@ const bodyClass =
             worldNav.map((item) => (
               <li class="shrink-0">
                 <a
-                  href={item.href}
+                  href={safeHref(item.href)}
                   data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
                   data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
                   aria-current={item.id === current ? "page" : undefined}
@@ -186,18 +199,18 @@ const bodyClass =
               return (
                 <li>
                   <a
-                    href={item.href}
-                    data-cms-href={world ? `worlds:items[id=${world.id}].href` : undefined}
+                    href={safeHref(item.href)}
+                    data-world-drawer-href={world ? world.id : undefined}
                     class="flex items-baseline gap-3 py-1.5 text-l-ink hover:text-l-accent"
                   >
                     {world && (
-                      <span class="text-sm font-semibold text-l-gold" data-cms-text={`worlds:items[id=${world.id}].number`}>
+                      <span class="text-sm font-semibold text-l-gold" data-world-drawer-num={world.id}>
                         {world.number}
                       </span>
                     )}
                     <span
                       class="l-display text-[2rem] leading-tight"
-                      data-cms-text={world ? `worlds:items[id=${world.id}].title` : undefined}
+                      data-world-drawer-title={world ? world.id : undefined}
                     >
                       {item.label}
                     </span>
@@ -237,7 +250,7 @@ const bodyClass =
             {
               worlds.map((world) => (
                 <li>
-                  <a href={world.href} data-cms-href={`worlds:items[id=${world.id}].href`} class="hover:text-l-accent">
+                  <a href={safeHref(world.href)} data-cms-href={`worlds:items[id=${world.id}].href`} class="hover:text-l-accent">
                     <span class="text-sm text-l-gold" data-cms-text={`worlds:items[id=${world.id}].number`}>{world.number}</span>{" "}
                     <span data-cms-text={`worlds:items[id=${world.id}].title`}>{world.title}</span>
                   </a>
@@ -284,7 +297,7 @@ const bodyClass =
             </li>
             <li>
               <a
-                href={contact.youtubeHref}
+                href={safeHref(contact.youtubeHref)}
                 data-cms-href="site:contact.youtubeHref"
                 target="_blank"
                 rel="noopener"
@@ -315,7 +328,7 @@ const bodyClass =
           </a>
         </p>
         <span class="hidden text-l-ink/30 sm:inline" aria-hidden="true" data-cms-auth-separator hidden>·</span>
-        <span class="text-sm text-l-muted" data-cms-auth-slot></span>
+        <span class="inline-flex items-center text-sm text-l-ink/85" data-cms-auth-slot></span>
       </div>
     </footer>
 

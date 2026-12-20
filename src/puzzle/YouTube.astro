@@ -2,7 +2,7 @@
 /** A YouTube facade (kitshn-cms initYouTubeFacades): normalizes full URLs/IDs and falls back to YouTube thumbnails. */
 import { parseYouTubeId, youTubeThumbnailUrl } from "kitshn-cms/widgets";
 import Icon from "../components/Icon.astro";
-import type { PressVideo } from "../lib/content";
+import { safeSrc, type PressVideo } from "../lib/content";
 
 interface Props {
   video: PressVideo;
@@ -11,8 +11,8 @@ interface Props {
 }
 
 const { video, class: className, playClass = "bg-black/70 text-white" } = Astro.props;
-const ytId = parseYouTubeId(video.id) ?? video.id;
-const thumb = video.thumbnail?.trim() || (ytId ? youTubeThumbnailUrl(ytId) : "data:,");
+const ytId = parseYouTubeId(video.id) ?? "";
+const thumb = safeSrc(video.thumbnail) || (ytId ? youTubeThumbnailUrl(ytId) : undefined);
 ---
 
 <a

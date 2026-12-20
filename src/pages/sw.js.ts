@@ -8,10 +8,11 @@ import { cmsBuildMeta, site } from "../lib/data";
  * - `/_astro/*` (hashed build assets) and `/images/*` are cache-first in the long-lived `tal-assets-v1` cache.
  * - Public HTML navigations without query strings are stale-while-revalidate in `tal-pages-<VERSION>`. VERSION is
  *   derived deterministically from the git commit SHA and the build-time CMS manifest revision, so the browser
- *   installs the new worker on code or content rebuilds and `activate` deletes older page caches.
+ *   installs the new worker on code or content rebuilds and `activate` deletes older page caches. Responses with
+ *   `Cache-Control: no-store|private` or `Vary: *` are never stored, and 404/410 responses evict stale entries.
  * - Everything else goes straight to the network without `respondWith`: non-GET, cross-origin, any URL with a query
  *   string (`?draft=…`, `?topic=…`), Range and event-stream requests, `/_kitshn/*` (sign-in, Active Site API, live
- *   updates), `/admin` and `/admin/*`, and `/sw.js` itself.
+ *   updates), `/admin` and `/admin/*`, `/cdn-cgi/*`, and `/sw.js` itself.
  */
 
 function gitCommitSha(): string {
@@ -67,9 +68,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** True for a response worth keeping: a complete, same-origin, non-redirected success. */
-function cacheable(response) {
-  return Boolean(response) && response.ok && response.type === "basic" && !response.redirected && response.status === 200;
+/** True for a response worth keeping: a complete, same-origin, non-redirected 200 without no-store/private/Vary:*. */
+function storable(response) {
+  if (!response || !response.ok || response.type !== "basic" || response.redirected || response.status !== 200) return false;
+  const cacheControl = response.headers.get("cache-control") || "";
+  if (/no-store|private/i.test(cacheControl)) return false;
+  if (response.headers.get("vary") === "*") return false;
+  return true;
 }
 
 function bypass(request, url) {
@@ -82,6 +87,7 @@ function bypass(request, url) {
   if (path === "/sw.js") return true;
   if (path === "/_kitshn" || path.startsWith("/_kitshn/")) return true;
   if (path === "/admin" || path.startsWith("/admin/")) return true;
+  if (path === "/cdn-cgi" || path.startsWith("/cdn-cgi/")) return true;
   return false;
 }
 
@@ -106,9 +112,9 @@ async function assetFirst(request, event) {
   const hit = await cache.match(request);
   if (hit) return hit;
   const response = await fetch(request);
-  if (cacheable(response)) {
+  if (storable(response)) {
     const copy = response.clone();
-    event.waitUntil(cache.put(request, copy).then(() => trim(cache)));
+    event.waitUntil(cache.put(request, copy).then(() => trim(cache)).catch(() => undefined));
   }
   return response;
 }
@@ -118,7 +124,8 @@ async function pageSwr(request, url, event) {
   const key = url.origin + url.pathname;
   const hit = await cache.match(key);
   const network = fetch(request).then(async (response) => {
-    if (cacheable(response)) await cache.put(key, response.clone());
+    if (storable(response)) await cache.put(key, response.clone()).catch(() => undefined);
+    else if (response.status === 404 || response.status === 410) await cache.delete(key).catch(() => false);
     return response;
   });
   if (hit) {
@@ -138,7 +145,7 @@ async function precache() {
     if (await cache.match(url)) continue;
     try {
       const response = await fetch(url, { credentials: "same-origin" });
-      if (cacheable(response)) await cache.put(url, response);
+      if (storable(response)) await cache.put(url, response);
     } catch {
       // Offline or rate limited: the next visit tries again.
     }

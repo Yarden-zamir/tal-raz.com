@@ -5,6 +5,7 @@
  * `worlds:items[id=...]` for Studio and cross-origin inline editing.
  */
 import Icon from "../components/Icon.astro";
+import { safeHref, safeSrc } from "../lib/content";
 import { boardAspect, boardPiece, stackPiece } from "./puzzle";
 import { worlds } from "./worlds";
 
@@ -61,7 +62,7 @@ const vars = (p: (typeof pieces)[number]) =>
         return (
           <li class="pz-piece" style={vars(p)} data-quadrant={p.world.quadrant}>
             <a
-              href={p.world.href}
+              href={safeHref(p.world.href)}
               data-cms-href={`${ref}.href`}
               data-world-link={p.world.id}
               class="pz-link"
@@ -69,7 +70,7 @@ const vars = (p: (typeof pieces)[number]) =>
             >
               <span class="pz-shape">
                 <img
-                  src={p.world.photo.src}
+                  src={safeSrc(p.world.photo.src) ?? undefined}
                   width={p.world.photo.width ?? undefined}
                   height={p.world.photo.height ?? undefined}
                   alt=""
