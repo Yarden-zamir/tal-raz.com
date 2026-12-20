@@ -3,7 +3,7 @@ import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { site, pages } from "../lib/data";
+import { cmsBuildMeta, site, pages } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -17,7 +17,8 @@ interface Props {
   preloadImage?: string | undefined;
 }
 
-const { title, description, activeTour, image, noindex = false, preloadImage } = Astro.props;
+const { title, description, activeTour, image, noindex: explicitNoindex = false, preloadImage } = Astro.props;
+const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const { brand, contact } = site;
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
