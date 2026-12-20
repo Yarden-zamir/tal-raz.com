@@ -1,15 +1,35 @@
 ---
-/** World 01 — תכשיט של טיול: all tours with topic filters, walking levels, and map. */
+/** World 01 — תכשיט של טיול: all tours with topic filters, walking levels, and map, 100% CMS-wired. */
 import PuzzleLayout from "../../layouts/PuzzleLayout.astro";
 import Icon from "../../components/Icon.astro";
 import TalProfile from "../../puzzle/TalProfile.astro";
 import TourCard from "../../puzzle/TourCard.astro";
 import WalkingLevels from "../../puzzle/WalkingLevels.astro";
-import { contact, home, mainTourCards, mapImage, tourCategories, tourPhotoTotal, waBookingProps } from "../../puzzle/shared";
+import {
+  contact,
+  home,
+  mainTourCards,
+  mapImage,
+  tourCategories,
+  tourPhotoTotal,
+  waBookingProps,
+  type TourCard as Card,
+} from "../../puzzle/shared";
 import { worlds } from "../../puzzle/worlds";
 
 const world = worlds.find((candidate) => candidate.id === "tours");
 const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encounters") ?? mainTourCards[0];
+const emptyCard: Card = {
+  tour: { slug: "", title: "", inSidebar: true, isWalkingLevel: false, paragraphs: [], photos: [] },
+  cover: { src: "data:,", alt: "" },
+  coverAlt: "",
+  tagline: "",
+  excerpt: "",
+  theme: "",
+  categories: [],
+  photoCount: 0,
+  borrowed: false,
+};
 ---
 
 <PuzzleLayout
@@ -26,6 +46,7 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
           width={world.photo.width ?? undefined}
           height={world.photo.height ?? undefined}
           alt=""
+          data-cms-image="worlds:items[id=tours].photo"
           class="absolute inset-0 -z-10 size-full object-cover object-[50%_55%]"
           loading="eager"
           fetchpriority="high"
@@ -37,12 +58,17 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
       <nav class="text-sm text-white/80" aria-label="פירורי לחם">
         <a href="/" class="hover:text-white">דף הבית</a>
         <span aria-hidden="true"> / </span>
-        <span>עולם 01</span>
+        <span>עולם <span data-cms-text="worlds:items[id=tours].number">{world?.number ?? "01"}</span></span>
       </nav>
-      <p class="mt-4 text-sm font-semibold tracking-[0.25em] text-l-gold">01 · {world?.meta}</p>
-      <h1 class="l-display mt-2 text-[3rem] leading-[1.02] sm:text-[4.6rem]">{world?.title}</h1>
-      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">
-        {world?.subtitle}. {home.introParagraphs[2]}
+      <p class="mt-4 text-sm font-semibold tracking-[0.25em] text-l-gold">
+        <span data-cms-text="worlds:items[id=tours].number">{world?.number ?? "01"}</span> ·{" "}
+        <span data-cms-text="worlds:items[id=tours].meta" data-world-meta="tours">{world?.meta}</span>
+      </p>
+      <h1 class="l-display mt-2 text-[3rem] leading-[1.02] sm:text-[4.6rem]" data-cms-text="worlds:items[id=tours].title">
+        {world?.title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl" data-cms-text="worlds:items[id=tours].subtitle">
+        {world?.subtitle}
       </p>
     </div>
   </section>
@@ -55,7 +81,7 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
         {home.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
       </div>
       <p class="mt-3 text-sm font-semibold text-l-leaf">
-        {mainTourCards.length} טיולים · {tourPhotoTotal} תמונות מהשטח
+        <span data-stat="tours">{mainTourCards.length}</span> טיולים · <span data-stat="tour-photos">{tourPhotoTotal}</span> תמונות מהשטח
       </p>
 
       <section class="mt-10" data-filter-scope aria-labelledby="all-tours-heading">
@@ -76,7 +102,12 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
             }
           </div>
         </div>
-        <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2" role="list">
+        <ul
+          class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2"
+          role="list"
+          data-cms-list="tours:items"
+          data-cms-renderer="puzzleAllTours"
+        >
           {
             mainTourCards.map((card) => (
               <li
@@ -92,6 +123,16 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
               </li>
             ))
           }
+          <template data-tpl="lead">
+            <li data-filter-item class="sm:col-span-2">
+              <TourCard card={emptyCard} look="overlay" big frame="aspect-[16/10] rounded-[1.75rem]" />
+            </li>
+          </template>
+          <template data-tpl="card">
+            <li data-filter-item>
+              <TourCard card={emptyCard} look="stacked" frame="aspect-[4/3] rounded-[1.25rem]" />
+            </li>
+          </template>
         </ul>
         <p class="mt-6 text-l-muted" data-filter-empty hidden>אין טיולים בנושא הזה.</p>
       </section>
@@ -134,7 +175,8 @@ const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encount
           href={mapImage.src}
           class="zoomable block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
           data-lightbox-item
-          data-caption="ואדי עארה — 5 דקות ממחלף עירון"
+          data-caption={home.locationLine || contact.location}
+          data-caption-ref="pages:home.locationLine"
           data-cms-image="pages:home.mapImage"
         >
           <img

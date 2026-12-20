@@ -1,163 +1,232 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import PuzzleLayout from "../layouts/PuzzleLayout.astro";
 import Icon from "../components/Icon.astro";
-import { pages, site, tours, whatsappHref } from "../lib/data";
+import {
+  DEFAULT_CONTACT_PAGE,
+  emailToMailtoHref,
+  pages,
+  phoneToTelHref,
+  site,
+  tours,
+  whatsappHref,
+} from "../lib/data";
 
-const { contact } = site;
+const { brand, contact } = site;
 const hasLandline = Boolean(contact.landlineDisplay?.trim());
 const contactBits = [contact.mobileDisplay, contact.landlineDisplay, contact.email].filter((value) => value?.trim());
-const general = ["טיול מודרך לקבוצה", "סדנת תכשיטים", "ביקור בבית שלנו", "אירוע מיוחד / גיבוש צוות", "שאלה כללית"];
-const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגילים", "תכשיטים - תליונים", "רכישת תכשיט"];
+const contactPage = {
+  eyebrow: pages.contact?.eyebrow || DEFAULT_CONTACT_PAGE.eyebrow,
+  title: pages.contact?.title || DEFAULT_CONTACT_PAGE.title,
+  intro: pages.contact?.intro || DEFAULT_CONTACT_PAGE.intro,
+  formHeading: pages.contact?.formHeading || DEFAULT_CONTACT_PAGE.formHeading,
+  placeholder: pages.contact?.placeholder || DEFAULT_CONTACT_PAGE.placeholder,
+  generalTopics: pages.contact?.generalTopics?.length ? pages.contact.generalTopics : DEFAULT_CONTACT_PAGE.generalTopics,
+  jewelryTopics: pages.contact?.jewelryTopics?.length ? pages.contact.jewelryTopics : DEFAULT_CONTACT_PAGE.jewelryTopics,
+};
 ---
 
-<BaseLayout title="צור קשר" description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contactBits.join(" · ")}`}>
-  <header class="paper p-5 sm:p-7">
-    <p class="eyebrow">נשמח לשמוע מכם</p>
-    <h1 class="page-title mt-1">צור קשר</h1>
-    <p class="mt-2 text-[1.08rem] text-ink">לתיאום טיול, סדנת תכשיטים, ביקור בבית או הזמנת תכשיט — התקשרו, שלחו וואטסאפ או השאירו פרטים ואחזור אליכם.</p>
-  </header>
+<PuzzleLayout
+  title={contactPage.title}
+  description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contactBits.join(" · ")}`}
+>
+  <div class="mx-auto max-w-6xl px-5 pt-6 pb-24 sm:px-8 sm:pt-10">
+    <header class="max-w-3xl">
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="pages:contact.eyebrow">
+        {contactPage.eyebrow}
+      </p>
+      <h1 class="l-display mt-2 text-[2.9rem] leading-[1.05] text-l-ink sm:text-[4.2rem]" data-cms-text="pages:contact.title">
+        {contactPage.title}
+      </h1>
+      <p class="mt-4 text-lg leading-relaxed text-l-muted" data-cms-text="pages:contact.intro">
+        {contactPage.intro}
+      </p>
+    </header>
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-    <section class="paper p-5 sm:p-7" aria-labelledby="form-heading">
-      <h2 id="form-heading" class="font-display text-[1.45rem] font-bold text-purple">השאירו פרטים</h2>
-      <p class="mt-1 text-sm text-muted">שדות המסומנים ב-* הם חובה.</p>
+    <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)]">
+      <section class="rounded-[1.75rem] bg-l-card p-6 shadow-[0_18px_50px_-30px_rgb(43_22_48/0.35)] ring-1 ring-l-ink/8 sm:p-8" aria-labelledby="form-heading">
+        <h2 id="form-heading" class="l-display text-[2rem] text-l-accent" data-cms-text="pages:contact.formHeading">
+          {contactPage.formHeading}
+        </h2>
+        <p class="mt-1 text-sm text-l-muted">שדות המסומנים ב-* הם חובה.</p>
 
-      <form
-        class="mt-5 grid gap-4"
-        data-inquiry-form
-        data-whatsapp={contact.whatsappHref}
-        data-email={contact.email}
-        data-phone={contact.mobileDisplay}
-        novalidate
-      >
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="name" class="field-label">שם מלא*</label>
-            <input id="name" name="name" class="field" required maxlength="80" autocomplete="name" />
-          </div>
-          <div>
-            <label for="phone" class="field-label">טלפון</label>
-            <input id="phone" name="phone" type="tel" class="field" maxlength="30" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" />
-          </div>
-        </div>
-
-        <div>
-          <label for="email" class="field-label">אימייל*</label>
-          <input id="email" name="email" type="email" class="field" required maxlength="120" autocomplete="email" dir="ltr" placeholder="name@example.com" />
-        </div>
-
-        <div>
-          <label for="topic" class="field-label">נושא הפנייה</label>
-          <select id="topic" name="topic" class="field">
-            <optgroup label="כללי">
-              {general.map((topic) => <option value={topic}>{topic}</option>)}
-            </optgroup>
-            <optgroup label="טיולים" data-cms-list="tours:items" data-cms-renderer="tourOptions">
-              {tours.map((tour) => <option value={tour.title}>{tour.title}</option>)}
-            </optgroup>
-            <optgroup label="תכשיטים">
-              {jewelryTopics.map((topic) => <option value={topic}>{topic}</option>)}
-            </optgroup>
-          </select>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="groupSize" class="field-label">מספר משתתפים משוער</label>
-            <input id="groupSize" name="groupSize" class="field" maxlength="40" inputmode="numeric" placeholder="למשל 25" />
-          </div>
-          <div>
-            <label for="preferredDate" class="field-label">תאריך מועדף</label>
-            <input id="preferredDate" name="preferredDate" type="date" class="field" />
-          </div>
-        </div>
-
-        <div>
-          <label for="message" class="field-label">הודעה*</label>
-          <textarea id="message" name="message" class="field min-h-32" required maxlength="2500" rows="5" placeholder="ספרו לי על הקבוצה, מה מעניין אתכם ומה חשוב לכם ביום הזה"></textarea>
-        </div>
-
-        <div class="absolute -start-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-          <label for="website">אתר</label>
-          <input id="website" name="website" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="submit" class="btn btn-primary min-w-40 disabled:cursor-wait disabled:opacity-70" data-submit>
-            <span data-submit-label>שליחת הפנייה</span>
-          </button>
-          <a href={whatsappHref()} target="_blank" rel="noopener" class="btn btn-whatsapp" data-whatsapp-fallback>
-            <Icon name="whatsapp" class="size-5" />
-            או בוואטסאפ
-          </a>
-        </div>
-
-        <div role="status" aria-live="polite" class="empty:hidden" data-form-status></div>
-      </form>
-    </section>
-
-    <aside class="flex flex-col gap-5" aria-label="פרטי התקשרות">
-      <div class="paper-note rotate-[0.5deg] p-5">
-        <h2 class="font-display text-[1.35rem] font-bold text-purple">טל רז · תכשיט של טיול</h2>
-        <ul class="mt-4 grid gap-2.5 text-[1.05rem]" role="list">
-          <li>
-            <a href={contact.mobileHref} data-cms-href="site:contact.mobileHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
-              <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="phone" class="size-5" /></span>
-              <span><span class="block text-sm text-muted">נייד</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span></span>
-            </a>
-          </li>
-          <li data-landline-item hidden={!hasLandline || undefined}>
-            <a href={contact.landlineHref} data-cms-href="site:contact.landlineHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
-              <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="phone" class="size-5" /></span>
-              <span><span class="block text-sm text-muted">בבית</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.landlineDisplay">{contact.landlineDisplay}</span></span>
-            </a>
-          </li>
-          <li>
-            <a href={contact.whatsappHref} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
-              <span class="grid size-9 place-items-center rounded-full bg-whatsapp/15 text-whatsapp-dark"><Icon name="whatsapp" class="size-5" /></span>
-              <span><span class="block text-sm text-muted">וואטסאפ</span><span class="font-medium">שליחת הודעה</span></span>
-            </a>
-          </li>
-          <li>
-            <a href={contact.emailHref} data-cms-href="site:contact.emailHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
-              <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="mail" class="size-5" /></span>
-              <span><span class="block text-sm text-muted">אימייל</span><span class="font-medium" data-cms-text="site:contact.email">{contact.email}</span></span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="paper overflow-hidden">
-        <a
-          href={pages.home.mapImage.src}
-          class="lightbox-trigger"
-          data-lightbox-item
-          data-caption={contact.location}
-          data-cms-image="pages:home.mapImage"
+        <form
+          class="mt-6 grid gap-4"
+          data-inquiry-form
+          data-whatsapp={contact.whatsappHref}
+          data-email={contact.email}
+          data-phone={contact.mobileDisplay}
+          novalidate
         >
-          <img
-            src={pages.home.mapImage.src}
-            width={pages.home.mapImage.width ?? undefined}
-            height={pages.home.mapImage.height ?? undefined}
-            alt={pages.home.mapImage.alt ?? ""}
-            loading="lazy"
-            class="h-auto w-full"
-          />
-        </a>
-        <div class="flex items-center justify-between gap-3 p-4">
-          <p class="flex items-start gap-2 text-[1rem]">
-            <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-purple" />
-            <span><span data-cms-text="site:contact.location">{contact.location}</span><span class="block text-sm text-muted">5 דקות ממחלף עירון (כביש 6)</span></span>
-          </p>
-          <a href={contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 px-4 py-2 text-sm">
-            ניווט
-            <Icon name="external" class="size-4" />
-          </a>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="name" class="ed-label">שם מלא*</label>
+              <input id="name" name="name" class="ed-field" required maxlength="80" autocomplete="name" />
+            </div>
+            <div>
+              <label for="phone" class="ed-label">טלפון</label>
+              <input id="phone" name="phone" type="tel" class="ed-field" maxlength="30" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" />
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="ed-label">אימייל*</label>
+            <input id="email" name="email" type="email" class="ed-field" required maxlength="120" autocomplete="email" dir="ltr" placeholder="name@example.com" />
+          </div>
+
+          <div>
+            <label for="topic" class="ed-label">נושא הפנייה</label>
+            <select id="topic" name="topic" class="ed-field">
+              <optgroup label="כללי" data-cms-list="pages:contact.generalTopics" data-cms-renderer="topicOptions">
+                {contactPage.generalTopics.map((topic) => <option value={topic}>{topic}</option>)}
+              </optgroup>
+              <optgroup label="טיולים" data-cms-list="tours:items" data-cms-renderer="tourOptions">
+                {tours.map((tour) => <option value={tour.title}>{tour.title}</option>)}
+              </optgroup>
+              <optgroup label="תכשיטים" data-cms-list="pages:contact.jewelryTopics" data-cms-renderer="topicOptions">
+                {contactPage.jewelryTopics.map((topic) => <option value={topic}>{topic}</option>)}
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="groupSize" class="ed-label">מספר משתתפים משוער</label>
+              <input id="groupSize" name="groupSize" class="ed-field" maxlength="40" inputmode="numeric" placeholder="למשל 25" />
+            </div>
+            <div>
+              <label for="preferredDate" class="ed-label">תאריך מועדף</label>
+              <input id="preferredDate" name="preferredDate" type="date" class="ed-field" />
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="ed-label">הודעה*</label>
+            <textarea
+              id="message"
+              name="message"
+              class="ed-field min-h-32"
+              required
+              maxlength="2500"
+              rows="5"
+              placeholder={contactPage.placeholder}
+              data-placeholder-ref="pages:contact.placeholder"
+            ></textarea>
+          </div>
+
+          <div class="absolute -start-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label for="website">אתר</label>
+            <input id="website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="submit"
+              class="inline-flex h-12 min-w-40 items-center justify-center rounded-full bg-l-accent px-7 font-semibold text-white shadow-md transition-colors hover:bg-l-accent-deep disabled:cursor-wait disabled:opacity-70"
+              data-submit
+            >
+              <span data-submit-label>שליחת הפנייה</span>
+            </button>
+            <a
+              href={whatsappHref()}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-whatsapp-ink shadow-md hover:brightness-105"
+              data-whatsapp-fallback
+            >
+              <Icon name="whatsapp" class="size-5" />
+              או בוואטסאפ
+            </a>
+          </div>
+
+          <div role="status" aria-live="polite" class="empty:hidden" data-form-status></div>
+        </form>
+      </section>
+
+      <aside class="flex flex-col gap-6" aria-label="פרטי התקשרות">
+        <div class="rounded-[1.75rem] bg-l-surface p-6 sm:p-7">
+          <h2 class="l-display text-[1.9rem] text-l-accent" data-cms-text="site:brand.name">{brand.name}</h2>
+          <ul class="mt-4 grid gap-2 text-[1.05rem]" role="list">
+            <li>
+              <a
+                href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+                data-cms-tel="site:contact.mobileDisplay"
+                class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card"
+              >
+                <span class="grid size-10 place-items-center rounded-full bg-l-accent/10 text-l-accent"><Icon name="phone" class="size-5" /></span>
+                <span><span class="block text-sm text-l-muted">נייד</span><span dir="ltr" class="font-semibold" data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span></span>
+              </a>
+            </li>
+            <li data-landline-item hidden={!hasLandline || undefined}>
+              <a
+                href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+                data-cms-tel="site:contact.landlineDisplay"
+                class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card"
+              >
+                <span class="grid size-10 place-items-center rounded-full bg-l-accent/10 text-l-accent"><Icon name="phone" class="size-5" /></span>
+                <span><span class="block text-sm text-l-muted">בבית</span><span dir="ltr" class="font-semibold" data-cms-text="site:contact.landlineDisplay">{contact.landlineDisplay}</span></span>
+              </a>
+            </li>
+            <li>
+              <a href={contact.whatsappHref} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card">
+                <span class="grid size-10 place-items-center rounded-full bg-whatsapp/20 text-whatsapp-ink"><Icon name="whatsapp" class="size-5" /></span>
+                <span><span class="block text-sm text-l-muted">וואטסאפ</span><span class="font-semibold">שליחת הודעה</span></span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={emailToMailtoHref(contact.email, contact.emailHref)}
+                data-cms-mailto="site:contact.email"
+                class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card"
+              >
+                <span class="grid size-10 place-items-center rounded-full bg-l-accent/10 text-l-accent"><Icon name="mail" class="size-5" /></span>
+                <span><span class="block text-sm text-l-muted">אימייל</span><span class="font-semibold" data-cms-text="site:contact.email">{contact.email}</span></span>
+              </a>
+            </li>
+          </ul>
         </div>
-      </div>
-    </aside>
+
+        <div class="overflow-hidden rounded-[1.75rem] bg-l-card ring-1 ring-l-ink/8">
+          <a
+            href={pages.home.mapImage.src}
+            class="zoomable block"
+            data-lightbox-item
+            data-caption={contact.location}
+            data-caption-ref="site:contact.location"
+            data-cms-image="pages:home.mapImage"
+          >
+            <img
+              src={pages.home.mapImage.src}
+              width={pages.home.mapImage.width ?? undefined}
+              height={pages.home.mapImage.height ?? undefined}
+              alt={pages.home.mapImage.alt ?? ""}
+              loading="lazy"
+              class="h-auto w-full bg-white"
+            />
+          </a>
+          <div class="flex items-center justify-between gap-3 p-5">
+            <p class="flex items-start gap-2 text-[1rem]">
+              <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-l-accent" />
+              <span>
+                <span class="font-semibold" data-cms-text="site:contact.location">{contact.location}</span>
+                <span class="block text-sm text-l-muted" data-cms-text="pages:home.locationLine">{pages.home.locationLine}</span>
+              </span>
+            </p>
+            <a
+              href={contact.mapsHref}
+              data-cms-href="site:contact.mapsHref"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-l-accent/25 px-4 text-sm font-semibold text-l-accent hover:bg-l-accent hover:text-white"
+            >
+              ניווט
+              <Icon name="external" class="size-4" />
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
-</BaseLayout>
+</PuzzleLayout>
 
 <script>
   import { initInquiryForm } from "../scripts/contactForm";

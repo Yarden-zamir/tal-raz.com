@@ -1,18 +1,20 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
-import { sections, type CmsContent } from "./cmsConfig";
+import { mergeStore } from "kitshn-cms/hydrate";
+import { defaults, sections, type CmsContent } from "./cmsConfig";
 import {
   NATURE_SLUG,
-  POPULAR_TOUR_SLUGS,
-  THEMED_TOUR_SLUGS,
-  WALKING_LEVEL_SLUGS,
-  relatedBySlug,
+  popularToursOf,
+  relatedToursOf,
+  themedToursOf,
+  walkingLevelsOf,
   whatsappLink,
   type Jewelry,
   type Pages,
   type Site,
   type Tour,
+  type WorldsSection,
 } from "./content";
 
 export * from "./content";
@@ -28,6 +30,7 @@ interface LoadedContent {
   readonly pages: Pages;
   readonly tours: Tour[];
   readonly jewelry: Jewelry;
+  readonly worlds: WorldsSection;
   readonly manifestRevision: string | null;
 }
 
@@ -51,10 +54,11 @@ function parseFixturePayload(raw: unknown, sourceLabel: string): LoadedContent {
         ? (obj.content as Record<string, unknown>)
         : obj;
 
-  const siteData = container.site as Site | undefined;
-  const pagesData = container.pages as Pages | undefined;
-  const toursData = asToursArray(container.tours);
-  const jewelryData = container.jewelry as Jewelry | undefined;
+  const merged = mergeStore(defaults as unknown as Record<string, unknown>, container) as unknown as CmsContent;
+  const siteData = merged.site;
+  const pagesData = merged.pages;
+  const toursData = asToursArray(container.tours ?? merged.tours);
+  const jewelryData = merged.jewelry;
 
   if (!siteData?.brand?.name || !pagesData?.home || toursData.length === 0 || !jewelryData?.categories) {
     throw new Error(
@@ -63,7 +67,14 @@ function parseFixturePayload(raw: unknown, sourceLabel: string): LoadedContent {
   }
 
   const manifestRevision = typeof obj.manifestRevision === "string" ? obj.manifestRevision : null;
-  return { site: siteData, pages: pagesData, tours: toursData, jewelry: jewelryData, manifestRevision };
+  return {
+    site: siteData,
+    pages: pagesData,
+    tours: toursData,
+    jewelry: jewelryData,
+    worlds: merged.worlds ?? defaults.worlds,
+    manifestRevision,
+  };
 }
 
 function hasRequiredSections(content: Record<string, unknown>): boolean {
@@ -127,6 +138,7 @@ async function loadBuildContent(): Promise<LoadedContent> {
         pages: content.pages,
         tours: asToursArray(content.tours),
         jewelry: content.jewelry,
+        worlds: content.worlds ?? defaults.worlds,
         manifestRevision: res.manifestRevision,
       };
     } catch (error) {
@@ -152,22 +164,16 @@ export const site: Site = loaded.site;
 export const pages: Pages = loaded.pages;
 export const tours: Tour[] = loaded.tours;
 export const jewelry: Jewelry = loaded.jewelry;
+export const worldsSection: WorldsSection = loaded.worlds;
 
 export const sidebarTours = tours.filter((tour) => tour.inSidebar);
-
-export function requireTour(slug: string): Tour {
-  const tour = tours.find((candidate) => candidate.slug === slug);
-  if (!tour) throw new Error(`Unknown tour slug: ${slug}`);
-  return tour;
-}
-
-export const natureTour = requireTour(NATURE_SLUG);
-export const walkingLevels = WALKING_LEVEL_SLUGS.map(requireTour);
-export const themedTours = THEMED_TOUR_SLUGS.map(requireTour);
-export const popularTours = POPULAR_TOUR_SLUGS.map(requireTour);
+export const natureTour: Tour | undefined = tours.find((tour) => tour.slug === NATURE_SLUG);
+export const walkingLevels: Tour[] = walkingLevelsOf(tours);
+export const themedTours: Tour[] = themedToursOf(tours);
+export const popularTours: Tour[] = popularToursOf(tours);
 
 export function relatedTours(slug: string): Tour[] {
-  return (relatedBySlug[slug] ?? []).map(requireTour);
+  return relatedToursOf(tours, slug);
 }
 
 /** A WhatsApp chat with Tal that starts with `text`. */

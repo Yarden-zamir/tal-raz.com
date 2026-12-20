@@ -1,82 +1,67 @@
 /**
  * Four-world information architecture on root site routes:
  * 01 /tours/ · 02 /house/ · 03 /consulting/ · 04 /jewelry/
+ * Backed by the CMS `worlds` section with clean fallbacks when live SiteDO does not store `worlds` yet.
  */
-import type { ImageAsset } from "../lib/data";
-import { allPieces, earrings, heroSlides, housePhotos, lupine, mainTours, recommendations, rings, walkingLevels, whatsappProps } from "./shared";
+import { DEFAULT_WORLDS, worldsSection, type ImageAsset, type WorldId, type WorldItem } from "../lib/data";
+import { earrings, heroSlides, jewelry, lupine, mainTours, rings, walkingLevels, whatsappProps } from "./shared";
 import type { Quadrant } from "./puzzle";
 
-export type WorldId = "tours" | "house" | "consulting" | "jewelry";
+export type { WorldId };
 
-export interface World {
+export interface World extends WorldItem {
   id: WorldId;
-  number: string;
-  title: string;
-  subtitle: string;
-  meta: string;
-  href: string;
-  photo: ImageAsset;
   focus: string;
   quadrant: Quadrant;
-  badge?: string;
-  cta: string;
 }
 
-const trail: ImageAsset = heroSlides[2] ?? lupine;
-const house: ImageAsset = housePhotos[0] ?? lupine;
-const ring: ImageAsset = rings.find((piece) => piece.photo.src.includes("/092-"))?.photo ?? rings[0]?.photo ?? lupine;
-
-export const worlds: World[] = [
-  {
-    id: "tours",
-    number: "01",
-    title: "תכשיט של טיול",
-    subtitle: "סיורים, מפגשים וסדנאות בלב ואדי עארה",
-    meta: `${mainTours.length} טיולים · ${walkingLevels.length} דרגות הליכה`,
-    href: "/tours/",
-    photo: trail,
-    focus: "50% 55%",
-    quadrant: "top-right",
-    cta: "לכל הטיולים",
-  },
-  {
-    id: "house",
-    number: "02",
-    title: "הבית על הוואדי",
-    subtitle: "בית העץ של טל ונעם בקציר — אירוח, גלריה וסטודיו",
-    meta: "קציר · רכס הר אמיר",
-    href: "/house/",
-    photo: house,
-    focus: "50% 45%",
-    quadrant: "top-left",
-    cta: "לביקור בבית",
-  },
-  {
-    id: "consulting",
-    number: "03",
-    title: "ייעוץ תיירות",
-    subtitle: "פיתוח תיירות אזורית, קהילות ורשויות",
-    meta: "M.A פיתוח משאבי תיירות",
-    href: "/consulting/",
-    photo: lupine,
-    focus: "50% 60%",
-    quadrant: "bottom-right",
-    badge: "בקרוב",
-    cta: "למבנה המוצע",
-  },
-  {
-    id: "jewelry",
-    number: "04",
-    title: "צורפות",
-    subtitle: "כסף, ציפוי זהב ורימונים — בעבודת יד בסטודיו",
-    meta: `${rings.length} טבעות · ${earrings.length} עגילים · תליונים`,
-    href: "/jewelry/",
-    photo: ring,
-    focus: "50% 50%",
-    quadrant: "bottom-left",
-    cta: "לגלריית התכשיטים",
-  },
+const WORLD_SLOTS: readonly { id: WorldId; quadrant: Quadrant; focus: string }[] = [
+  { id: "tours", quadrant: "top-right", focus: "50% 55%" },
+  { id: "house", quadrant: "top-left", focus: "50% 45%" },
+  { id: "consulting", quadrant: "bottom-right", focus: "50% 60%" },
+  { id: "jewelry", quadrant: "bottom-left", focus: "50% 50%" },
 ];
+
+function fallbackPhotoFor(id: WorldId, fallbackItem: WorldItem): ImageAsset {
+  if (id === "tours") return heroSlides[2] ?? heroSlides[0] ?? fallbackItem.photo;
+  if (id === "consulting") return lupine?.src ? lupine : fallbackItem.photo;
+  if (id === "jewelry") return jewelry.categories[0]?.cover?.src ? jewelry.categories[0].cover : (rings[0]?.photo ?? fallbackItem.photo);
+  return fallbackItem.photo;
+}
+
+function defaultMetaFor(id: WorldId, fallbackMeta: string): string {
+  if (id === "tours") return `${mainTours.length} טיולים · ${walkingLevels.length} דרגות הליכה`;
+  if (id === "jewelry") return `${rings.length} טבעות · ${earrings.length} עגילים · תליונים`;
+  return fallbackMeta;
+}
+
+const cmsItems = Array.isArray(worldsSection?.items) ? worldsSection.items : [];
+
+export const worldsMeta = {
+  eyebrow: worldsSection?.eyebrow || DEFAULT_WORLDS.eyebrow || "ארבעה עולמות · פאזל אחד",
+  heading: worldsSection?.heading || DEFAULT_WORLDS.heading || "כל מה שטל עושה, במקום אחד",
+  intro: worldsSection?.intro || DEFAULT_WORLDS.intro || "",
+};
+
+export const worlds: World[] = WORLD_SLOTS.map((slot, i) => {
+  const def = DEFAULT_WORLDS.items.find((item) => item.id === slot.id) ?? DEFAULT_WORLDS.items[i]!;
+  const raw = cmsItems.find((item) => item?.id === slot.id) ?? cmsItems[i];
+  const photo = raw?.photo?.src ? raw.photo : fallbackPhotoFor(slot.id, def);
+  const meta = raw?.meta?.trim() || defaultMetaFor(slot.id, def.meta);
+  return {
+    id: slot.id,
+    number: raw?.number?.trim() || def.number,
+    title: raw?.title?.trim() || def.title,
+    subtitle: raw?.subtitle?.trim() || def.subtitle,
+    meta,
+    href: raw?.href?.trim() || def.href,
+    photo,
+    focus: slot.focus,
+    quadrant: slot.quadrant,
+    badge: raw?.badge !== undefined ? raw.badge : def.badge,
+    cta: raw?.cta?.trim() || def.cta,
+  };
+});
 
 export const worldNav: { id: WorldId | "letters"; label: string; href: string }[] = [
   ...worlds.map((world) => ({ id: world.id, label: world.title, href: world.href })),
@@ -93,5 +78,3 @@ export function worldOfPath(pathname: string): WorldId | undefined {
 
 export const waHouseProps = whatsappProps("שלום טל ונעם, נשמח לתאם ביקור בבית על הוואדי");
 export const waConsultingProps = whatsappProps("שלום טל, אשמח לשמוע על ייעוץ תיירות ופיתוח אזורי");
-export const piecesTotal = allPieces.length;
-export const lettersTotal = recommendations.photos.length;

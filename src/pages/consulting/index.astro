@@ -1,51 +1,51 @@
 ---
 /**
- * World 03 — ייעוץ תיירות: clearly marked draft concept page for Tal's tourism consulting work.
+ * World 03 — ייעוץ תיירות: 100% CMS-editable consulting page backed by `pages.consulting` with seamless fallbacks.
  */
 import PuzzleLayout from "../../layouts/PuzzleLayout.astro";
 import Icon from "../../components/Icon.astro";
 import TalProfile from "../../puzzle/TalProfile.astro";
 import { about, contact, contactHref, credentials, lupine } from "../../puzzle/shared";
 import { waConsultingProps, worlds } from "../../puzzle/worlds";
+import {
+  DEFAULT_CONSULTING_PAGE,
+  consultingBackgroundOf,
+  consultingProjectsOf,
+  emailToMailtoHref,
+  pages,
+} from "../../lib/data";
 
 const world = worlds.find((candidate) => candidate.id === "consulting");
-const draft = "טיוטת קונספט · התוכן יתווסף בהמשך";
-const ap = about.paragraphs;
-
-const background = [ap[1], ap[2]].filter((text): text is string => Boolean(text));
-
-const projects = [
-  { title: "מרבד ירוק ואדי עארה", note: "עמותת תיירות משותפת ליהודים וערבים באזור", text: ap[3] },
-  { title: "דרך הים", note: "אזורי שוויון · עמותת סיכוי", text: ap[4] },
-  { title: "בעמק ובהר", note: "אזורי שוויון · עמותת סיכוי", text: ap[5] },
-];
-
-const services = [
-  { title: "ייעוץ ליזמים ולעסקי תיירות", hint: "תכנון מוצר, מסלולים וחוויות מבקר" },
-  { title: "פיתוח תיירות אזורית", hint: "מיפוי משאבים, שיתופי פעולה ומיתוג אזורי" },
-  { title: "תיירות קהילתית ומשותפת", hint: "ליווי קבוצות תושבים יהודים וערבים" },
-];
-const workshops = [
-  { title: "סדנאות לרשויות מקומיות", hint: "מבנה, משך וקהל יעד — יפורטו" },
-  { title: "סדנאות לקהילות ולתושבים", hint: "מבנה, משך וקהל יעד — יפורטו" },
-];
+const raw = pages.consulting;
+const consulting = {
+  badge: raw?.badge !== undefined ? raw.badge : DEFAULT_CONSULTING_PAGE.badge,
+  title: raw?.title || world?.title || DEFAULT_CONSULTING_PAGE.title,
+  subtitle: raw?.subtitle || DEFAULT_CONSULTING_PAGE.subtitle,
+  intro: raw?.intro !== undefined ? raw.intro : DEFAULT_CONSULTING_PAGE.intro,
+  backgroundParagraphs: consultingBackgroundOf(raw, about.paragraphs),
+  projects: consultingProjectsOf(raw?.projects, about.paragraphs),
+  services: raw?.services?.length ? raw.services : DEFAULT_CONSULTING_PAGE.services,
+  workshops: raw?.workshops?.length ? raw.workshops : DEFAULT_CONSULTING_PAGE.workshops,
+  ctaTitle: raw?.ctaTitle || DEFAULT_CONSULTING_PAGE.ctaTitle,
+  ctaBody: raw?.ctaBody || DEFAULT_CONSULTING_PAGE.ctaBody,
+};
 const eyebrow = "text-sm font-semibold tracking-[0.25em] text-l-leaf";
 const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg-l-card p-6";
 ---
 
 <PuzzleLayout
-  title={world?.title ?? "ייעוץ תיירות"}
-  description="ייעוץ תיירות ופיתוח אזורי עם טל רז — טיוטת קונספט."
-  image={lupine.src}
-  preloadImage={lupine.src}
+  title={consulting.title}
+  description="ייעוץ תיירות ופיתוח אזורי עם טל רז — ליווי קהילות, יזמים ורשויות."
+  image={world?.photo.src ?? lupine.src}
+  preloadImage={world?.photo.src ?? lupine.src}
 >
   <section class="relative isolate overflow-hidden bg-l-surface">
     <img
-      src={lupine.src}
-      width={lupine.width ?? undefined}
-      height={lupine.height ?? undefined}
+      src={world?.photo.src ?? lupine.src}
+      width={world?.photo.width ?? lupine.width ?? undefined}
+      height={world?.photo.height ?? lupine.height ?? undefined}
       alt="שדה תורמוסים בואדי עארה"
-      data-cms-image="site:brand.backdrop"
+      data-cms-image="worlds:items[id=consulting].photo"
       class="absolute inset-0 -z-10 size-full object-cover object-[50%_60%]"
       loading="eager"
       fetchpriority="high"
@@ -55,15 +55,21 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
       <nav class="text-sm text-white/80" aria-label="פירורי לחם">
         <a href="/" class="hover:text-white">דף הבית</a>
         <span aria-hidden="true"> / </span>
-        <span>עולם 03</span>
+        <span>עולם <span data-cms-text="worlds:items[id=consulting].number">{world?.number ?? "03"}</span></span>
       </nav>
-      <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-l-gold px-4 py-1.5 text-sm font-bold text-[#2b1630] shadow-lg">
+      <p
+        class="mt-4 inline-flex items-center gap-2 rounded-full bg-l-gold px-4 py-1.5 text-sm font-bold text-[#2b1630] shadow-lg"
+        data-cms-show="pages:consulting.badge"
+        hidden={!consulting.badge?.trim() || undefined}
+      >
         <Icon name="sparkle" class="size-4" />
-        {draft}
+        <span data-cms-text="pages:consulting.badge">{consulting.badge}</span>
       </p>
-      <h1 class="l-display mt-4 text-[3rem] leading-[1.02] sm:text-[4.6rem]">{world?.title}</h1>
-      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">
-        {world?.subtitle} — מתוך ניסיון של שנים בואדי עארה ותואר שני בפיתוח משאבי תיירות.
+      <h1 class="l-display mt-4 text-[3rem] leading-[1.02] sm:text-[4.6rem]" data-cms-text="pages:consulting.title">
+        {consulting.title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl" data-cms-text="pages:consulting.subtitle">
+        {consulting.subtitle}
       </p>
     </div>
   </section>
@@ -72,11 +78,14 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
     <div class="min-w-0">
       <TalProfile layout="card" class="mb-10 lg:hidden" />
 
-      <aside class="flex gap-3 rounded-2xl bg-l-tint p-4 text-[0.98rem] leading-relaxed text-l-ink/85" aria-label="הערת טיוטת קונספט">
+      <aside
+        class="flex gap-3 rounded-2xl bg-l-tint p-4 text-[0.98rem] leading-relaxed text-l-ink/85"
+        aria-label="הערת מבנה"
+        data-cms-show="pages:consulting.intro"
+        hidden={!consulting.intro?.trim() || undefined}
+      >
         <Icon name="sparkle" class="mt-1 size-5 shrink-0 text-l-accent" />
-        <p>
-          זהו מבנה מוצע לעולם הייעוץ. הרקע והפרויקטים לקוחים מדף „מי אני“; הכרטיסים המקווקווים הם מקום לתוכן שטל תכתוב — שירותים, סדנאות ופרטי התקשרות.
-        </p>
+        <p data-cms-text="pages:consulting.intro">{consulting.intro}</p>
       </aside>
 
       <section class="mt-12" aria-labelledby="consult-bg-heading">
@@ -91,41 +100,55 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
             ))
           }
         </ul>
-        <div class="mt-5 grid gap-3 text-[1.06rem] leading-[1.85] text-l-ink/85">
-          {background.map((paragraph) => <p>{paragraph}</p>)}
+        <div
+          class="mt-5 grid gap-3 text-[1.06rem] leading-[1.85] text-l-ink/85"
+          data-cms-list="pages:consulting.backgroundParagraphs"
+          data-cms-renderer="consultingBackground"
+        >
+          {consulting.backgroundParagraphs.map((paragraph) => <p>{paragraph}</p>)}
         </div>
       </section>
 
       <section class="mt-14" aria-labelledby="consult-services-heading">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="consult-services-heading" class="l-display text-[2.3rem] leading-tight">שירותי ייעוץ</h2>
-          <span class="rounded-full bg-l-gold/20 px-3 py-1 text-sm font-semibold text-l-ink/75">מבנה מוצע</span>
         </div>
-        <ul class="mt-6 grid gap-4 md:grid-cols-3" role="list">
+        <ul
+          class="mt-6 grid gap-4 md:grid-cols-3"
+          role="list"
+          data-cms-list="pages:consulting.services"
+          data-cms-renderer="consultingServices"
+        >
           {
-            services.map((service, i) => (
+            consulting.services.map((service, i) => (
               <li class={placeholder}>
                 <span class="l-display text-[2rem] leading-none text-l-gold">0{i + 1}</span>
                 <h3 class="l-display mt-2 text-[1.5rem] leading-tight">{service.title}</h3>
                 <p class="mt-1 text-sm text-l-muted">{service.hint}</p>
-                <div class="mt-4 grid gap-2" aria-hidden="true">
-                  <span class="h-2.5 rounded-full bg-l-surface" />
-                  <span class="h-2.5 w-11/12 rounded-full bg-l-surface" />
-                  <span class="h-2.5 w-2/3 rounded-full bg-l-surface" />
-                </div>
-                <p class="sr-only">התוכן יתווסף בהמשך.</p>
               </li>
             ))
           }
+          <template data-tpl>
+            <li class={placeholder}>
+              <span class="l-display text-[2rem] leading-none text-l-gold" data-slot="n"></span>
+              <h3 class="l-display mt-2 text-[1.5rem] leading-tight" data-slot="title"></h3>
+              <p class="mt-1 text-sm text-l-muted" data-slot="hint"></p>
+            </li>
+          </template>
         </ul>
       </section>
 
       <section class="mt-14" aria-labelledby="consult-projects-heading">
         <p class={eyebrow}>מהניסיון</p>
         <h2 id="consult-projects-heading" class="l-display mt-2 text-[2.3rem] leading-tight">פרויקטים אזוריים</h2>
-        <ul class="mt-6 grid gap-4" role="list">
+        <ul
+          class="mt-6 grid gap-4"
+          role="list"
+          data-cms-list="pages:consulting.projects"
+          data-cms-renderer="consultingProjects"
+        >
           {
-            projects.map((project) => (
+            consulting.projects.map((project) => (
               <li class="grid gap-3 rounded-[1.5rem] bg-l-surface p-6 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8">
                 <div>
                   <h3 class="l-display text-[1.6rem] leading-tight text-l-accent">{project.title}</h3>
@@ -135,17 +158,30 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
               </li>
             ))
           }
+          <template data-tpl>
+            <li class="grid gap-3 rounded-[1.5rem] bg-l-surface p-6 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8">
+              <div>
+                <h3 class="l-display text-[1.6rem] leading-tight text-l-accent" data-slot="title"></h3>
+                <p class="mt-1 text-sm font-semibold text-l-leaf" data-slot="note"></p>
+              </div>
+              <p class="leading-[1.8] text-l-ink/85" data-slot="text"></p>
+            </li>
+          </template>
         </ul>
       </section>
 
       <section class="mt-14" aria-labelledby="consult-workshops-heading">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="consult-workshops-heading" class="l-display text-[2.3rem] leading-tight">סדנאות לרשויות וקהילות</h2>
-          <span class="rounded-full bg-l-gold/20 px-3 py-1 text-sm font-semibold text-l-ink/75">מבנה מוצע</span>
         </div>
-        <ul class="mt-6 grid gap-4 sm:grid-cols-2" role="list">
+        <ul
+          class="mt-6 grid gap-4 sm:grid-cols-2"
+          role="list"
+          data-cms-list="pages:consulting.workshops"
+          data-cms-renderer="consultingWorkshops"
+        >
           {
-            workshops.map((workshop) => (
+            consulting.workshops.map((workshop) => (
               <li class:list={[placeholder, "flex gap-4"]}>
                 <span class="grid size-12 shrink-0 place-items-center rounded-full bg-l-tint text-l-accent">
                   <Icon name="users" class="size-6" />
@@ -153,14 +189,21 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
                 <div class="min-w-0 flex-1">
                   <h3 class="l-display text-[1.5rem] leading-tight">{workshop.title}</h3>
                   <p class="mt-1 text-sm text-l-muted">{workshop.hint}</p>
-                  <div class="mt-4 grid gap-2" aria-hidden="true">
-                    <span class="h-2.5 rounded-full bg-l-surface" />
-                    <span class="h-2.5 w-3/4 rounded-full bg-l-surface" />
-                  </div>
                 </div>
               </li>
             ))
           }
+          <template data-tpl>
+            <li class:list={[placeholder, "flex gap-4"]}>
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-l-tint text-l-accent">
+                <Icon name="users" class="size-6" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="l-display text-[1.5rem] leading-tight" data-slot="title"></h3>
+                <p class="mt-1 text-sm text-l-muted" data-slot="hint"></p>
+              </div>
+            </li>
+          </template>
         </ul>
       </section>
 
@@ -179,10 +222,16 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
         />
         <div class="absolute inset-0 -z-10 bg-gradient-to-b from-l-bg/70 to-l-tint/85" aria-hidden="true"></div>
         <p class={eyebrow}>שיחת היכרות</p>
-        <h2 id="consult-contact-heading" class="l-display mt-2 text-[2.4rem] leading-tight text-l-accent sm:text-[3rem]">
-          רוצים לפתח תיירות באזור שלכם?
+        <h2
+          id="consult-contact-heading"
+          class="l-display mt-2 text-[2.4rem] leading-tight text-l-accent sm:text-[3rem]"
+          data-cms-text="pages:consulting.ctaTitle"
+        >
+          {consulting.ctaTitle}
         </h2>
-        <p class="mx-auto mt-2 max-w-xl text-l-ink/80">ספרו לטל על הרשות, הקהילה או היוזמה — ונקבע שיחה.</p>
+        <p class="mx-auto mt-2 max-w-xl text-l-ink/80" data-cms-text="pages:consulting.ctaBody">
+          {consulting.ctaBody}
+        </p>
         <div class="mt-7 flex flex-wrap justify-center gap-3">
           <a
             {...waConsultingProps}
@@ -194,8 +243,8 @@ const placeholder = "rounded-[1.5rem] border-2 border-dashed border-l-gold/60 bg
             וואטסאפ לטל
           </a>
           <a
-            href={contact.emailHref}
-            data-cms-href="site:contact.emailHref"
+            href={emailToMailtoHref(contact.email, contact.emailHref)}
+            data-cms-mailto="site:contact.email"
             class="inline-flex h-12 items-center gap-2 rounded-full bg-l-card px-6 font-semibold text-l-accent ring-1 ring-l-accent/20"
           >
             <Icon name="mail" class="size-5" />

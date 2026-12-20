@@ -1,16 +1,12 @@
 /*
  * Stylesheet for the four-world interlocking puzzle redesign (Bellefair + Assistant, #FAF7F2 warm cream palette).
- * Secondary pages using BaseLayout keep src/styles/global.css.
  */
 @import "tailwindcss" source(none);
 @source "../puzzle";
 @source "../layouts/PuzzleLayout.astro";
 @source "../components/Icon.astro";
-@source "../pages/index.astro";
-@source "../pages/tours";
-@source "../pages/house";
-@source "../pages/consulting";
-@source "../pages/jewelry/index.astro";
+@source "../pages";
+@source "../scripts/contactForm.ts";
 
 @theme {
   --color-whatsapp: #25d366;
@@ -168,36 +164,6 @@
     opacity: 1;
   }
 
-  .hero-progress {
-    position: absolute;
-    z-index: 3;
-    inset-inline: 0;
-    top: 0;
-    height: 3px;
-    background: rgb(255 255 255 / 0.25);
-  }
-
-  .hero-progress > span {
-    display: block;
-    height: 100%;
-    background: var(--l-gold, #fff);
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-
-  .hero-progress.is-running > span {
-    animation: hero-progress var(--hero-interval, 4000ms) linear both;
-  }
-
-  @keyframes hero-progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-
   .l-display {
     font-family: var(--font-bellefair);
     font-weight: 400;
@@ -257,6 +223,20 @@
   .zoomable:hover img,
   .zoomable:focus-visible img {
     transform: scale(1.045);
+  }
+
+  /* Form controls for /contact/. */
+  .ed-field {
+    @apply block w-full rounded-2xl border border-l-ink/15 bg-l-bg px-4 py-3 text-base text-l-ink transition-[border-color,box-shadow] duration-150 placeholder:text-l-muted/65;
+  }
+
+  .ed-field:focus {
+    @apply border-l-accent bg-l-card outline-none;
+    box-shadow: 0 0 0 3px rgb(90 1 101 / 0.14);
+  }
+
+  .ed-label {
+    @apply mb-1.5 block text-[0.95rem] font-semibold text-l-ink;
   }
 
   /* Tour text (VProse): colors come from --vp-* on the body root. */

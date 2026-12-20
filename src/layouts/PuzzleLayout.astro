@@ -9,7 +9,7 @@ import Icon from "../components/Icon.astro";
 import TalProfile from "../puzzle/TalProfile.astro";
 import { brand, contact, hasLandline, waBookingProps } from "../puzzle/shared";
 import { worldNav, worldOfPath, worlds } from "../puzzle/worlds";
-import { cmsBuildMeta, pages } from "../lib/data";
+import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -17,10 +17,11 @@ interface Props {
   description?: string;
   image?: string | undefined;
   preloadImage?: string | undefined;
+  noindex?: boolean;
 }
 
-const { title, description, image, preloadImage } = Astro.props;
-const noindex = cmsBuildMeta.isPreview;
+const { title, description, image, preloadImage, noindex: explicitNoindex = false } = Astro.props;
+const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const current = worldOfPath(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
@@ -30,8 +31,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? brand.logo.src, Astro.site);
 
 const telephones = [
-  contact.mobileDisplay?.trim() ? contact.mobileHref.replace(/^tel:/, "") : "",
-  contact.landlineDisplay?.trim() ? contact.landlineHref.replace(/^tel:/, "") : "",
+  contact.mobileDisplay?.trim() ? phoneToTelHref(contact.mobileDisplay, contact.mobileHref).replace(/^tel:/, "") : "",
+  contact.landlineDisplay?.trim() ? phoneToTelHref(contact.landlineDisplay, contact.landlineHref).replace(/^tel:/, "") : "",
 ].filter(Boolean);
 
 const jsonLd = {
@@ -79,7 +80,7 @@ const bodyClass =
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-page-title={title ?? ""} data-home={title ? undefined : ""}>
     <a
       href="#main"
       class="sr-only z-[70] rounded-full bg-l-accent px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3"
@@ -87,9 +88,9 @@ const bodyClass =
       דילוג לתוכן
     </a>
 
-    <header class="sticky top-0 z-50 border-b border-l-ink/8 bg-l-bg/94 backdrop-blur-lg" data-scrolled-header>
+    <header class="sticky top-0 z-50 border-b border-l-ink/8 bg-l-bg/94 backdrop-blur-lg">
       <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-3 px-4 sm:px-8 xl:gap-6">
-        <a href="/" class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית`}>
+        <a href="/" class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית`} data-brand-home-link>
           <img
             src={brand.logo.src}
             width={brand.logo.width ?? 300}
@@ -106,6 +107,8 @@ const bodyClass =
                 <li>
                   <a
                     href={item.href}
+                    data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
+                    data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
                     aria-current={item.id === current ? "page" : undefined}
                     class="relative block rounded-full px-3 py-2 whitespace-nowrap text-l-ink/75 transition-colors hover:bg-l-surface hover:text-l-accent aria-[current=page]:bg-l-tint/80 aria-[current=page]:text-l-accent"
                   >
@@ -143,6 +146,8 @@ const bodyClass =
               <li class="shrink-0">
                 <a
                   href={item.href}
+                  data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
+                  data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
                   aria-current={item.id === current ? "page" : undefined}
                   class="block rounded-full bg-l-card px-3.5 py-1.5 text-[0.9rem] font-semibold whitespace-nowrap text-l-ink/80 ring-1 ring-l-ink/8 aria-[current=page]:bg-l-accent aria-[current=page]:text-white aria-[current=page]:ring-l-accent"
                 >
@@ -180,9 +185,22 @@ const bodyClass =
               const world = worlds.find((candidate) => candidate.id === item.id);
               return (
                 <li>
-                  <a href={item.href} class="flex items-baseline gap-3 py-1.5 text-l-ink hover:text-l-accent">
-                    {world && <span class="text-sm font-semibold text-l-gold">{world.number}</span>}
-                    <span class="l-display text-[2rem] leading-tight">{item.label}</span>
+                  <a
+                    href={item.href}
+                    data-cms-href={world ? `worlds:items[id=${world.id}].href` : undefined}
+                    class="flex items-baseline gap-3 py-1.5 text-l-ink hover:text-l-accent"
+                  >
+                    {world && (
+                      <span class="text-sm font-semibold text-l-gold" data-cms-text={`worlds:items[id=${world.id}].number`}>
+                        {world.number}
+                      </span>
+                    )}
+                    <span
+                      class="l-display text-[2rem] leading-tight"
+                      data-cms-text={world ? `worlds:items[id=${world.id}].title` : undefined}
+                    >
+                      {item.label}
+                    </span>
                   </a>
                 </li>
               );
@@ -219,8 +237,9 @@ const bodyClass =
             {
               worlds.map((world) => (
                 <li>
-                  <a href={world.href} class="hover:text-l-accent">
-                    <span class="text-sm text-l-gold">{world.number}</span> {world.title}
+                  <a href={world.href} data-cms-href={`worlds:items[id=${world.id}].href`} class="hover:text-l-accent">
+                    <span class="text-sm text-l-gold" data-cms-text={`worlds:items[id=${world.id}].number`}>{world.number}</span>{" "}
+                    <span data-cms-text={`worlds:items[id=${world.id}].title`}>{world.title}</span>
                   </a>
                 </li>
               ))
@@ -233,8 +252,8 @@ const bodyClass =
           <ul class="mt-4 grid gap-2.5" role="list">
             <li>
               <a
-                href={contact.mobileHref}
-                data-cms-href="site:contact.mobileHref"
+                href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+                data-cms-tel="site:contact.mobileDisplay"
                 data-cms-text="site:contact.mobileDisplay"
                 class="hover:text-l-accent"
                 dir="ltr"
@@ -244,8 +263,8 @@ const bodyClass =
             </li>
             <li data-landline-item hidden={!hasLandline || undefined}>
               <a
-                href={contact.landlineHref}
-                data-cms-href="site:contact.landlineHref"
+                href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+                data-cms-tel="site:contact.landlineDisplay"
                 data-cms-text="site:contact.landlineDisplay"
                 class="hover:text-l-accent"
                 dir="ltr"
@@ -255,12 +274,24 @@ const bodyClass =
             </li>
             <li>
               <a
-                href={contact.emailHref}
-                data-cms-href="site:contact.emailHref"
+                href={emailToMailtoHref(contact.email, contact.emailHref)}
+                data-cms-mailto="site:contact.email"
                 data-cms-text="site:contact.email"
                 class="hover:text-l-accent"
               >
                 {contact.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={contact.youtubeHref}
+                data-cms-href="site:contact.youtubeHref"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 hover:text-l-accent"
+              >
+                <Icon name="youtube" class="size-4 text-[#c4302b]" />
+                ערוץ היוטיוב של טל
               </a>
             </li>
             <li class="text-l-muted" data-cms-text="site:contact.location">{contact.location}</li>

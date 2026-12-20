@@ -3,7 +3,7 @@ import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { cmsBuildMeta, site, pages } from "../lib/data";
+import { cmsBuildMeta, pages, phoneToTelHref, site } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -29,8 +29,8 @@ const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? brand.logo.src, As
 const path = Astro.url.pathname;
 
 const telephones = [
-  contact.mobileDisplay?.trim() ? contact.mobileHref.replace(/^tel:/, "") : "",
-  contact.landlineDisplay?.trim() ? contact.landlineHref.replace(/^tel:/, "") : "",
+  contact.mobileDisplay?.trim() ? phoneToTelHref(contact.mobileDisplay, contact.mobileHref).replace(/^tel:/, "") : "",
+  contact.landlineDisplay?.trim() ? phoneToTelHref(contact.landlineDisplay, contact.landlineHref).replace(/^tel:/, "") : "",
 ].filter(Boolean);
 
 const jsonLd = {
@@ -77,7 +77,7 @@ const jsonLd = {
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body>
+  <body data-page-title={title ?? ""} data-home={title ? undefined : ""}>
     <div
       class="meadow"
       aria-hidden="true"

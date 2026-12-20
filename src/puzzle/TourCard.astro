@@ -1,5 +1,5 @@
 ---
-/** A tour card: overlay, stacked, or horizontal row. */
+/** A tour card in the puzzle layout: overlay, stacked, or horizontal row. `data-slot` enables CMS cloning. */
 import Icon from "../components/Icon.astro";
 import { tourHref, type TourCard } from "./shared";
 
@@ -12,35 +12,40 @@ interface Props {
 }
 
 const { card, look, big = false, frame = "aspect-[4/3] rounded-[1.25rem]", class: className } = Astro.props;
-const href = tourHref(card.tour.slug);
+const href = card.tour.slug ? tourHref(card.tour.slug) : "/";
 const count = card.borrowed ? "צילום מהאזור" : `${card.photoCount} תמונות`;
-const img = { src: card.cover.src, width: card.cover.width ?? undefined, height: card.cover.height ?? undefined };
+const img = { src: card.cover.src || "data:,", width: card.cover.width ?? undefined, height: card.cover.height ?? undefined };
 ---
 
 {
   look === "overlay" && (
-    <a href={href} class:list={["group relative block h-full overflow-hidden bg-l-surface", frame, className]}>
+    <a href={href} class:list={["group relative block h-full overflow-hidden bg-l-surface", frame, className]} data-slot="link">
       <img
         {...img}
         alt={card.coverAlt}
         loading="lazy"
         decoding="async"
         class="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+        data-slot="img"
       />
       <span class="absolute inset-0 bg-gradient-to-t from-[#2b1630]/80 via-[#2b1630]/15 to-transparent" aria-hidden="true" />
       <span class="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-l-card/90 px-3 py-1 text-xs font-semibold text-l-ink backdrop-blur">
         <Icon name="camera" class="size-3.5" />
-        {count}
+        <span data-slot="count">{count}</span>
       </span>
       <span class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-        <span class="block text-xs font-semibold tracking-[0.2em] text-white/80">{card.theme}</span>
+        <span class="block text-xs font-semibold tracking-[0.2em] text-white/80" data-slot="theme">{card.theme}</span>
         <span
           class:list={["l-display mt-1 block leading-[1.05]", big ? "text-[2.3rem] sm:text-[3rem]" : "text-[1.75rem]"]}
-          data-tour-title={card.tour.slug}
+          data-tour-title={card.tour.slug || undefined}
+          data-slot="title"
         >
           {card.tour.title}
         </span>
-        <span class:list={["mt-2 line-clamp-2 block leading-relaxed text-white/88", big ? "max-w-md text-[1.08rem]" : "text-[0.92rem]"]}>
+        <span
+          class:list={["mt-2 line-clamp-2 block leading-relaxed text-white/88", big ? "max-w-md text-[1.08rem]" : "text-[0.92rem]"]}
+          data-slot="excerpt"
+        >
           {card.tagline || card.excerpt}
         </span>
       </span>
@@ -50,7 +55,7 @@ const img = { src: card.cover.src, width: card.cover.width ?? undefined, height:
 
 {
   look === "stacked" && (
-    <a href={href} class:list={["group block", className]}>
+    <a href={href} class:list={["group block", className]} data-slot="link">
       <span class:list={["relative block overflow-hidden bg-l-surface", frame]}>
         <img
           {...img}
@@ -58,16 +63,18 @@ const img = { src: card.cover.src, width: card.cover.width ?? undefined, height:
           loading="lazy"
           decoding="async"
           class="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+          data-slot="img"
         />
       </span>
-      <span class="mt-4 block text-xs font-semibold tracking-[0.2em] text-l-leaf">{card.theme}</span>
+      <span class="mt-4 block text-xs font-semibold tracking-[0.2em] text-l-leaf" data-slot="theme">{card.theme}</span>
       <span
         class:list={["l-display mt-1 block leading-tight text-l-ink group-hover:text-l-accent", big ? "text-[2.2rem]" : "text-[1.7rem]"]}
-        data-tour-title={card.tour.slug}
+        data-tour-title={card.tour.slug || undefined}
+        data-slot="title"
       >
         {card.tour.title}
       </span>
-      <span class="mt-1.5 line-clamp-3 block leading-relaxed text-l-muted">{card.excerpt}</span>
+      <span class="mt-1.5 line-clamp-3 block leading-relaxed text-l-muted" data-slot="excerpt">{card.excerpt}</span>
     </a>
   )
 }
@@ -77,6 +84,7 @@ const img = { src: card.cover.src, width: card.cover.width ?? undefined, height:
     <a
       href={href}
       class:list={["group grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-5", className]}
+      data-slot="link"
     >
       <span class:list={["relative block overflow-hidden bg-l-surface", frame]}>
         <img
@@ -85,17 +93,19 @@ const img = { src: card.cover.src, width: card.cover.width ?? undefined, height:
           loading="lazy"
           decoding="async"
           class="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+          data-slot="img"
         />
       </span>
       <span class="min-w-0">
-        <span class="block text-xs font-semibold tracking-[0.18em] text-l-leaf">{card.theme}</span>
+        <span class="block text-xs font-semibold tracking-[0.18em] text-l-leaf" data-slot="theme">{card.theme}</span>
         <span
           class="l-display mt-0.5 block text-[1.5rem] leading-tight text-l-ink group-hover:text-l-accent"
-          data-tour-title={card.tour.slug}
+          data-tour-title={card.tour.slug || undefined}
+          data-slot="title"
         >
           {card.tour.title}
         </span>
-        <span class="mt-1 line-clamp-2 block text-[0.95rem] leading-relaxed text-l-muted">{card.excerpt}</span>
+        <span class="mt-1 line-clamp-2 block text-[0.95rem] leading-relaxed text-l-muted" data-slot="excerpt">{card.excerpt}</span>
       </span>
     </a>
   )

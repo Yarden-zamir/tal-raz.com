@@ -5,7 +5,7 @@
 import "kitshn-cms/styles.css";
 import type { EditorConfig } from "kitshn-cms/editor";
 import { hydrateCms } from "kitshn-cms/hydrate";
-import { initLightbox, initSlideshow, initYouTubeFacades } from "kitshn-cms/widgets";
+import { initLightbox, initYouTubeFacades } from "kitshn-cms/widgets";
 import { cmsConfig, isPreviewMode } from "../lib/cmsConfig";
 import { markNoPrefetch, registerServiceWorker } from "../lib/speed";
 import { collectTemplates, onHydrate, prepareNewTour, renderGallery, renderers, setYouTubeFacades } from "./cmsRender";
@@ -17,7 +17,6 @@ const config: EditorConfig = { ...cmsConfig, previewMode, renderers, renderGalle
 collectTemplates();
 prepareNewTour();
 initLightbox();
-for (const slideshow of document.querySelectorAll("[data-slideshow]")) initSlideshow(slideshow);
 initRedesignUi();
 setYouTubeFacades(initYouTubeFacades(document));
 markNoPrefetch();

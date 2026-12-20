@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { tours } from "../lib/data";
+import { jewelry, tours } from "../lib/data";
 
 const routes = [
   "/",
@@ -7,10 +7,10 @@ const routes = [
   "/house/",
   "/consulting/",
   "/about/",
-  "/our-home/",
   "/jewelry/",
   "/jewelry/rings/",
   "/jewelry/earrings/",
+  ...(jewelry.pendants?.photos?.length ? ["/jewelry/pendants/"] : []),
   "/recommendations/",
   "/press/",
   "/contact/",

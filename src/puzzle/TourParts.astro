@@ -1,13 +1,12 @@
 ---
 /**
- * The parts of a tour page inside the four-world puzzle layout, wired to live CMS refs.
- * Breadcrumb links cleanly to `/tours/`.
+ * The parts of a tour page in the four-world puzzle layout, wired to live CMS refs (`tours:items[slug=...]`).
  */
 import Icon from "../components/Icon.astro";
 import VProse from "./VProse.astro";
 import TourCardView from "./TourCard.astro";
-import { contact, photoAlt, tourHref, walkingLevelNote, whatsappProps, type TourPageData } from "./shared";
-import { photoCountLabel, type Tour } from "../lib/content";
+import { contact, photoAlt, tourHref, walkingNoteOf, whatsappProps, type TourPageData } from "./shared";
+import { phoneToTelHref, photoCountLabel, type Tour } from "../lib/content";
 
 interface Props {
   tour: Tour;
@@ -30,18 +29,22 @@ const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.ti
         <a href="/" class="hover:text-l-accent">דף הבית</a>
         <span aria-hidden="true"> / </span>
         {parent ? (
-          <a href={tourHref(parent.slug)} class="hover:text-l-accent" data-tour-title={parent.slug}>
-            {parent.title}
-          </a>
+          <>
+            <a href="/tours/" class="hover:text-l-accent">טיולים</a>
+            <span aria-hidden="true"> / </span>
+            <a href={tourHref(parent.slug)} class="hover:text-l-accent" data-tour-title={parent.slug}>
+              {parent.title}
+            </a>
+          </>
         ) : (
           <a href="/tours/" class="hover:text-l-accent">טיולים</a>
         )}
       </nav>
-      <p class="mt-5 text-sm font-semibold tracking-[0.25em] text-l-leaf">{card.theme}</p>
+      <p class="mt-5 text-sm font-semibold tracking-[0.25em] text-l-leaf" data-tour-theme={tour.slug}>{card.theme}</p>
       <h1 class="l-display mt-1 max-w-4xl text-[2.9rem] leading-[1.04] sm:text-[4.4rem]" data-cms-text={`${ref}.title`}>
         {tour.title}
       </h1>
-      {card.tagline && <p class="l-display mt-3 max-w-2xl text-[1.6rem] text-l-ink/70">{card.tagline}</p>}
+      {card.tagline && <p class="l-display mt-3 max-w-2xl text-[1.6rem] text-l-ink/70" data-tour-tagline={tour.slug}>{card.tagline}</p>}
     </div>
   )
 }
@@ -61,14 +64,16 @@ const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.ti
                   class="block rounded-2xl border border-l-ink/10 bg-l-card px-4 py-3 transition-colors hover:border-l-accent aria-[current=page]:border-l-accent aria-[current=page]:bg-l-accent aria-[current=page]:text-white"
                 >
                   <span class="flex gap-1" aria-hidden="true">
-                    {[0, 1, 2].map((dot) => (
+                    {levels.map((_, dot) => (
                       <span class:list={["h-1 w-4 rounded-full bg-current", dot > i && "opacity-25"]} />
                     ))}
                   </span>
                   <span class="l-display mt-1.5 block text-[1.3rem]" data-tour-title={level.tour.slug}>
                     {level.tour.title}
                   </span>
-                  <span class="block text-sm opacity-75">{walkingLevelNote(level.tour.slug)}</span>
+                  <span class="block text-sm opacity-75" data-walking-note-plain={level.tour.slug}>
+                    {walkingNoteOf(level.tour)}
+                  </span>
                 </a>
               </li>
             ))}
@@ -113,8 +118,8 @@ const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.ti
           בקשת הצעה לטיול
         </a>
         <a
-          href={contact.mobileHref}
-          data-cms-href="site:contact.mobileHref"
+          href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+          data-cms-tel="site:contact.mobileDisplay"
           class="inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"
           dir="ltr"
         >
@@ -128,12 +133,18 @@ const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.ti
 
 {
   part === "gallery" && (
-    <section class={className} aria-label={gallery.own ? "תמונות מהטיול" : "תמונות מטיולים קרובים"}>
+    <section
+      class={className}
+      aria-label={gallery.own ? "תמונות מהטיול" : "תמונות מטיולים קרובים"}
+      data-tour-gallery-section={tour.slug}
+    >
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="l-display text-[2.2rem]">{gallery.own ? "מהטיולים" : "מטיולים קרובים"}</h2>
+        <h2 class="l-display text-[2.2rem]" data-tour-gallery-heading={tour.slug}>
+          {gallery.own ? "מהטיולים" : "מטיולים קרובים"}
+        </h2>
         <p class="text-l-muted">
-          <span data-photo-count={gallery.own ? `${ref}.photos` : undefined}>
-            {gallery.own ? photoCountLabel(tour.photos.length) : `(${gallery.photos.length} תמונות)`}
+          <span data-tour-gallery-count={tour.slug} data-fallback-count={String(gallery.photos.length)}>
+            {photoCountLabel(gallery.photos.length)}
           </span>{" "}
           · לחצו להגדלה
         </p>

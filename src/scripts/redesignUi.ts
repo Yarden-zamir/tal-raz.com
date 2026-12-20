@@ -1,20 +1,19 @@
 /**
  * Client-side UI widgets for the four-world puzzle pages: 4-second hero autoplay, mobile drawer,
- * tour topic filters, scroll-reactive header, and world chip auto-centering. Loaded from `cmsBoot.ts`.
+ * tour topic filters, and world chip auto-centering. Loaded from `cmsBoot.ts`.
  */
 import { initHeroAutoplay } from "./heroAutoplay";
+
+const filterAppliers: (() => void)[] = [];
+
+/** Re-applies active tour topic filters after CMS hydration replaces tour cards. */
+export function reapplyTourFilters(): void {
+  for (const apply of filterAppliers) apply();
+}
 
 export function initRedesignUi(): void {
   for (const root of document.querySelectorAll<HTMLElement>("[data-hero-autoplay]")) {
     initHeroAutoplay(root);
-  }
-
-  // [data-open-lightbox="group"] buttons open that lightbox group at its first photo.
-  for (const button of document.querySelectorAll<HTMLElement>("[data-open-lightbox]")) {
-    button.addEventListener("click", () => {
-      const group = button.dataset.openLightbox ?? "";
-      document.querySelector<HTMLElement>(`[data-lightbox-item][data-lightbox-group="${CSS.escape(group)}"]`)?.click();
-    });
   }
 
   // Mobile drawer: [data-drawer-toggle] opens [data-drawer]; Escape, a link and a wide viewport close it.
@@ -45,17 +44,14 @@ export function initRedesignUi(): void {
   // Tour filters: [data-filter] buttons narrow [data-filter-item] cards inside [data-filter-scope].
   for (const scope of document.querySelectorAll<HTMLElement>("[data-filter-scope]")) {
     const buttons = [...scope.querySelectorAll<HTMLButtonElement>("[data-filter]")];
-    const search = scope.querySelector<HTMLInputElement>("[data-filter-search]");
-    const items = [...scope.querySelectorAll<HTMLElement>("[data-filter-item]")];
     const empty = scope.querySelector<HTMLElement>("[data-filter-empty]");
     let active = "all";
     const apply = () => {
-      const query = (search?.value ?? "").trim();
+      const items = [...scope.querySelectorAll<HTMLElement>("[data-filter-item]")];
       let shown = 0;
       for (const item of items) {
         const inCategory = active === "all" || (item.dataset.categories ?? "").split(" ").includes(active);
-        const matches = !query || (item.dataset.search ?? item.textContent ?? "").includes(query);
-        item.hidden = !(inCategory && matches);
+        item.hidden = !inCategory;
         if (!item.hidden) shown++;
       }
       if (empty) empty.hidden = shown > 0;
@@ -67,16 +63,8 @@ export function initRedesignUi(): void {
         apply();
       });
     }
-    search?.addEventListener("input", apply);
+    filterAppliers.push(apply);
     apply();
-  }
-
-  // Sticky headers that change once the page scrolls: [data-scrolled-header] gets data-scrolled.
-  const header = document.querySelector<HTMLElement>("[data-scrolled-header]");
-  if (header) {
-    const update = () => header.toggleAttribute("data-scrolled", window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
   }
 
   // Bring the current world's chip into view in the swipeable row on phones.

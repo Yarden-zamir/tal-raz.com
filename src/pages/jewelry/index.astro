@@ -4,10 +4,13 @@ import PuzzleLayout from "../../layouts/PuzzleLayout.astro";
 import TalProfile from "../../puzzle/TalProfile.astro";
 import JewelryBody from "../../puzzle/JewelryBody.astro";
 import { earrings, jewelry, rings } from "../../puzzle/shared";
+import { worlds } from "../../puzzle/worlds";
+
+const world = worlds.find((candidate) => candidate.id === "jewelry");
 ---
 
 <PuzzleLayout
-  title="צורפות"
+  title={world?.title ?? "צורפות"}
   description="טבעות, עגילים ותליונים בעבודת יד מהסטודיו של טל רז בקציר."
   image={jewelry.categories[0]?.cover.src}
 >
@@ -16,16 +19,17 @@ import { earrings, jewelry, rings } from "../../puzzle/shared";
       <nav class="text-sm text-l-muted" aria-label="פירורי לחם">
         <a href="/" class="hover:text-l-accent">דף הבית</a>
         <span aria-hidden="true"> / </span>
-        <span>עולם 04</span>
+        <span>עולם <span data-cms-text="worlds:items[id=jewelry].number">{world?.number ?? "04"}</span></span>
       </nav>
       <p class="mt-4 text-sm font-semibold tracking-[0.25em] text-l-leaf">
-        <span class="text-l-gold">04</span> · צורפות
+        <span class="text-l-gold" data-cms-text="worlds:items[id=jewelry].number">{world?.number ?? "04"}</span> ·{" "}
+        <span data-cms-text="worlds:items[id=jewelry].title">{world?.title ?? "צורפות"}</span>
       </p>
       <h1 class="l-display mt-1 text-[2.9rem] leading-[1.04] sm:text-[4.4rem]" data-cms-text="jewelry:title">
         {jewelry.title}
       </h1>
       <p class="mt-4 max-w-2xl text-lg text-l-muted">
-        {rings.length} טבעות ו-{earrings.length} עגילים בעבודת יד — כסף, ציפוי זהב ורימונים — ותליונים בהזמנה אישית. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.
+        <span data-jewelry-count="rings">{rings.length}</span> טבעות ו-<span data-jewelry-count="earrings">{earrings.length}</span> עגילים בעבודת יד — כסף, ציפוי זהב ורימונים — ותליונים בהזמנה אישית. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.
       </p>
       <TalProfile layout="card" class="mt-6 lg:hidden" />
       <JewelryBody class="mt-8" />

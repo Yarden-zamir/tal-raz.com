@@ -30,24 +30,25 @@ Run [tal-raz.com](https://tal-raz.com/) ("טל רז — תכשיט של טיול
 1. Static builds call `fetchLiveCmsContent` (`kitshn-cms/fetch`) against `CMS_ORIGIN` (default `https://tal-raz.com`, with automatic fallback to `https://tal-raz.yarden-zamir.com` if `CMS_ORIGIN` is unset and the primary hostname has not propagated yet).
 2. Optional build flags:
    - `CMS_DRAFT_ID=<slug>` overlays a draft from `cms_drafts` at build time.
-   - `CMS_PREVIEW=1` or `GITHUB_EVENT_NAME=pull_request` marks a PR preview build (`cmsBuildMeta.isPreview = true`, `import.meta.env.PUBLIC_CMS_PREVIEW = "1"`) and rewrites relative `/_kitshn/uploads/...` paths to the live origin so uploaded photos render on isolated preview hosts.
+   - `CMS_PREVIEW=1` or `GITHUB_EVENT_NAME=pull_request` marks a PR preview build (`cmsBuildMeta.isPreview = true`, `import.meta.env.PUBLIC_CMS_PREVIEW = "1"`), emits `<meta name="robots" content="noindex, nofollow">` (omitting JSON-LD) on every preview page, and rewrites relative `/_kitshn/uploads/...` paths to the live origin so uploaded photos render on isolated preview hosts.
    - `CMS_FIXTURE_FILE=<path>` or `CMS_OFFLINE=1` (reading gitignored `.cms-cache.json` created by `npm run cms -- pull-cache`) enable deterministic offline builds and tests.
 3. `src/lib/cmsConfig.ts` derives empty structural `defaults` via `createEmptyStore(sections)` and sets `authoritative: true`, so no site copy is baked into Git or client JavaScript and Settings hides destructive "reset to default" controls.
 
 ### Backups and CLI (`scripts/cms.mjs`)
 
-- `scripts/cms.mjs` (invoked via `npm run cms -- <cmd>`) is a zero-dependency Node script supporting `export [out.json]`, `list-drafts`, `pull-cache`, `draft-set` (using `kitshn op site.rows_mutate` with `ifVersion`), and `submit` (via `kitshn op site.rows_mutate` or `CMS_SUBMIT_TOKEN` against `/_kitshn/in/submit`).
+- `scripts/cms.mjs` (invoked via `npm run cms -- <cmd>`) is a zero-dependency Node script supporting `export [out.json]`, `list-drafts`, `pull-cache`, `draft-set` (using `kitshn op site.rows_mutate` with `ifVersion`), and `submit` (via `kitshn op site.rows_mutate`).
 - `.github/workflows/cms-backup.yml` runs daily at 03:00 UTC (and on manual `workflow_dispatch`), exporting live `cms` and `cms_drafts` to `cms-backup.json` and uploading it as a 90-day GitHub Actions artifact.
 
 ## Cross-Origin PR Redesign Previews
 
-Legacy in-repo `/v/1/`–`/v/10/` design variants have been retired from `main`. Redesign experiments now run as Git branches with automatic kitshn PR previews (`previews: true`):
+Legacy in-repo `/v/1/`–`/v/10/` design variants have been retired from `main`. Redesign experiments now run as Git branches with automatic kitshn PR previews (`previews: { suggest: { room: "Public apps" } }`):
 
 - `cmsConfig` sets `trustedPreviewOrigins` to exact allowed origins (`https://tal-raz.com`, `https://tal-raz.yarden-zamir.com`, `http://127.0.0.1:4321`, `http://localhost:4321` — never `"*"`) and `productionAdminUrl: "https://tal-raz.com/admin/"`.
 - `isPreviewMode()` detects PR preview builds (`import.meta.env.PUBLIC_CMS_PREVIEW === "1"`) and PR preview hostnames.
+- PR preview builds automatically emit `<meta name="robots" content="noindex, nofollow">` on every layout so search engines never index preview deployments.
 - In `previewMode`:
   - `hydrateCms` skips reading the preview card's empty `SiteDO` (keeping built live HTML intact) and connects `connectPreviewReceiver`.
-  - When embedded inside `https://tal-raz.com/admin/` (`<iframe>`), the page emits `kcms:preview-ready` and applies incoming `kcms:preview-apply` updates live (`reason === "preview"`), rewriting `/_kitshn/uploads/...` URLs to the production origin.
+  - When embedded inside `https://tal-raz.com/admin/` (`<iframe>`), the page emits `kcms:preview-ready`, applies incoming `kcms:preview-apply` updates live (`reason === "preview"`), supports cross-origin inline editing (`kcms:preview-inline` / `kcms:preview-pick`), and rewrites `/_kitshn/uploads/...` URLs to the production origin.
   - When opened standalone, `initCmsEditor` shows a quiet preview banner linking to `https://tal-raz.com/admin/`, and `/admin/` on the preview host directs the user back to the live Studio instead of touching preview storage.
   - Service worker registration is skipped on preview hosts so reloads stay fresh.
 
@@ -88,9 +89,9 @@ Legacy in-repo `/v/1/`–`/v/10/` design variants have been retired from `main`.
 
 ## DOM Hydration (`src/scripts/cmsBoot.ts` & `src/scripts/cmsRender.ts`)
 
-- `data-cms-text`, `data-cms-paragraphs`, `data-cms-image`, `data-cms-href`, and `data-cms-gallery` mark editable elements with `<section>:<path>` refs.
-- Complex lists (`tourMenu`, `polaroids`, `links`, `articles`, `videos`, `steps`, `categories`, `tourOptions`, `prose`) clone Astro-rendered `<template data-tpl>` blocks in `cmsRender.ts`.
-- `onHydrate` synchronizes cross-page values (`data-tour-title`, `data-tour-cover`, `data-tour-topic`, `data-wa-text`, `data-photo-count`, `data-landline-item`, `--meadow-image`, contact form fallbacks, and dynamic 404 new tours) across live load, draft load, and `reason === "preview"` `postMessage` frames.
+- `data-cms-text`, `data-cms-paragraphs`, `data-cms-image`, `data-cms-href`, `data-cms-tel`, `data-cms-mailto`, and `data-cms-gallery` mark editable elements with `<section>:<path>` refs.
+- Complex lists (`siteNav`, `tourMenu`, `popularTours`, `polaroids`, `links`, `articles`, `videos`, `steps`, `categories`, `jewelrySiblings`, `tourOptions`, `topicOptions`, `prose`) clone Astro-rendered `<template data-tpl>` blocks in `cmsRender.ts`.
+- `onHydrate` synchronizes cross-page values (`data-tour-title`, `data-walking-note`, `data-tour-cover`, `data-tour-topic`, `data-jewelry-wa`, `data-wa-text`, `data-photo-count`, `data-shipping-note`, `data-caption-ref`, `data-placeholder-ref`, `data-landline-item`, `data-contact-email-link`, `--meadow-image`, contact form WhatsApp fallback, `document.title`, and dynamic 404 new tours including walking routes and gallery captions) across live load, draft load, and `reason === "preview"` `postMessage` frames.
 - `src/lib/content.ts` shares pure formatting rules (jewelry catalog codes, alt text fallbacks, gallery tilts, prose parsing) between Astro build templates and browser renderers.
 
 ## Navigation Speed

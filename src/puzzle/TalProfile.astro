@@ -1,10 +1,11 @@
 ---
 /**
- * Tal's guide profile in three placements (card, strip, mini), wired to live CMS fields.
+ * Tal's guide profile in three placements (card, strip, mini), wired to live CMS fields
+ * (`site:sidebar.portrait`, `site:brand.shortName`, `site:sidebar.bio`, `site:contact`).
  */
 import Icon from "../components/Icon.astro";
-import { brand, contact, credentials, recommendations, talCloseUp, waBookingProps } from "./shared";
-import { site } from "../lib/data";
+import { brand, contact, credentials, recommendations, talPortrait, waBookingProps } from "./shared";
+import { phoneToTelHref, site } from "../lib/data";
 
 interface Props {
   layout: "card" | "strip" | "mini";
@@ -13,8 +14,9 @@ interface Props {
 
 const { layout, class: className } = Astro.props;
 const role = "מורת דרך מוסמכת וצורפת";
-const avatar = "object-cover object-[50%_28%]";
+const avatar = "object-cover object-[50%_20%]";
 const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition";
+const mobileTel = phoneToTelHref(contact.mobileDisplay, contact.mobileHref);
 ---
 
 {
@@ -29,11 +31,12 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
     >
       <div class="flex items-center gap-4">
         <img
-          src={talCloseUp.src}
-          width={talCloseUp.width ?? undefined}
-          height={talCloseUp.height ?? undefined}
-          alt={brand.shortName}
-          class:list={["size-20 shrink-0 rounded-full ring-4 ring-l-surface", avatar]}
+          src={talPortrait.src}
+          width={talPortrait.width ?? undefined}
+          height={talPortrait.height ?? undefined}
+          alt={talPortrait.alt || brand.shortName}
+          data-cms-image="site:sidebar.portrait"
+          class:list={["size-20 shrink-0 rounded-full bg-l-surface ring-4 ring-l-surface", avatar]}
           loading="eager"
         />
         <div class="min-w-0">
@@ -59,8 +62,8 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
         </a>
         <div class="grid grid-cols-2 gap-2">
           <a
-            href={contact.mobileHref}
-            data-cms-href="site:contact.mobileHref"
+            href={mobileTel}
+            data-cms-tel="site:contact.mobileDisplay"
             class:list={[cta, "px-2 text-[0.92rem] whitespace-nowrap text-l-ink ring-1 ring-l-ink/15 hover:bg-l-surface"]}
             dir="ltr"
           >
@@ -71,7 +74,7 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
             href="/#letters"
             class:list={[cta, "px-2 text-[0.92rem] whitespace-nowrap text-l-accent ring-1 ring-l-accent/25 hover:bg-l-tint"]}
           >
-            {recommendations.photos.length} המלצות
+            <span data-letters-count>{recommendations.photos.length}</span> המלצות
           </a>
         </div>
       </div>
@@ -87,11 +90,12 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
       data-tal-profile
     >
       <img
-        src={talCloseUp.src}
-        width={talCloseUp.width ?? undefined}
-        height={talCloseUp.height ?? undefined}
-        alt={brand.shortName}
-        class:list={["size-16 shrink-0 rounded-full ring-[3px] ring-l-card sm:row-span-2 sm:size-[4.75rem]", avatar]}
+        src={talPortrait.src}
+        width={talPortrait.width ?? undefined}
+        height={talPortrait.height ?? undefined}
+        alt={talPortrait.alt || brand.shortName}
+        data-cms-image="site:sidebar.portrait"
+        class:list={["size-16 shrink-0 rounded-full bg-l-surface ring-[3px] ring-l-card sm:row-span-2 sm:size-[4.75rem]", avatar]}
         loading="eager"
       />
       <div class="min-w-0">
@@ -112,8 +116,8 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
           וואטסאפ לטל
         </a>
         <a
-          href={contact.mobileHref}
-          data-cms-href="site:contact.mobileHref"
+          href={mobileTel}
+          data-cms-tel="site:contact.mobileDisplay"
           class:list={[cta, "h-10 px-4 text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"]}
           dir="ltr"
         >
@@ -139,18 +143,19 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-
       data-tal-profile
     >
       <img
-        src={talCloseUp.src}
-        width={talCloseUp.width ?? undefined}
-        height={talCloseUp.height ?? undefined}
+        src={talPortrait.src}
+        width={talPortrait.width ?? undefined}
+        height={talPortrait.height ?? undefined}
         alt=""
-        class:list={["size-10 shrink-0 rounded-full", avatar]}
+        data-cms-image="site:sidebar.portrait"
+        class:list={["size-10 shrink-0 rounded-full bg-l-surface", avatar]}
         loading="lazy"
       />
       <a href="/#about" class="min-w-0 flex-1 leading-tight">
-        <span class="block font-semibold text-l-accent">
+        <span class="block truncate font-semibold text-l-accent">
           <span data-cms-text="site:brand.shortName">{brand.shortName}</span> · מורת דרך
         </span>
-        <span class="block text-xs text-l-muted">{contact.location.split(" (")[0]}</span>
+        <span class="block truncate text-xs text-l-muted" data-cms-text="site:contact.location">{contact.location}</span>
       </a>
       <a
         {...waBookingProps}

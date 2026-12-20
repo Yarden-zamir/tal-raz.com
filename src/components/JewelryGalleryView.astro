@@ -2,16 +2,17 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PhotoGallery from "./PhotoGallery.astro";
 import Icon from "./Icon.astro";
-import { jewelry, whatsappProps, type JewelryGallery } from "../lib/data";
+import { jewelry, jewelryShippingNote, whatsappProps, type JewelryGallery } from "../lib/data";
 
 interface Props {
-  slug: "rings" | "earrings";
+  slug: "rings" | "earrings" | "pendants";
   gallery: JewelryGallery;
   pieceName: string;
 }
 
 const { slug, gallery, pieceName } = Astro.props;
 const siblings = jewelry.categories.filter((category) => category.slug !== slug);
+const shippingNote = jewelryShippingNote(jewelry);
 ---
 
 <BaseLayout
@@ -30,7 +31,10 @@ const siblings = jewelry.categories.filter((category) => category.slug !== slug)
     <p class="mt-2 text-[1.1rem] text-olive-dark" data-cms-text={`jewelry:${slug}.subtitle`}>{gallery.subtitle}</p>
     <p class="mt-3 flex items-start gap-2 rounded-lg bg-parchment-light px-4 py-2.5 text-[0.98rem] text-muted ring-1 ring-olive/20">
       <Icon name="sparkle" class="mt-1 size-4 shrink-0 text-purple" />
-      <span>לכל תכשיט מספר סידורי. לחצו על תמונה להגדלה, או על „הזמנה / בירור“ כדי לפנות עם המספר. משלוח בדואר: 15 ₪.</span>
+      <span>
+        לכל תכשיט מספר סידורי. לחצו על תמונה להגדלה, או על „הזמנה / בירור“ כדי לפנות עם המספר.{" "}
+        <span data-cms-text="jewelry:shippingNote" data-shipping-note>{shippingNote}</span>
+      </span>
     </p>
   </header>
 
@@ -47,14 +51,30 @@ const siblings = jewelry.categories.filter((category) => category.slug !== slug)
 
   <nav class="mt-8 flex flex-wrap items-center gap-2" aria-label="גלריות נוספות">
     <span class="text-[1rem] font-bold text-olive-dark">גלריות נוספות:</span>
-    {
-      siblings.map((category) => (
-        <a href={category.href} class="chip" data-cms-text={`jewelry:categories[slug=${category.slug}].title`}>
-          {category.title}
-        </a>
-      ))
-    }
-    <a {...whatsappProps(`שלום טל, אשמח לשאול על ${gallery.title}`)} target="_blank" rel="noopener" class="chip">
+    <span
+      class="contents"
+      data-cms-list="jewelry:categories"
+      data-cms-renderer="jewelrySiblings"
+      data-exclude-slug={slug}
+    >
+      {
+        siblings.map((category) => (
+          <a href={category.href} class="chip">
+            {category.title}
+          </a>
+        ))
+      }
+      <template data-tpl>
+        <a href="/" class="chip" data-slot="link"><span data-slot="title"></span></a>
+      </template>
+    </span>
+    <a
+      {...whatsappProps(`שלום טל, אשמח לשאול על ${gallery.title}`)}
+      data-jewelry-wa={slug}
+      target="_blank"
+      rel="noopener"
+      class="chip"
+    >
       <Icon name="whatsapp" class="size-4" />
       שאלה בוואטסאפ
     </a>

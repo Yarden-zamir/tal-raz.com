@@ -18,7 +18,7 @@ import { resolve } from "node:path";
 const DEFAULT_ORIGIN = "https://tal-raz.com";
 const FALLBACK_ORIGIN = "https://tal-raz.yarden-zamir.com";
 const CARD_ID = process.env.CMS_CARD_ID?.trim() || "app-tal-raz-com-1502387960-prod";
-const VALID_SECTIONS = new Set(["site", "pages", "tours", "jewelry"]);
+const VALID_SECTIONS = new Set(["site", "pages", "tours", "jewelry", "worlds"]);
 const DRAFT_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_ROW_BYTES = 240 * 1024;
 const TIMEOUT_MS = 15_000;
@@ -38,8 +38,7 @@ function usage() {
 
 Environment:
   CMS_ORIGIN        Override live site origin (default: ${DEFAULT_ORIGIN})
-  CMS_CARD_ID       Override kitshn site card ID (default: ${CARD_ID})
-  CMS_SUBMIT_TOKEN  Optional bearer token for POST /_kitshn/in/submit instead of kitshn CLI`);
+  CMS_CARD_ID       Override kitshn site card ID (default: ${CARD_ID})`);
 }
 
 function parseFlags(argv) {
@@ -520,29 +519,13 @@ async function cmdSubmit(flags) {
     die(`Submission payload is ${bytes} bytes (max ${MAX_ROW_BYTES} bytes).`);
   }
 
-  const submitToken = process.env.CMS_SUBMIT_TOKEN?.trim() || "";
-  if (submitToken) {
-    const res = await fetchJson(`${origin}/_kitshn/in/submit`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${submitToken}`,
-      },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) {
-      die(`POST ${origin}/_kitshn/in/submit failed (HTTP ${res.status}).`);
-    }
-    console.log(`Submitted section "${section}" for draft "${draftId}" via /_kitshn/in/submit.`);
-  } else {
-    runKitshnMutate({
-      cardId: CARD_ID,
-      collection: "cms_submissions",
-      action: "create",
-      data,
-    });
-    console.log(`Submitted section "${section}" for draft "${draftId}" to cms_submissions.`);
-  }
+  runKitshnMutate({
+    cardId: CARD_ID,
+    collection: "cms_submissions",
+    action: "create",
+    data,
+  });
+  console.log(`Submitted section "${section}" for draft "${draftId}" to cms_submissions.`);
   console.log(`Review and apply in Studio: ${origin}/admin/#drafts`);
 }
 

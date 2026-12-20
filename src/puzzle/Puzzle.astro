@@ -1,7 +1,8 @@
 ---
 /**
  * Centerpiece of the home page: Tal's four worlds as interlocking puzzle pieces, each a full-bleed photo linking
- * to its world page (/tours/, /house/, /consulting/, /jewelry/).
+ * to its world page (/tours/, /house/, /consulting/, /jewelry/). Every photo and text slot is CMS-wired via
+ * `worlds:items[id=...]` for Studio and cross-origin inline editing.
  */
 import Icon from "../components/Icon.astro";
 import { boardAspect, boardPiece, stackPiece } from "./puzzle";
@@ -55,48 +56,65 @@ const vars = (p: (typeof pieces)[number]) =>
 
   <ul class="pz-board" role="list">
     {
-      pieces.map((p, i) => (
-        <li class="pz-piece" style={vars(p)} data-quadrant={p.world.quadrant}>
-          <a href={p.world.href} class="pz-link" aria-label={`${p.world.title} — ${p.world.subtitle}`}>
-            <span class="pz-shape">
-              <img
-                src={p.world.photo.src}
-                width={p.world.photo.width ?? undefined}
-                height={p.world.photo.height ?? undefined}
-                alt=""
-                class="pz-photo"
-                style={`object-position:${p.world.focus}`}
-                loading={i < 2 ? "eager" : "lazy"}
-                decoding="async"
-              />
-              <span class="pz-scrim" aria-hidden="true" />
-              <svg class="pz-seam pz-seam-board" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-                <path d={p.board.d} class="pz-seam-gold" />
-                <path d={p.board.d} class="pz-seam-ivory" />
-              </svg>
-              <svg class="pz-seam pz-seam-stack" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-                <path d={p.stack.d} class="pz-seam-gold" />
-                <path d={p.stack.d} class="pz-seam-ivory" />
-              </svg>
-              <span class="pz-face">
-                {p.world.badge && <span class="pz-badge">{p.world.badge}</span>}
-                <span class="pz-text">
-                  <span class="pz-eyebrow">
-                    <span class="pz-number">{p.world.number}</span>
-                    {p.world.meta}
+      pieces.map((p, i) => {
+        const ref = `worlds:items[id=${p.world.id}]`;
+        return (
+          <li class="pz-piece" style={vars(p)} data-quadrant={p.world.quadrant}>
+            <a
+              href={p.world.href}
+              data-cms-href={`${ref}.href`}
+              data-world-link={p.world.id}
+              class="pz-link"
+              aria-label={`${p.world.title} — ${p.world.subtitle}`}
+            >
+              <span class="pz-shape">
+                <img
+                  src={p.world.photo.src}
+                  width={p.world.photo.width ?? undefined}
+                  height={p.world.photo.height ?? undefined}
+                  alt=""
+                  data-cms-image={`${ref}.photo`}
+                  class="pz-photo"
+                  style={`object-position:${p.world.focus}`}
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <span class="pz-scrim" aria-hidden="true" />
+                <svg class="pz-seam pz-seam-board" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={p.board.d} class="pz-seam-gold" />
+                  <path d={p.board.d} class="pz-seam-ivory" />
+                </svg>
+                <svg class="pz-seam pz-seam-stack" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={p.stack.d} class="pz-seam-gold" />
+                  <path d={p.stack.d} class="pz-seam-ivory" />
+                </svg>
+                <span class="pz-face">
+                  <span
+                    class="pz-badge"
+                    data-cms-text={`${ref}.badge`}
+                    data-cms-show={`${ref}.badge`}
+                    hidden={!p.world.badge?.trim() || undefined}
+                  >
+                    {p.world.badge ?? ""}
                   </span>
-                  <span class="pz-title l-display">{p.world.title}</span>
-                  <span class="pz-subtitle">{p.world.subtitle}</span>
-                  <span class="pz-cta">
-                    {p.world.cta}
-                    <Icon name="arrow-left" class="size-4" />
+                  <span class="pz-text">
+                    <span class="pz-eyebrow">
+                      <span class="pz-number" data-cms-text={`${ref}.number`}>{p.world.number}</span>
+                      <span data-cms-text={`${ref}.meta`} data-world-meta={p.world.id}>{p.world.meta}</span>
+                    </span>
+                    <span class="pz-title l-display" data-cms-text={`${ref}.title`}>{p.world.title}</span>
+                    <span class="pz-subtitle" data-cms-text={`${ref}.subtitle`}>{p.world.subtitle}</span>
+                    <span class="pz-cta">
+                      <span data-cms-text={`${ref}.cta`}>{p.world.cta}</span>
+                      <Icon name="arrow-left" class="size-4" />
+                    </span>
                   </span>
                 </span>
               </span>
-            </span>
-          </a>
-        </li>
-      ))
+            </a>
+          </li>
+        );
+      })
     }
   </ul>
   <span class="pz-medallion" aria-hidden="true">

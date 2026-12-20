@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { site, sidebarTours, tourHref } from "../lib/data";
+import { emailToMailtoHref, site, sidebarTours, tourHref } from "../lib/data";
 
 interface Props {
   path: string;
@@ -12,11 +12,15 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
 const { contact, brand } = site;
 const menuIdle = "text-white/90 hover:bg-white/10";
 const menuCurrent = "bg-white text-purple font-bold";
+const desktopIdle = "text-white/92 hover:bg-white/10 hover:text-white";
+const desktopCurrent = "bg-white/18 text-white shadow-inner";
+const mobileIdle = "text-white/92 hover:bg-white/10";
+const mobileCurrent = "bg-white/18 font-bold text-white";
 ---
 
 <header class="px-3 pt-4 sm:px-5 sm:pt-5">
   <div class="flex flex-col items-center text-center">
-    <a href="/" class="group inline-block rounded-md" aria-label={`${brand.name} — דף הבית`}>
+    <a href="/" class="group inline-block rounded-md" aria-label={`${brand.name} — דף הבית`} data-brand-home-link>
       <img
         src={brand.logo.src}
         width={brand.logo.width ?? undefined}
@@ -49,7 +53,12 @@ const menuCurrent = "bg-white text-purple font-bold";
         <span>תפריט</span>
       </button>
 
-      <ul class="hidden flex-wrap items-center gap-0.5 lg:flex">
+      <ul
+        class="hidden flex-wrap items-center gap-0.5 lg:flex"
+        data-cms-list="site:nav"
+        data-cms-renderer="siteNav"
+        data-current-path={path}
+      >
         {
           site.nav.map((item) => (
             <li>
@@ -57,7 +66,7 @@ const menuCurrent = "bg-white text-purple font-bold";
                 href={item.href}
                 class:list={[
                   "block rounded-md px-3 py-2 text-[1.08rem] font-medium whitespace-nowrap no-underline transition-colors duration-150",
-                  isActive(item.href) ? "bg-white/18 text-white shadow-inner" : "text-white/92 hover:bg-white/10 hover:text-white",
+                  isActive(item.href) ? desktopCurrent : desktopIdle,
                 ]}
                 aria-current={isActive(item.href) ? "page" : undefined}
               >
@@ -66,6 +75,22 @@ const menuCurrent = "bg-white text-purple font-bold";
             </li>
           ))
         }
+        <template data-tpl>
+          <li>
+            <a
+              href="/"
+              class:list={[
+                "block rounded-md px-3 py-2 text-[1.08rem] font-medium whitespace-nowrap no-underline transition-colors duration-150",
+                desktopIdle,
+              ]}
+              data-slot="link"
+              data-class-current={desktopCurrent}
+              data-class-idle={desktopIdle}
+            >
+              <span data-slot="label"></span>
+            </a>
+          </li>
+        </template>
       </ul>
 
       <div class="ms-auto flex items-center gap-0.5">
@@ -90,18 +115,25 @@ const menuCurrent = "bg-white text-purple font-bold";
           <Icon name="whatsapp" class="size-[1.4rem]" label="שיחת וואטסאפ עם טל" />
         </a>
         <a
-          href={contact.emailHref}
-          data-cms-href="site:contact.emailHref"
+          href={emailToMailtoHref(contact.email, contact.emailHref)}
+          data-cms-mailto="site:contact.email"
+          data-contact-email-link
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           title={contact.email}
+          aria-label={`שליחת מייל אל ${contact.email}`}
         >
-          <Icon name="mail" class="size-6" label={`שליחת מייל אל ${contact.email}`} />
+          <Icon name="mail" class="size-6" />
         </a>
       </div>
     </div>
 
     <div id="mobile-menu" class="border-t border-white/15 px-2 pt-1 pb-3 lg:hidden" hidden data-menu-panel>
-      <ul class="grid grid-cols-2 gap-1 sm:grid-cols-3">
+      <ul
+        class="grid grid-cols-2 gap-1 sm:grid-cols-3"
+        data-cms-list="site:nav"
+        data-cms-renderer="siteNav"
+        data-current-path={path}
+      >
         {
           site.nav.map((item) => (
             <li>
@@ -109,7 +141,7 @@ const menuCurrent = "bg-white text-purple font-bold";
                 href={item.href}
                 class:list={[
                   "flex min-h-11 items-center rounded-md px-3 text-[1.05rem] no-underline",
-                  isActive(item.href) ? "bg-white/18 font-bold text-white" : "text-white/92 hover:bg-white/10",
+                  isActive(item.href) ? mobileCurrent : mobileIdle,
                 ]}
                 aria-current={isActive(item.href) ? "page" : undefined}
               >
@@ -118,6 +150,19 @@ const menuCurrent = "bg-white text-purple font-bold";
             </li>
           ))
         }
+        <template data-tpl>
+          <li>
+            <a
+              href="/"
+              class:list={["flex min-h-11 items-center rounded-md px-3 text-[1.05rem] no-underline", mobileIdle]}
+              data-slot="link"
+              data-class-current={mobileCurrent}
+              data-class-idle={mobileIdle}
+            >
+              <span data-slot="label"></span>
+            </a>
+          </li>
+        </template>
       </ul>
       <details class="group mt-2 rounded-md bg-white/8" open={activeTour ? true : undefined}>
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md px-3 text-[1.05rem] font-bold [&::-webkit-details-marker]:hidden">

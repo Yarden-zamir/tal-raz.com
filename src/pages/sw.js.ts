@@ -32,8 +32,10 @@ const VERSION = `${gitCommitSha()}-${manifestTag}`;
 
 const PRECACHE = [
   "/",
+  "/tours/",
+  "/house/",
+  "/consulting/",
   "/about/",
-  "/our-home/",
   "/jewelry/",
   "/recommendations/",
   "/press/",

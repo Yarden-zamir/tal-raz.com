@@ -1,5 +1,5 @@
 ---
-/** The three walking levels of the nature tour, as cards with level dots. */
+/** The walking levels of the nature tour, as CMS-hydrated cards with level dots. */
 import { tourHref, walkingCards } from "./shared";
 
 interface Props {
@@ -9,45 +9,72 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<div class:list={["rounded-[1.75rem] bg-l-surface p-5 sm:p-7", className]}>
-  <div class="flex flex-wrap items-baseline justify-between gap-2">
-    <h3 class="l-display text-[1.9rem] text-l-ink">בחרו את דרגת ההליכה</h3>
-    <p class="text-l-muted">טיולי טבע ומפגשים, בכל קצב</p>
-  </div>
-  <ul class="mt-5 grid gap-3 sm:grid-cols-3" role="list">
-    {
-      walkingCards.map((card, i) => (
-        <li>
-          <a
-            href={tourHref(card.tour.slug)}
-            class="group flex items-center gap-4 rounded-2xl bg-l-card p-3 ring-1 ring-l-ink/5 transition-shadow hover:shadow-lg"
-          >
-            <img
-              src={card.cover.src}
-              width={card.cover.width ?? undefined}
-              height={card.cover.height ?? undefined}
-              alt=""
-              loading="lazy"
-              class="size-20 shrink-0 rounded-xl object-cover"
-              data-tour-cover={card.tour.slug}
-            />
-            <span class="min-w-0">
-              <span class="flex gap-1" aria-label={`דרגה ${i + 1} מתוך 3`}>
-                {[0, 1, 2].map((dot) => (
-                  <span class:list={["h-1.5 w-5 rounded-full", dot <= i ? "bg-l-leaf" : "bg-l-leaf/20"]} />
-                ))}
-              </span>
-              <span
-                class="l-display mt-2 block text-[1.4rem] leading-tight group-hover:text-l-accent"
-                data-tour-title={card.tour.slug}
+{
+  walkingCards.length > 0 && (
+    <div class:list={["rounded-[1.75rem] bg-l-surface p-5 sm:p-7", className]}>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="l-display text-[1.9rem] text-l-ink">בחרו את דרגת ההליכה</h3>
+        <p class="text-l-muted">טיולי טבע ומפגשים, בכל קצב</p>
+      </div>
+      <ul
+        class="mt-5 grid gap-3 sm:grid-cols-3"
+        role="list"
+        data-cms-list="tours:items"
+        data-cms-renderer="editorialWalking"
+      >
+        {
+          walkingCards.map((card, i) => (
+            <li>
+              <a
+                href={tourHref(card.tour.slug)}
+                class="group flex items-center gap-4 rounded-2xl bg-l-card p-3 ring-1 ring-l-ink/5 transition-shadow hover:shadow-lg"
               >
-                {card.tour.title}
+                <img
+                  src={card.cover.src}
+                  width={card.cover.width ?? undefined}
+                  height={card.cover.height ?? undefined}
+                  alt=""
+                  loading="lazy"
+                  class="size-20 shrink-0 rounded-xl object-cover"
+                  data-tour-cover={card.tour.slug}
+                />
+                <span class="min-w-0">
+                  <span class="flex gap-1" aria-label={`דרגה ${i + 1} מתוך ${walkingCards.length}`}>
+                    {walkingCards.map((_, dot) => (
+                      <span class:list={["h-1.5 w-5 rounded-full", dot <= i ? "bg-l-leaf" : "bg-l-leaf/20"]} />
+                    ))}
+                  </span>
+                  <span
+                    class="l-display mt-2 block text-[1.4rem] leading-tight group-hover:text-l-accent"
+                    data-tour-title={card.tour.slug}
+                  >
+                    {card.tour.title}
+                  </span>
+                  <span class="block text-sm text-l-muted" data-walking-note-plain={card.tour.slug}>
+                    {card.theme}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        <template data-tpl>
+          <li>
+            <a
+              href="/"
+              class="group flex items-center gap-4 rounded-2xl bg-l-card p-3 ring-1 ring-l-ink/5 transition-shadow hover:shadow-lg"
+              data-slot="link"
+            >
+              <img src="data:," alt="" loading="lazy" class="size-20 shrink-0 rounded-xl object-cover" data-slot="img" />
+              <span class="min-w-0">
+                <span class="flex gap-1" data-slot="dots"></span>
+                <span class="l-display mt-2 block text-[1.4rem] leading-tight group-hover:text-l-accent" data-slot="title"></span>
+                <span class="block text-sm text-l-muted" data-slot="theme"></span>
               </span>
-              <span class="block text-sm text-l-muted">{card.theme}</span>
-            </span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</div>
+            </a>
+          </li>
+        </template>
+      </ul>
+    </div>
+  )
+}

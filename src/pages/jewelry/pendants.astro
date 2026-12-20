@@ -1,0 +1,13 @@
+---
+import JewelryGalleryView from "../../components/JewelryGalleryView.astro";
+import { jewelry, type JewelryGallery } from "../../lib/data";
+
+const category = jewelry.categories.find((c) => c.slug === "pendants");
+const gallery: JewelryGallery = {
+  title: jewelry.pendants?.title?.trim() || category?.title || "תליונים",
+  subtitle: jewelry.pendants?.subtitle?.trim() || category?.subtitle || "תליונים בעבודת יד, בסטודיו בקציר ובהזמנה אישית",
+  photos: jewelry.pendants?.photos ?? [],
+};
+---
+
+<JewelryGalleryView slug="pendants" gallery={gallery} pieceName="תליון" />
