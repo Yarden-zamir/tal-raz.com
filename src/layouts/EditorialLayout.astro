@@ -25,11 +25,7 @@ const { title, description, image, preloadImage, noindex: explicitNoindex = fals
 const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const safePreloadImage = safeSrc(preloadImage);
 const builtManifestJson =
-  !cmsBuildMeta.isPreview &&
-  cmsBuildMeta.manifest?.sections &&
-  Object.keys(cmsBuildMeta.manifest.sections).length > 0
-    ? JSON.stringify(cmsBuildMeta.manifest)
-    : null;
+  !cmsBuildMeta.isPreview && cmsBuildMeta.builtManifest ? JSON.stringify(cmsBuildMeta.builtManifest) : null;
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
@@ -110,7 +106,7 @@ const footerCurrent = "font-semibold text-l-accent";
     <noscript><link rel="stylesheet" href={fontHref} /></noscript>
     {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body class={bodyClass} data-page-title={title ?? ""} data-home={title ? undefined : ""}>
     <a

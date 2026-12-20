@@ -36,43 +36,110 @@ function revealAuthSeparator(): void {
   if (slot?.childElementCount && separator) separator.hidden = false;
 }
 
+/** The kitshn sign-in URL that brings the owner back to this exact page (path, query and hash). */
+function loginHref(): string {
+  return `/_kitshn/login?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`;
+}
+
 function renderPublicAdminLink(): void {
   if (new URLSearchParams(location.search).get("kcms_preview") === "1") return;
   const slots = document.querySelectorAll<HTMLElement>("[data-cms-auth-slot]");
   if (!slots.length) return;
   for (const slot of slots) {
     const link = document.createElement("a");
-    link.href = cmsConfig.adminPath;
+    link.href = loginHref();
     link.textContent = "כניסת מנהל";
     link.className = "kcms-auth-btn inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[0.85rem] text-current no-underline transition-opacity hover:underline focus-visible:opacity-100";
     link.dataset.astroPrefetch = "false";
     link.dataset.noPrerender = "";
+    // The hash can change after render (in-page anchors), so rebuild the return path at click time.
+    link.addEventListener("click", () => {
+      link.href = loginHref();
+    });
     slot.replaceChildren(link);
   }
   revealAuthSeparator();
 }
 
+const STUDIO_CSS_TIMEOUT_MS = 10_000;
 let editorStylesPromise: Promise<void> | null = null;
+
+/** Appends one Studio stylesheet `<link>`; rejects on `error` or timeout and removes the broken link. */
+function attachStudioCss(href: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.kcmsStudioCss = "";
+    const timer = setTimeout(() => fail(new Error(`Studio CSS timed out after ${STUDIO_CSS_TIMEOUT_MS} ms: ${href}`)), STUDIO_CSS_TIMEOUT_MS);
+    function fail(error: Error): void {
+      clearTimeout(timer);
+      link.remove();
+      reject(error);
+    }
+    link.addEventListener("load", () => {
+      clearTimeout(timer);
+      resolve();
+    }, { once: true });
+    link.addEventListener("error", () => fail(new Error(`Studio CSS failed to load: ${href}`)), { once: true });
+    document.head.appendChild(link);
+  });
+}
 
 /**
  * Attaches the Studio stylesheet only when the editor loads. A static `?url` import yields just the hashed URL, so
- * public pages ship none of the Studio CSS. Resolves on load, error or a short timeout so a stalled stylesheet never
- * blocks the editor.
+ * public pages ship none of the Studio CSS. A failed or stalled load retries once with a cache-busting query; if that
+ * also fails the promise rejects (and resets, so a later call may try again) and the editor must not mount unstyled.
  */
 function loadEditorStyles(): Promise<void> {
-  editorStylesPromise ??= new Promise<void>((resolve) => {
-    if (document.querySelector("link[data-kcms-studio-css]")) return resolve();
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = studioCssUrl;
-    link.dataset.kcmsStudioCss = "";
-    const done = () => resolve();
-    link.addEventListener("load", done, { once: true });
-    link.addEventListener("error", done, { once: true });
-    setTimeout(done, 4000);
-    document.head.appendChild(link);
+  editorStylesPromise ??= (async () => {
+    try {
+      await attachStudioCss(studioCssUrl);
+    } catch (error) {
+      console.warn("[tal-raz] Retrying Studio CSS", error);
+      const retry = new URL(studioCssUrl, location.href);
+      retry.searchParams.set("kcms_retry", String(Date.now()));
+      await attachStudioCss(retry.href);
+    }
+  })().catch((error: unknown) => {
+    editorStylesPromise = null;
+    throw error;
   });
   return editorStylesPromise;
+}
+
+type EditorModule = typeof import("kitshn-cms/editor");
+
+/** Loads the Studio CSS and editor chunk together; resolves `null` (after logging) when either fails. */
+async function loadEditor(): Promise<EditorModule | null> {
+  const [styles, editor] = await Promise.allSettled([loadEditorStyles(), import("kitshn-cms/editor")]);
+  if (styles.status === "fulfilled" && editor.status === "fulfilled") return editor.value;
+  const reason = styles.status === "rejected" ? styles.reason : editor.status === "rejected" ? editor.reason : undefined;
+  console.error("[tal-raz] The editor did not load, so it stays closed.", reason);
+  return null;
+}
+
+/** A small, self-styled notice that the editor failed to load, with a reload button. */
+function showEditorLoadNotice(): void {
+  if (document.querySelector("[data-kcms-load-notice]")) return;
+  const notice = document.createElement("div");
+  notice.dataset.kcmsLoadNotice = "";
+  notice.setAttribute("role", "alert");
+  notice.dir = "rtl";
+  notice.style.cssText =
+    "position:fixed;inset-inline:12px;bottom:12px;z-index:2147483000;margin-inline:auto;max-width:28rem;" +
+    "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:8px;" +
+    "background:#2b2722;color:#fff;font:500 14px/1.4 Heebo,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+  const text = document.createElement("span");
+  text.textContent = "כלי העריכה לא נטען.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "טעינה מחדש";
+  button.style.cssText =
+    "min-height:40px;padding:6px 12px;border:0;border-radius:6px;background:#fff;color:#2b2722;font:inherit;cursor:pointer";
+  button.addEventListener("click", () => location.reload());
+  notice.append(text, button);
+  document.body.appendChild(notice);
 }
 
 const previewMode = isPreviewMode();
@@ -93,27 +160,34 @@ void (async () => {
   try {
     if (hasDraft || previewMode) {
       // Load Studio CSS and editor chunk in parallel with draft/preview hydration so draft banners and controls mount immediately.
-      const [, , { initCmsEditor }] = await Promise.all([
-        hydrateCms(config),
-        loadEditorStyles(),
-        import("kitshn-cms/editor"),
-      ]);
-      await initCmsEditor(config);
+      const editorReady = loadEditor();
+      await hydrateCms(config);
+      const editor = await editorReady;
+      if (!editor) {
+        if (!previewMode) {
+          renderPublicAdminLink();
+          showEditorLoadNotice();
+        }
+        return;
+      }
+      await editor.initCmsEditor(config);
       markNoPrefetch();
       revealAuthSeparator();
       return;
     }
 
-    // Anonymous public fast path: render a lightweight admin entry link with 0 bytes of Studio CSS or editor JS.
+    // Anonymous public fast path: render a lightweight sign-in link with 0 bytes of Studio CSS or editor JS.
     renderPublicAdminLink();
     const [, me] = await Promise.all([hydrateCms(config), getMe()]);
     if (me.signedIn && me.canControl) {
-      const [, { initCmsEditor }] = await Promise.all([
-        loadEditorStyles(),
-        import("kitshn-cms/editor"),
-      ]);
+      const editor = await loadEditor();
+      if (!editor) {
+        // Keep the sign-in link and never mount an unstyled editor.
+        showEditorLoadNotice();
+        return;
+      }
       for (const slot of document.querySelectorAll("[data-cms-auth-slot]")) slot.replaceChildren();
-      await initCmsEditor(config);
+      await editor.initCmsEditor(config);
       markNoPrefetch();
       revealAuthSeparator();
     }
