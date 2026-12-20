@@ -11,7 +11,7 @@ export default defineApp(({ zones }) =>
     output: "dist",
     hostname: zones.includes("tal-raz.com") ? ["tal-raz", "tal-raz.com"] : "tal-raz",
     suggest: { room: "Public apps" },
-    previews: true,
+    previews: { suggest: { room: "Public apps" } },
     spa: { fallback: "404.html" },
     uploads: {
       enabled: true,
