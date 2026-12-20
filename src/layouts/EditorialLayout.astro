@@ -6,8 +6,8 @@
 import "../styles/editorial.css";
 import Icon from "../components/Icon.astro";
 import TalProfile from "../editorial/TalProfile.astro";
-import { brand, contact, hasLandline, homeAnchors, waBookingProps } from "../editorial/shared";
-import { cmsBuildMeta, pages } from "../lib/data";
+import { brand, contact, hasLandline, waBookingProps } from "../editorial/shared";
+import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref, site } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -16,22 +16,25 @@ interface Props {
   description?: string;
   image?: string | undefined;
   preloadImage?: string | undefined;
+  noindex?: boolean;
   /** True on interior pages that need top offset below the fixed floating header. */
   padTop?: boolean;
 }
 
-const { title, description, image, preloadImage, padTop = false } = Astro.props;
-const noindex = cmsBuildMeta.isPreview;
+const { title, description, image, preloadImage, noindex: explicitNoindex = false, padTop = false } = Astro.props;
+const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
   "טל רז — מורת דרך, צורפת ומוזאולוגית מקציר. טיולים מודרכים, מפגשים וסדנאות תכשיטים בואדי עארה: טבע, אומנות ותרבויות.";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? brand.logo.src, Astro.site);
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 const telephones = [
-  contact.mobileDisplay?.trim() ? contact.mobileHref.replace(/^tel:/, "") : "",
-  contact.landlineDisplay?.trim() ? contact.landlineHref.replace(/^tel:/, "") : "",
+  contact.mobileDisplay?.trim() ? phoneToTelHref(contact.mobileDisplay, contact.mobileHref).replace(/^tel:/, "") : "",
+  contact.landlineDisplay?.trim() ? phoneToTelHref(contact.landlineDisplay, contact.landlineHref).replace(/^tel:/, "") : "",
 ].filter(Boolean);
 
 const jsonLd = {
@@ -53,6 +56,12 @@ const bodyClass =
   "editorial-body bg-l-bg font-assistant text-l-ink [--v-focus:var(--l-accent)] [--vp-accent:var(--l-accent)] [--vp-accent-2:var(--l-leaf)] [--vp-lead-font:var(--font-bellefair)] [--vp-route-bg:var(--l-surface)]";
 const menuButton =
   "grid size-11 shrink-0 place-items-center rounded-full text-l-ink transition-colors hover:bg-l-surface lg:hidden";
+const navIdle = "text-l-ink/75 hover:bg-l-surface hover:text-l-accent";
+const navCurrent = "bg-l-surface text-l-accent";
+const drawerIdle = "text-l-ink hover:text-l-accent";
+const drawerCurrent = "text-l-accent";
+const footerIdle = "hover:text-l-accent";
+const footerCurrent = "font-semibold text-l-accent";
 ---
 
 <!doctype html>
@@ -81,7 +90,7 @@ const menuButton =
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-page-title={title ?? ""} data-home={title ? undefined : ""}>
     <a
       href="#main"
       class="sr-only z-[70] rounded-full bg-l-accent px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3"
@@ -89,11 +98,11 @@ const menuButton =
       דילוג לתוכן
     </a>
 
-    <header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5" data-scrolled-header>
+    <header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
       <div
-        class="mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full bg-l-card/85 ps-5 pe-2 shadow-[0_10px_30px_-14px_rgb(43_22_48/0.4)] ring-1 ring-l-ink/6 backdrop-blur-xl backdrop-saturate-150"
+        class="mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-full bg-l-card/85 ps-4 pe-2 shadow-[0_10px_30px_-14px_rgb(43_22_48/0.4)] ring-1 ring-l-ink/6 backdrop-blur-xl backdrop-saturate-150 sm:gap-3 sm:ps-5"
       >
-        <a href="/" class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית`}>
+        <a href="/" class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית`} data-brand-home-link>
           <img
             src={brand.logo.src}
             width={brand.logo.width ?? 300}
@@ -104,26 +113,49 @@ const menuButton =
           />
         </a>
         <nav class="ms-auto hidden lg:block" aria-label="ניווט ראשי">
-          <ul class="flex items-center gap-1 text-[1rem] font-semibold" role="list">
+          <ul
+            class="flex items-center gap-0.5 text-[0.95rem] font-semibold xl:gap-1 xl:text-[1rem]"
+            role="list"
+            data-cms-list="site:nav"
+            data-cms-renderer="siteNav"
+            data-current-path={path}
+          >
             {
-              homeAnchors.map((item) => (
+              site.nav.map((item) => (
                 <li>
                   <a
                     href={item.href}
-                    class="rounded-full px-3 py-2 text-l-ink/75 transition-colors hover:bg-l-surface hover:text-l-accent"
+                    class:list={[
+                      "block rounded-full px-2.5 py-2 whitespace-nowrap transition-colors xl:px-3",
+                      isActive(item.href) ? navCurrent : navIdle,
+                    ]}
+                    aria-current={isActive(item.href) ? "page" : undefined}
                   >
                     {item.label}
                   </a>
                 </li>
               ))
             }
+            <template data-tpl>
+              <li>
+                <a
+                  href="/"
+                  class:list={["block rounded-full px-2.5 py-2 whitespace-nowrap transition-colors xl:px-3", navIdle]}
+                  data-slot="link"
+                  data-class-current={navCurrent}
+                  data-class-idle={navIdle}
+                >
+                  <span data-slot="label"></span>
+                </a>
+              </li>
+            </template>
           </ul>
         </nav>
         <a
           {...waBookingProps}
           target="_blank"
           rel="noopener"
-          class="ms-auto inline-flex h-12 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white shadow-md transition-colors hover:bg-l-accent-deep lg:ms-2"
+          class="ms-auto inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold whitespace-nowrap text-white shadow-md transition-colors hover:bg-l-accent-deep lg:ms-2"
         >
           <Icon name="whatsapp" class="size-5" />
           <span class="max-sm:hidden">תיאום טיול</span><span class="sm:hidden">וואטסאפ</span>
@@ -154,16 +186,39 @@ const menuButton =
         <Icon name="close" class="size-6" label="סגירת התפריט" />
       </button>
       <nav aria-label="ניווט ראשי">
-        <ul class="l-display grid gap-1 text-[2.1rem] leading-tight" role="list">
+        <ul
+          class="l-display grid gap-1 text-[2.1rem] leading-tight"
+          role="list"
+          data-cms-list="site:nav"
+          data-cms-renderer="siteNav"
+          data-current-path={path}
+        >
           {
-            homeAnchors.map((item) => (
+            site.nav.map((item) => (
               <li>
-                <a href={item.href} class="block py-1.5 text-l-ink hover:text-l-accent">
+                <a
+                  href={item.href}
+                  class:list={["block py-1.5", isActive(item.href) ? drawerCurrent : drawerIdle]}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                >
                   {item.label}
                 </a>
               </li>
             ))
           }
+          <template data-tpl>
+            <li>
+              <a
+                href="/"
+                class:list={["block py-1.5", drawerIdle]}
+                data-slot="link"
+                data-class-current={drawerCurrent}
+                data-class-idle={drawerIdle}
+              >
+                <span data-slot="label"></span>
+              </a>
+            </li>
+          </template>
         </ul>
       </nav>
       <TalProfile layout="strip" class="mt-8 rounded-2xl bg-l-surface p-4" />
@@ -194,8 +249,8 @@ const menuButton =
           <ul class="mt-4 grid gap-2.5" role="list">
             <li>
               <a
-                href={contact.mobileHref}
-                data-cms-href="site:contact.mobileHref"
+                href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+                data-cms-tel="site:contact.mobileDisplay"
                 data-cms-text="site:contact.mobileDisplay"
                 class="hover:text-l-accent"
                 dir="ltr"
@@ -205,8 +260,8 @@ const menuButton =
             </li>
             <li data-landline-item hidden={!hasLandline || undefined}>
               <a
-                href={contact.landlineHref}
-                data-cms-href="site:contact.landlineHref"
+                href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+                data-cms-tel="site:contact.landlineDisplay"
                 data-cms-text="site:contact.landlineDisplay"
                 class="hover:text-l-accent"
                 dir="ltr"
@@ -216,12 +271,24 @@ const menuButton =
             </li>
             <li>
               <a
-                href={contact.emailHref}
-                data-cms-href="site:contact.emailHref"
+                href={emailToMailtoHref(contact.email, contact.emailHref)}
+                data-cms-mailto="site:contact.email"
                 data-cms-text="site:contact.email"
                 class="hover:text-l-accent"
               >
                 {contact.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={contact.youtubeHref}
+                data-cms-href="site:contact.youtubeHref"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 hover:text-l-accent"
+              >
+                <Icon name="youtube" class="size-4 text-[#c4302b]" />
+                ערוץ היוטיוב של טל
               </a>
             </li>
             <li class="text-l-muted" data-cms-text="site:contact.location">{contact.location}</li>
@@ -229,12 +296,39 @@ const menuButton =
         </div>
         <div>
           <h2 class="text-sm font-semibold tracking-[0.2em] text-l-leaf">באתר</h2>
-          <ul class="mt-4 grid gap-2.5" role="list">
-            <li><a href="/#tours" class="hover:text-l-accent">כל הטיולים</a></li>
-            <li><a href="/jewelry/" class="hover:text-l-accent">גלריית תכשיטים</a></li>
-            <li><a href="/about/" class="hover:text-l-accent">מי אני</a></li>
-            <li><a href="/our-home/" class="hover:text-l-accent">הבית שלנו</a></li>
-            <li><a href="/contact/" class="hover:text-l-accent">טופס יצירת קשר</a></li>
+          <ul
+            class="mt-4 grid gap-2.5"
+            role="list"
+            data-cms-list="site:nav"
+            data-cms-renderer="siteNav"
+            data-current-path={path}
+          >
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class={isActive(item.href) ? footerCurrent : footerIdle}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <template data-tpl>
+              <li>
+                <a
+                  href="/"
+                  class={footerIdle}
+                  data-slot="link"
+                  data-class-current={footerCurrent}
+                  data-class-idle={footerIdle}
+                >
+                  <span data-slot="label"></span>
+                </a>
+              </li>
+            </template>
           </ul>
         </div>
       </div>

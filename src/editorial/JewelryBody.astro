@@ -29,13 +29,15 @@ const photoClass =
           href={`#${section.id}`}
           class="rounded-full border border-l-ink/15 bg-l-card px-4 py-2 font-semibold hover:border-l-accent hover:text-l-accent"
         >
-          {section.title} · {section.pieces.length}
+          <span data-cms-text={`jewelry:${section.id}.title`}>{section.title}</span> ·{" "}
+          <span data-jewelry-count={section.id}>{section.pieces.length}</span>
         </a>
       ))
     }
     <a
       href="#pendants"
       class="rounded-full border border-l-ink/15 bg-l-card px-4 py-2 font-semibold hover:border-l-accent hover:text-l-accent"
+      data-cms-text="jewelry:categories[slug=pendants].title"
     >
       {pendants?.title ?? "תליונים"}
     </a>
@@ -178,15 +180,18 @@ const photoClass =
             src={pendants.cover.src}
             width={pendants.cover.width ?? undefined}
             height={pendants.cover.height ?? undefined}
-            alt="תליון בעבודת יד"
+            alt={pendants.cover.alt || "תליון בעבודת יד"}
             loading="lazy"
+            data-cms-image="jewelry:categories[slug=pendants].cover"
             class="aspect-[4/3] size-full object-cover"
           />
           <div class="p-6 sm:p-10 md:ps-0">
-            <h2 id="jewelry-pendants" class="l-display text-[2.4rem] text-l-accent">
+            <h2 id="jewelry-pendants" class="l-display text-[2.4rem] text-l-accent" data-cms-text="jewelry:categories[slug=pendants].title">
               {pendants.title}
             </h2>
-            <p class="mt-3 text-lg text-l-ink/80">{pendants.subtitle}</p>
+            <p class="mt-3 text-lg text-l-ink/80" data-cms-text="jewelry:categories[slug=pendants].subtitle">
+              {pendants.subtitle}
+            </p>
             <div class="mt-6 flex flex-wrap gap-3">
               <a
                 {...waJewelryProps}
@@ -198,7 +203,8 @@ const photoClass =
                 וואטסאפ
               </a>
               <a
-                href={jewelryContactHref}
+                href={pendants.href || jewelryContactHref}
+                data-cms-href="jewelry:categories[slug=pendants].href"
                 class="inline-flex h-12 items-center gap-2 rounded-full bg-l-card px-6 font-semibold text-l-accent ring-1 ring-l-accent/25 hover:bg-l-accent hover:text-white"
               >
                 הזמנה אישית

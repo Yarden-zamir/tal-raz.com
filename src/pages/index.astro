@@ -12,25 +12,34 @@ import ContactCta from "../editorial/ContactCta.astro";
 import {
   allPieces,
   brand,
+  contact,
+  editorialTours,
+  heroSlides,
   home,
-  mainTourCards,
-  panoramaSlides,
+  mainTours,
   tourPhotoTotal,
   waBookingProps,
   type TourCard as Card,
 } from "../editorial/shared";
+import { site } from "../lib/data";
 
-const featuredOrder = ["nature-and-encounters", "ramadan-nights", "cooking-in-nature", "jewelry-workshop", "art-tours"];
-const bento = featuredOrder
-  .map((slug) => mainTourCards.find((card) => card.tour.slug === slug))
-  .filter((card): card is Card => Boolean(card));
-const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.slug));
+const { bento, rest } = editorialTours;
+const emptyCard: Card = {
+  tour: { slug: "", title: "", inSidebar: true, isWalkingLevel: false, paragraphs: [], photos: [] },
+  cover: { src: "data:,", alt: "" },
+  coverAlt: "",
+  tagline: "",
+  excerpt: "",
+  theme: "",
+  photoCount: 0,
+  borrowed: false,
+};
 ---
 
-<EditorialLayout preloadImage={panoramaSlides[0]?.src}>
+<EditorialLayout preloadImage={heroSlides[0]?.src}>
   <HeroAutoplay
     id="home-hero"
-    slides={panoramaSlides}
+    slides={heroSlides}
     cmsRef="pages:home.slides"
     class="h-[82svh] min-h-[560px]"
     controlsClass="end-5 bottom-[4.5rem] text-white sm:end-8 lg:bottom-6"
@@ -39,7 +48,9 @@ const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.sl
     <div class="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl items-end gap-10 px-5 pb-36 sm:px-8 lg:pb-14">
       <TalProfile layout="card" class="pointer-events-auto hidden w-[340px] shrink-0 lg:block" />
       <div class="min-w-0 text-white">
-        <p class="text-[0.85rem] font-semibold tracking-[0.3em] text-white/85">קציר · רכס הר אמיר · ואדי עארה</p>
+        <p class="text-[0.85rem] font-semibold tracking-[0.3em] text-white/85" data-cms-text="site:contact.location">
+          {contact.location}
+        </p>
         <h1
           class="l-display mt-3 max-w-3xl text-[3.1rem] leading-[1.02] sm:text-[4.6rem] lg:text-[5.2rem]"
           data-cms-text="pages:home.introTitle"
@@ -80,15 +91,15 @@ const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.sl
     <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 px-5 py-8 sm:px-8 md:grid-cols-4">
       <div>
         <dt class="text-sm text-l-muted">טיולים וסדנאות</dt>
-        <dd class="l-display text-[2.4rem] leading-tight text-l-accent">{mainTourCards.length}</dd>
+        <dd class="l-display text-[2.4rem] leading-tight text-l-accent" data-stat="tours">{mainTours.length}</dd>
       </div>
       <div>
         <dt class="text-sm text-l-muted">תמונות מהשטח</dt>
-        <dd class="l-display text-[2.4rem] leading-tight text-l-accent">{tourPhotoTotal}</dd>
+        <dd class="l-display text-[2.4rem] leading-tight text-l-accent" data-stat="tour-photos">{tourPhotoTotal}</dd>
       </div>
       <div>
         <dt class="text-sm text-l-muted">תכשיטים בעבודת יד</dt>
-        <dd class="l-display text-[2.4rem] leading-tight text-l-accent">{allPieces.length}</dd>
+        <dd class="l-display text-[2.4rem] leading-tight text-l-accent" data-jewelry-count="all">{allPieces.length}</dd>
       </div>
       <div>
         <dt class="text-sm text-l-muted">מתל אביב או חיפה</dt>
@@ -110,14 +121,21 @@ const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.sl
   <section id="tours" class="mx-auto max-w-6xl px-5 pb-20 sm:px-8" aria-labelledby="home-tours-heading">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">בטיולים שלי</p>
+        <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="site:sidebar.toursHeading">
+          {site.sidebar.toursHeading || "בטיולים שלי"}
+        </p>
         <h2 id="home-tours-heading" class="l-display mt-2 text-[2.7rem] leading-tight sm:text-[3.5rem]">
           טיולים, מפגשים וסדנאות
         </h2>
       </div>
       <p class="max-w-sm text-l-muted">כל טיול נבנה בהתאמה אישית לקבוצה — משפחות, צוותי עבודה, בתי ספר וחברים.</p>
     </div>
-    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[300px_300px]" role="list">
+    <ul
+      class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[300px_300px]"
+      role="list"
+      data-cms-list="tours:items"
+      data-cms-renderer="editorialBento"
+    >
       {
         bento.map((card, i) => (
           <li class:list={[i === 0 && "sm:col-span-2 lg:row-span-2"]}>
@@ -125,9 +143,27 @@ const rest = mainTourCards.filter((card) => !featuredOrder.includes(card.tour.sl
           </li>
         ))
       }
+      <template data-tpl="big">
+        <li class="sm:col-span-2 lg:row-span-2">
+          <TourCard card={emptyCard} look="overlay" big frame="min-h-[300px] rounded-[1.75rem]" />
+        </li>
+      </template>
+      <template data-tpl="small">
+        <li>
+          <TourCard card={emptyCard} look="overlay" frame="min-h-[300px] rounded-[1.75rem]" />
+        </li>
+      </template>
     </ul>
-    <ul class="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" role="list">
+    <ul
+      class="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+      role="list"
+      data-cms-list="tours:items"
+      data-cms-renderer="editorialRest"
+    >
       {rest.map((card) => <li><TourCard card={card} look="stacked" /></li>)}
+      <template data-tpl>
+        <li><TourCard card={emptyCard} look="stacked" /></li>
+      </template>
     </ul>
     <WalkingLevels class="mt-16" />
   </section>

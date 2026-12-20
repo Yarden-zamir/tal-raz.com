@@ -1,5 +1,6 @@
 ---
-/** A YouTube facade (kitshn-cms initYouTubeFacades): a local thumbnail that loads the player only on click. */
+/** A YouTube facade (kitshn-cms initYouTubeFacades): normalizes full URLs/IDs and falls back to YouTube thumbnails. */
+import { parseYouTubeId, youTubeThumbnailUrl } from "kitshn-cms/widgets";
 import Icon from "../components/Icon.astro";
 import type { PressVideo } from "../lib/content";
 
@@ -10,21 +11,23 @@ interface Props {
 }
 
 const { video, class: className, playClass = "bg-black/70 text-white" } = Astro.props;
+const ytId = parseYouTubeId(video.id) ?? video.id;
+const thumb = video.thumbnail?.trim() || (ytId ? youTubeThumbnailUrl(ytId) : "data:,");
 ---
 
 <a
-  href={video.id ? `https://www.youtube.com/watch?v=${video.id}` : "#"}
+  href={ytId ? `https://www.youtube.com/watch?v=${ytId}` : "#"}
   class:list={["group relative block aspect-video overflow-hidden", className]}
   data-yt-facade
-  data-yt-id={video.id}
-  data-yt-title={video.ytTitle}
+  data-yt-id={ytId}
+  data-yt-title={video.ytTitle || video.label}
   data-slot="link"
   aria-label={`הפעלת הסרטון: ${video.label}`}
   target="_blank"
   rel="noopener"
 >
   <img
-    src={video.thumbnail || "data:,"}
+    src={thumb}
     alt=""
     width="480"
     height="360"

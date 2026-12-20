@@ -24,7 +24,6 @@ export function initHeroAutoplay(root: HTMLElement): HeroAutoplay {
   const interval = Number(root.dataset.interval) || 4000;
   const controls = [...root.querySelectorAll<HTMLElement>("[data-hero-controls]")];
   const dots = root.querySelector<HTMLElement>("[data-slide-dots]");
-  const progress = root.querySelector<HTMLElement>("[data-hero-progress]");
   const label = (n: number) => `תמונה ${n} מתוך ${slides.length}`;
   let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -70,18 +69,12 @@ export function initHeroAutoplay(root: HTMLElement): HeroAutoplay {
     dotButtons.forEach((dot, k) => dot.setAttribute("aria-current", String(k === index)));
     root.dataset.heroIndex = String(index);
     warm(index + 1);
-    if (progress) {
-      progress.classList.remove("is-running");
-      void progress.offsetWidth;
-      if (!held && !document.hidden) progress.classList.add("is-running");
-    }
   }
 
   function schedule() {
     clearTimeout(timer);
     timer = undefined;
     if (held || document.hidden || slides.length < 2) {
-      progress?.classList.remove("is-running");
       return;
     }
     timer = setTimeout(() => {

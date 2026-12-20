@@ -2,7 +2,7 @@
 /** Recommendation letters (#letters) and press articles & YouTube facades (#press), CMS-wired. */
 import Icon from "../components/Icon.astro";
 import YouTube from "./YouTube.astro";
-import { press, recommendations } from "./shared";
+import { contact, press, recommendations } from "./shared";
 
 interface Props {
   class?: string;
@@ -14,7 +14,9 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
 
 <section id="letters" class:list={["border-y border-l-ink/8 bg-l-card py-20", className]} aria-labelledby="home-letters-heading">
   <div class="mx-auto max-w-6xl px-5 sm:px-8">
-    <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">{recommendations.photos.length} מכתבים</p>
+    <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">
+      <span data-letters-count>{recommendations.photos.length}</span> מכתבים
+    </p>
     <h2 id="home-letters-heading" class="l-display mt-2 text-[2.6rem] leading-tight" data-cms-text="pages:recommendations.title">
       {recommendations.title}
     </h2>
@@ -86,10 +88,24 @@ const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "data:," };
 </section>
 
 <section id="press" class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24" aria-labelledby="home-press-heading">
-  <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">בתקשורת</p>
-  <h2 id="home-press-heading" class="l-display mt-2 text-[2.6rem] leading-tight" data-cms-text="pages:press.title">
-    {press.title}
-  </h2>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">בתקשורת</p>
+      <h2 id="home-press-heading" class="l-display mt-2 text-[2.6rem] leading-tight" data-cms-text="pages:press.title">
+        {press.title}
+      </h2>
+    </div>
+    <a
+      href={contact.youtubeHref}
+      data-cms-href="site:contact.youtubeHref"
+      target="_blank"
+      rel="noopener"
+      class="inline-flex h-11 items-center gap-2 rounded-full border border-l-ink/15 bg-l-card px-5 font-semibold text-l-ink transition-colors hover:border-l-accent hover:text-l-accent"
+    >
+      <Icon name="youtube" class="size-5 text-[#c4302b]" />
+      לערוץ היוטיוב של טל
+    </a>
+  </div>
   <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_2fr]">
     <ul
       class="divide-y divide-l-ink/10 border-y border-l-ink/10"

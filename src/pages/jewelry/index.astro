@@ -18,7 +18,7 @@ import { earrings, jewelry, rings } from "../../editorial/shared";
         {jewelry.title}
       </h1>
       <p class="mt-4 max-w-2xl text-lg text-l-muted">
-        {rings.length} טבעות ו-{earrings.length} עגילים בעבודת יד. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.
+        <span data-jewelry-count="rings">{rings.length}</span> טבעות ו-<span data-jewelry-count="earrings">{earrings.length}</span> עגילים בעבודת יד. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.
       </p>
       <TalProfile layout="card" class="mt-6 lg:hidden" />
       <JewelryBody class="mt-8" />

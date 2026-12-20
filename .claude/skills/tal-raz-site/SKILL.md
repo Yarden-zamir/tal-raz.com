@@ -85,7 +85,7 @@ npm run cms -- submit \
   --note "Updated spring intro text"
 ```
 
-If `CMS_SUBMIT_TOKEN` is configured for an inbound webhook, `submit` posts to `https://tal-raz.com/_kitshn/in/submit`; otherwise it uses `kitshn op site.rows_mutate`.
+`submit` writes the proposal to `cms_submissions` via `kitshn op site.rows_mutate`.
 
 ### Direct `kitshn op site.rows_mutate` contract
 
@@ -147,10 +147,10 @@ git push -u origin redesign/<short-name>
 gh pr create --fill
 ```
 
-5. kitshn automatically builds the PR with `GITHUB_EVENT_NAME=pull_request` (`previewMode: true`, live content fetched from `https://tal-raz.com`, upload URLs rewritten to production R2) and deploys a live preview URL.
+5. kitshn automatically builds the PR with `GITHUB_EVENT_NAME=pull_request` (`previewMode: true`, `<meta name="robots" content="noindex, nofollow">` on every page, live content fetched from `https://tal-raz.com`, upload URLs rewritten to production R2) and deploys a live preview URL in the `Public apps` room.
 6. **Test real or draft content live inside the PR redesign:**
    - Open `https://tal-raz.com/admin/#drafts`, select or create a draft, open **פרטי טיוטה**, and paste the PR preview URL (or pass `--preview-url <url> --pr <num> --branch <name>` to `npm run cms -- draft-set`).
-   - Click **תצוגה מקדימה חיה** in the Studio. The Studio embeds the PR preview in an `<iframe>` and streams every text and photo edit live over `postMessage` (`trustedPreviewOrigins`) without giving the preview write access to production `SiteDO`.
+   - Click **תצוגה מקדימה חיה** in the Studio. The Studio embeds the PR preview in an `<iframe>`, streams every text and photo edit live over `postMessage` (`trustedPreviewOrigins`), and supports cross-origin inline editing without giving the preview write access to production `SiteDO`.
    - Opening the PR preview URL directly shows a quiet banner linking back to `https://tal-raz.com/admin/` and never writes to the preview card.
 7. Once Tal approves, merge the PR to `main`. Watch the production deploy and verify live:
 
@@ -166,7 +166,7 @@ If a workflow run fails, inspect `gh run view --log-failed -R Yarden-zamir/tal-r
 
 ## 4. Installing and logging into `kitshn` CLI (when needed)
 
-You do **not** need `kitshn` CLI for browser editing (`/admin/`), read-only `export` / `list-drafts` / `pull-cache`, or GitHub PR deploys. Install it when running `draft-set`, `submit` (without `CMS_SUBMIT_TOKEN`), `kitshn check`, `kitshn try`, or direct `kitshn op` commands:
+You do **not** need `kitshn` CLI for browser editing (`/admin/`), read-only `export` / `list-drafts` / `pull-cache`, or GitHub PR deploys. Install it when running `draft-set`, `submit`, `kitshn check`, `kitshn try`, or direct `kitshn op` commands:
 
 1. Follow the **[kitshn install instructions](https://kitshn.com/install/)**.
 2. Sign in to the server (with `talraz20@gmail.com` or Yarden's account):

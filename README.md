@@ -5,7 +5,7 @@ The website of **טל רז — תכשיט של טיול**: guided tours in Wadi 
 ## Single source of truth
 
 - **Content and photos** live in kitshn `SiteDO` (`cms`, `cms_drafts`, `cms_submissions`) and R2 (`/_kitshn/uploads/<id>`). No `src/data/*.json` files exist in Git.
-- **Code, layout, and schema** live in Git and preview through GitHub Pull Requests (`previews: true`).
+- **Code, layout, and schema** live in Git and preview through GitHub Pull Requests (`previews: { suggest: { room: "Public apps" } }`, built with `<meta name="robots" content="noindex, nofollow">`).
 
 At build time, `src/lib/data.ts` fetches the live `cms` sections from `https://tal-raz.com` via `kitshn-cms/fetch`.
 

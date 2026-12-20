@@ -32,6 +32,7 @@ const group = `tour-${tour.slug}`;
         data-lightbox-item
         data-lightbox-group={group}
         data-caption={photoAlt(lead, tour.title, 0)}
+        data-tour-cover-link={tour.slug}
       >
         <img
           src={lead.src}
@@ -40,6 +41,7 @@ const group = `tour-${tour.slug}`;
           alt={photoAlt(lead, tour.title, 0)}
           loading="eager"
           fetchpriority="high"
+          data-tour-cover={tour.slug}
           class="absolute inset-0 size-full object-cover"
         />
       </a>

@@ -38,8 +38,7 @@ function usage() {
 
 Environment:
   CMS_ORIGIN        Override live site origin (default: ${DEFAULT_ORIGIN})
-  CMS_CARD_ID       Override kitshn site card ID (default: ${CARD_ID})
-  CMS_SUBMIT_TOKEN  Optional bearer token for POST /_kitshn/in/submit instead of kitshn CLI`);
+  CMS_CARD_ID       Override kitshn site card ID (default: ${CARD_ID})`);
 }
 
 function parseFlags(argv) {
@@ -520,29 +519,13 @@ async function cmdSubmit(flags) {
     die(`Submission payload is ${bytes} bytes (max ${MAX_ROW_BYTES} bytes).`);
   }
 
-  const submitToken = process.env.CMS_SUBMIT_TOKEN?.trim() || "";
-  if (submitToken) {
-    const res = await fetchJson(`${origin}/_kitshn/in/submit`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${submitToken}`,
-      },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) {
-      die(`POST ${origin}/_kitshn/in/submit failed (HTTP ${res.status}).`);
-    }
-    console.log(`Submitted section "${section}" for draft "${draftId}" via /_kitshn/in/submit.`);
-  } else {
-    runKitshnMutate({
-      cardId: CARD_ID,
-      collection: "cms_submissions",
-      action: "create",
-      data,
-    });
-    console.log(`Submitted section "${section}" for draft "${draftId}" to cms_submissions.`);
-  }
+  runKitshnMutate({
+    cardId: CARD_ID,
+    collection: "cms_submissions",
+    action: "create",
+    data,
+  });
+  console.log(`Submitted section "${section}" for draft "${draftId}" to cms_submissions.`);
   console.log(`Review and apply in Studio: ${origin}/admin/#drafts`);
 }
 
