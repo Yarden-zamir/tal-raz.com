@@ -1,0 +1,120 @@
+---
+/** Tal's story, directions to Katzir and the wooden house on the home page (#about). */
+import Icon from "../components/Icon.astro";
+import { about, contact, home, housePhotos, mapImage, ourHome, talBlossom, talCloseUp } from "./shared";
+
+interface Props {
+  photo?: "guiding" | "blossom";
+  class?: string;
+}
+
+const { photo = "guiding", class: className } = Astro.props;
+const lead = photo === "blossom" ? talBlossom : talCloseUp;
+---
+
+<section id="about" class:list={["mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24", className]} aria-labelledby="home-about-heading">
+  <div class="grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
+    <img
+      src={lead.src}
+      width={lead.width ?? undefined}
+      height={lead.height ?? undefined}
+      alt="טל רז מדריכה בטיול"
+      loading="lazy"
+      class="aspect-[4/5] w-full rounded-[1.75rem] object-cover object-[50%_30%]"
+    />
+    <div>
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="pages:about.title">
+        {about.title}
+      </p>
+      <h2 id="home-about-heading" class="l-display mt-2 text-[2.6rem] leading-tight sm:text-[3.2rem]">
+        טל רז — מורת דרך וצורפת
+      </h2>
+      <p class="mt-5 text-lg leading-[1.85] text-l-ink/85" data-cms-text="pages:about.lead">
+        {about.lead}
+      </p>
+      {about.paragraphs[0] && <p class="mt-4 leading-[1.85] text-l-muted">{about.paragraphs[0]}</p>}
+      {about.paragraphs[2] && <p class="mt-4 leading-[1.85] text-l-muted">{about.paragraphs[2]}</p>}
+      <a
+        href="/about/"
+        class="mt-6 inline-flex items-center gap-2 font-semibold text-l-accent underline decoration-l-accent/30 underline-offset-4 hover:decoration-l-accent"
+      >
+        הסיפור המלא
+        <Icon name="arrow-left" class="size-4" />
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-16 grid gap-5 md:grid-cols-[1.1fr_1fr]">
+    <div class="rounded-[1.75rem] bg-l-surface p-6 sm:p-8">
+      <h3 class="l-display text-[2rem]">איך מגיעים</h3>
+      <p class="mt-1 text-lg font-semibold text-l-leaf" data-cms-text="pages:home.locationLine">
+        {home.locationLine}
+      </p>
+      <p class="mt-1 text-l-muted" data-cms-text="site:contact.location">
+        {contact.location}
+      </p>
+      <a
+        href={mapImage.src}
+        class="zoomable relative mt-5 block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
+        data-lightbox-item
+        data-caption="ואדי עארה — 5 דקות ממחלף עירון"
+        data-cms-image="pages:home.mapImage"
+      >
+        <img
+          src={mapImage.src}
+          width={mapImage.width ?? undefined}
+          height={mapImage.height ?? undefined}
+          alt={mapImage.alt ?? ""}
+          loading="lazy"
+          class="aspect-[16/9] w-full bg-white object-cover"
+        />
+      </a>
+      <a
+        href={contact.mapsHref}
+        data-cms-href="site:contact.mapsHref"
+        target="_blank"
+        rel="noopener"
+        class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white hover:bg-l-accent-deep"
+      >
+        <Icon name="map-pin" class="size-5" />
+        ניווט ב-Google Maps
+      </a>
+    </div>
+    <div class="grid content-start gap-4">
+      <div class="grid grid-cols-2 gap-4">
+        {
+          housePhotos.map((house) => (
+            <a
+              href={house.src}
+              class="zoomable block overflow-hidden rounded-2xl"
+              data-lightbox-item
+              data-lightbox-group="home-house"
+              data-caption={ourHome.title}
+            >
+              <img
+                src={house.src}
+                width={house.width ?? undefined}
+                height={house.height ?? undefined}
+                alt={`${ourHome.title} — בית העץ בקציר`}
+                loading="lazy"
+                class="aspect-square w-full object-cover"
+              />
+            </a>
+          ))
+        }
+      </div>
+      <div class="rounded-[1.75rem] border border-l-ink/10 p-6">
+        <h3 class="l-display text-[1.7rem]" data-cms-text="pages:ourHome.title">
+          {ourHome.title}
+        </h3>
+        <p class="mt-2 leading-[1.8] text-l-muted">
+          <span data-cms-text="pages:ourHome.lead">{ourHome.lead}</span> {ourHome.paragraphs[0]}
+        </p>
+        <a href="/our-home/" class="mt-3 inline-flex items-center gap-2 font-semibold text-l-accent hover:underline">
+          לביקור בבית
+          <Icon name="arrow-left" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

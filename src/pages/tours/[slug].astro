@@ -1,173 +1,58 @@
 ---
 import type { GetStaticPaths } from "astro";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Prose from "../../components/Prose.astro";
-import PhotoGallery from "../../components/PhotoGallery.astro";
-import BookingCta from "../../components/BookingCta.astro";
-import Icon from "../../components/Icon.astro";
-import {
-  NATURE_SLUG,
-  levelNotes,
-  photoCountLabel,
-  natureTour as nature,
-  relatedTours,
-  themedTours,
-  tourHref,
-  tours,
-  walkingLevels,
-  type Tour,
-} from "../../lib/data";
+import EditorialLayout from "../../layouts/EditorialLayout.astro";
+import TalProfile from "../../editorial/TalProfile.astro";
+import TourParts from "../../editorial/TourParts.astro";
+import { photoAlt, tourPage } from "../../editorial/shared";
+import { tours, type Tour } from "../../lib/data";
 
-export const getStaticPaths = (() => tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }))) satisfies GetStaticPaths;
+export const getStaticPaths = (() =>
+  tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }))) satisfies GetStaticPaths;
 
 interface Props {
   tour: Tour;
 }
 
 const { tour } = Astro.props;
-const isNature = tour.slug === NATURE_SLUG;
-const related = relatedTours(tour.slug);
-const ref = `tours:items[slug=${tour.slug}]`;
-const description = `${tour.title} — ${tour.paragraphs[0] ?? ""} טיול מודרך עם טל רז בואדי עארה.`.slice(0, 160);
+const data = tourPage(tour);
+const lead = data.gallery.photos[0] ?? data.card.cover;
+const group = `tour-${tour.slug}`;
 ---
 
-<BaseLayout
-  title={tour.title}
-  description={description}
-  activeTour={tour.isWalkingLevel ? NATURE_SLUG : tour.slug}
-  image={tour.photos[0]?.src}
->
-  {
-    tour.isWalkingLevel && (
-      <nav aria-label="פירורי לחם" class="mb-3 text-[0.95rem]">
-        <ol class="flex flex-wrap items-center gap-1.5 text-muted">
-          <li>
-            <a href="/" class="hover:text-purple hover:underline">דף הבית</a>
-          </li>
-          <li aria-hidden="true">
-            <Icon name="chevron-left" class="size-4" />
-          </li>
-          <li>
-            <a href={tourHref(nature.slug)} class="font-medium text-olive-dark hover:text-purple hover:underline" data-tour-title={nature.slug}>
-              {nature.title}
-            </a>
-          </li>
-          <li aria-hidden="true">
-            <Icon name="chevron-left" class="size-4" />
-          </li>
-          <li aria-current="page" class="font-medium text-purple" data-tour-title={tour.slug}>
-            {tour.title}
-          </li>
-        </ol>
-      </nav>
-    )
-  }
+<EditorialLayout title={tour.title} description={data.description} image={lead.src} preloadImage={lead.src} padTop>
+  <div class="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-10">
+    <TourParts tour={tour} data={data} part="head" />
+  </div>
 
-  <article class="paper p-5 sm:p-8">
-    <header>
-      <p class="eyebrow">{tour.isWalkingLevel ? `${nature.title} · דרגת הליכה` : "בטיולים שלי..."}</p>
-      <h1 class="page-title mt-1" data-cms-text={`${ref}.title`}>{tour.title}</h1>
-      <hr class="divider-olive mt-4 mb-5" />
-    </header>
+  <div class="mx-auto mt-8 grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <a
+        href={lead.src}
+        class="zoomable relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-l-surface"
+        data-lightbox-item
+        data-lightbox-group={group}
+        data-caption={photoAlt(lead, tour.title, 0)}
+      >
+        <img
+          src={lead.src}
+          width={lead.width ?? undefined}
+          height={lead.height ?? undefined}
+          alt={photoAlt(lead, tour.title, 0)}
+          loading="eager"
+          fetchpriority="high"
+          class="absolute inset-0 size-full object-cover"
+        />
+      </a>
+      <TalProfile layout="card" class="mt-6 lg:hidden" />
+      <TourParts tour={tour} data={data} part="text" class="mt-12" />
+      <TourParts tour={tour} data={data} part="booking" class="mt-12 lg:hidden" />
+      <TourParts tour={tour} data={data} part="gallery" class="mt-16" />
+    </div>
+    <div class="grid content-start gap-5 max-lg:hidden lg:sticky lg:top-28 lg:self-start">
+      <TalProfile layout="card" />
+      <TourParts tour={tour} data={data} part="booking" />
+    </div>
+  </div>
 
-    {
-      tour.isWalkingLevel && (
-        <div class="mb-6 flex flex-wrap gap-2" role="list" aria-label="דרגות הליכה">
-          {walkingLevels.map((level) => (
-            <a href={tourHref(level.slug)} class="chip" role="listitem" aria-current={level.slug === tour.slug ? "page" : undefined}>
-              <span data-tour-title={level.slug}>{level.title}</span>
-              <span class="text-[0.8rem] opacity-75">· {levelNotes[level.slug]}</span>
-            </a>
-          ))}
-        </div>
-      )
-    }
-
-    <Prose paragraphs={tour.paragraphs} lead routes={tour.isWalkingLevel} cmsRef={`${ref}.paragraphs`} />
-
-    {
-      isNature && (
-        <section class="mt-8" aria-labelledby="levels-heading">
-          <h2 id="levels-heading" class="font-display text-[1.4rem] font-bold text-purple">
-            בחרו את דרגת ההליכה
-          </h2>
-          <ul class="mt-4 grid gap-4 sm:grid-cols-3" role="list">
-            {walkingLevels.map((level, i) => (
-              <li>
-                <a
-                  href={tourHref(level.slug)}
-                  class="group block overflow-hidden rounded-lg bg-parchment-light ring-1 ring-olive/25 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg"
-                >
-                  {level.photos[0] && (
-                    <span class="block aspect-[4/3] overflow-hidden">
-                      <img
-                        src={level.photos[0].src}
-                        width={level.photos[0].width ?? undefined}
-                        height={level.photos[0].height ?? undefined}
-                        alt=""
-                        loading="lazy"
-                        class="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        data-tour-cover={level.slug}
-                      />
-                    </span>
-                  )}
-                  <span class="flex items-center justify-between gap-2 px-3.5 py-3">
-                    <span>
-                      <span class="block text-[1.1rem] font-bold text-purple" data-tour-title={level.slug}>{level.title}</span>
-                      <span class="block text-sm text-muted">{levelNotes[level.slug]}</span>
-                    </span>
-                    <span class="flex gap-0.5" aria-label={`דרגה ${i + 1} מתוך 3`}>
-                      {[0, 1, 2].map((dot) => (
-                        <span class:list={["size-2 rounded-full", dot <= i ? "bg-olive" : "bg-olive/25"]} aria-hidden="true" />
-                      ))}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <h2 class="mt-8 font-display text-[1.25rem] font-bold text-purple">טיולים בדגש מיוחד</h2>
-          <ul class="mt-3 flex flex-wrap gap-2" role="list">
-            {themedTours.map((themed) => (
-              <li>
-                <a href={tourHref(themed.slug)} class="chip" data-tour-title={themed.slug}>
-                  {themed.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-  </article>
-
-  <section class="mt-8" aria-labelledby="gallery-heading" hidden={tour.photos.length > 0 ? undefined : true}>
-    <h2 id="gallery-heading" class="mb-4 flex items-center gap-2 font-display text-[1.4rem] font-bold text-purple">
-      מהטיולים
-      <span class="text-base font-normal text-muted" data-photo-count={`${ref}.photos`}>{photoCountLabel(tour.photos.length)}</span>
-    </h2>
-    <PhotoGallery photos={tour.photos} cmsRef={`${ref}.photos`} group={`tour-${tour.slug}`} context={tour.title} />
-  </section>
-
-  {
-    related.length > 0 && (
-      <nav class="mt-8" aria-labelledby="related-heading">
-        <h2 id="related-heading" class="text-[1.05rem] font-bold text-olive-dark">
-          אולי יעניין אתכם גם
-        </h2>
-        <ul class="mt-2.5 flex flex-wrap gap-2" role="list">
-          {related.map((other) => (
-            <li>
-              <a href={tourHref(other.slug)} class="chip" data-tour-title={other.slug}>
-                {other.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
-
-  <BookingCta topic={tour.title} tourSlug={tour.slug} />
-</BaseLayout>
+  <TourParts tour={tour} data={data} part="related" class="mx-auto mt-20 max-w-6xl px-5 pb-24 sm:px-8" />
+</EditorialLayout>

@@ -9,6 +9,7 @@ import { initLightbox, initSlideshow, initYouTubeFacades } from "kitshn-cms/widg
 import { cmsConfig, isPreviewMode } from "../lib/cmsConfig";
 import { markNoPrefetch, registerServiceWorker } from "../lib/speed";
 import { collectTemplates, onHydrate, prepareNewTour, renderGallery, renderers, setYouTubeFacades } from "./cmsRender";
+import { initRedesignUi } from "./redesignUi";
 
 const previewMode = isPreviewMode();
 const config: EditorConfig = { ...cmsConfig, previewMode, renderers, renderGallery, onHydrate };
@@ -17,6 +18,7 @@ collectTemplates();
 prepareNewTour();
 initLightbox();
 for (const slideshow of document.querySelectorAll("[data-slideshow]")) initSlideshow(slideshow);
+initRedesignUi();
 setYouTubeFacades(initYouTubeFacades(document));
 markNoPrefetch();
 if (!previewMode) registerServiceWorker();

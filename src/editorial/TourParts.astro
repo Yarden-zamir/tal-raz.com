@@ -1,0 +1,202 @@
+---
+/**
+ * The parts of an editorial tour page, wired to live CMS refs (`tours:items[slug=...]`).
+ */
+import Icon from "../components/Icon.astro";
+import VProse from "./VProse.astro";
+import TourCardView from "./TourCard.astro";
+import { contact, photoAlt, tourHref, walkingLevelNote, whatsappProps, type TourPageData } from "./shared";
+import { photoCountLabel, type Tour } from "../lib/content";
+
+interface Props {
+  tour: Tour;
+  data: TourPageData;
+  part: "head" | "text" | "booking" | "gallery" | "related";
+  class?: string;
+}
+
+const { tour, data, part, class: className } = Astro.props;
+const { card, gallery, levels, related, parent } = data;
+const ref = `tours:items[slug=${tour.slug}]`;
+const group = `tour-${tour.slug}`;
+const caption = (i: number) => photoAlt(gallery.photos[i] ?? card.cover, tour.title, i);
+---
+
+{
+  part === "head" && (
+    <div class={className}>
+      <nav aria-label="פירורי לחם" class="text-sm text-l-muted">
+        <a href="/" class="hover:text-l-accent">דף הבית</a>
+        <span aria-hidden="true"> / </span>
+        {parent ? (
+          <a href={tourHref(parent.slug)} class="hover:text-l-accent" data-tour-title={parent.slug}>
+            {parent.title}
+          </a>
+        ) : (
+          <a href="/#tours" class="hover:text-l-accent">טיולים</a>
+        )}
+      </nav>
+      <p class="mt-5 text-sm font-semibold tracking-[0.25em] text-l-leaf">{card.theme}</p>
+      <h1 class="l-display mt-1 max-w-4xl text-[2.9rem] leading-[1.04] sm:text-[4.4rem]" data-cms-text={`${ref}.title`}>
+        {tour.title}
+      </h1>
+      {card.tagline && <p class="l-display mt-3 max-w-2xl text-[1.6rem] text-l-ink/70">{card.tagline}</p>}
+    </div>
+  )
+}
+
+{
+  part === "text" && (
+    <article class={className}>
+      {levels.length > 0 && (
+        <nav aria-label="דרגות הליכה" class="mb-10">
+          <p class="text-sm font-semibold text-l-muted">דרגת הליכה</p>
+          <ul class="mt-3 grid gap-2 sm:grid-cols-3" role="list">
+            {levels.map((level, i) => (
+              <li>
+                <a
+                  href={tourHref(level.tour.slug)}
+                  aria-current={level.tour.slug === tour.slug ? "page" : undefined}
+                  class="block rounded-2xl border border-l-ink/10 bg-l-card px-4 py-3 transition-colors hover:border-l-accent aria-[current=page]:border-l-accent aria-[current=page]:bg-l-accent aria-[current=page]:text-white"
+                >
+                  <span class="flex gap-1" aria-hidden="true">
+                    {[0, 1, 2].map((dot) => (
+                      <span class:list={["h-1 w-4 rounded-full bg-current", dot > i && "opacity-25"]} />
+                    ))}
+                  </span>
+                  <span class="l-display mt-1.5 block text-[1.3rem]" data-tour-title={level.tour.slug}>
+                    {level.tour.title}
+                  </span>
+                  <span class="block text-sm opacity-75">{walkingLevelNote(level.tour.slug)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <VProse
+        paragraphs={tour.paragraphs}
+        routes={tour.isWalkingLevel}
+        cmsRef={`${ref}.paragraphs`}
+        class="max-w-2xl text-l-ink/90"
+      />
+    </article>
+  )
+}
+
+{
+  part === "booking" && (
+    <div class:list={["rounded-[1.5rem] bg-l-surface p-6", className]}>
+      <h2 class="l-display text-[1.75rem] leading-tight">
+        מתכננים את <span data-tour-title={tour.slug}>{tour.title}</span>?
+      </h2>
+      <p class="mt-2 text-l-muted">כל טיול נבנה במיוחד עבור הקבוצה שלכם. ספרו לי מי אתם ומה מעניין אתכם.</p>
+      <div class="mt-5 grid gap-2.5">
+        <a
+          {...whatsappProps(data.waText)}
+          data-tour-topic={tour.slug}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-whatsapp-ink hover:brightness-105"
+        >
+          <Icon name="whatsapp" class="size-5" />
+          וואטסאפ לטל על הטיול
+        </a>
+        <a
+          href={data.booking}
+          data-tour-topic={tour.slug}
+          data-cta="contact"
+          class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-l-accent font-semibold text-white hover:bg-l-accent-deep"
+        >
+          <Icon name="calendar" class="size-5" />
+          בקשת הצעה לטיול
+        </a>
+        <a
+          href={contact.mobileHref}
+          data-cms-href="site:contact.mobileHref"
+          class="inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"
+          dir="ltr"
+        >
+          <Icon name="phone" class="size-5" />
+          <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+        </a>
+      </div>
+    </div>
+  )
+}
+
+{
+  part === "gallery" && (
+    <section class={className} aria-label={gallery.own ? "תמונות מהטיול" : "תמונות מטיולים קרובים"}>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="l-display text-[2.2rem]">{gallery.own ? "מהטיולים" : "מטיולים קרובים"}</h2>
+        <p class="text-l-muted">
+          <span data-photo-count={gallery.own ? `${ref}.photos` : undefined}>
+            {gallery.own ? photoCountLabel(tour.photos.length) : `(${gallery.photos.length} תמונות)`}
+          </span>{" "}
+          · לחצו להגדלה
+        </p>
+      </div>
+      <ul
+        class="mt-6 columns-2 gap-3 sm:gap-4 md:columns-3"
+        role="list"
+        data-cms-gallery={`${ref}.photos`}
+        data-gallery="photo"
+        data-no-tilt
+        data-keep-fallback={!gallery.own ? "" : undefined}
+        data-group={group}
+        data-context={tour.title}
+      >
+        {gallery.photos.map((photo, i) => (
+          <li class="mb-3 break-inside-avoid sm:mb-4">
+            <a
+              href={photo.src}
+              class="zoomable block overflow-hidden rounded-2xl bg-l-surface"
+              data-lightbox-item
+              data-lightbox-group={group}
+              data-caption={caption(i)}
+            >
+              <img
+                src={photo.src}
+                width={photo.width ?? undefined}
+                height={photo.height ?? undefined}
+                alt={caption(i)}
+                loading={i < 2 ? "eager" : "lazy"}
+                decoding="async"
+                class="h-auto w-full"
+              />
+            </a>
+          </li>
+        ))}
+        <template data-tpl>
+          <li class="mb-3 break-inside-avoid sm:mb-4">
+            <a
+              href="data:,"
+              class="zoomable block overflow-hidden rounded-2xl bg-l-surface"
+              data-lightbox-item
+              data-lightbox-group={group}
+              data-slot="link"
+            >
+              <img src="data:," alt="" loading="lazy" decoding="async" class="h-auto w-full" data-slot="img" />
+            </a>
+          </li>
+        </template>
+      </ul>
+    </section>
+  )
+}
+
+{
+  part === "related" && related.length > 0 && (
+    <section class={className} aria-label="טיולים קשורים">
+      <h2 class="l-display text-[2.2rem]">אולי יעניין אתכם גם</h2>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2" role="list">
+        {related.map((other) => (
+          <li>
+            <TourCardView card={other} look="row" frame="aspect-[4/3] rounded-2xl" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
