@@ -50,14 +50,23 @@ export function initHeroAutoplay(root: HTMLElement): HeroAutoplay {
     else dots.replaceChildren();
   }
 
-  /** Start loading a slide's photo before it shows, so the crossfade never reveals a blank frame. */
+  /**
+   * Start loading a slide's photo before it shows, so the crossfade never reveals a blank frame. Hidden slides keep
+   * their URL in `data-src` until then, so the first paint fetches only the first photo.
+   */
   function warm(i: number) {
     if (!slides.length) return;
     const img = slides[(i + slides.length) % slides.length]?.querySelector("img");
-    if (img && img.loading !== "eager") img.loading = "eager";
+    if (!img) return;
+    const deferred = img.getAttribute("data-src");
+    if (deferred) {
+      img.setAttribute("src", deferred);
+      img.removeAttribute("data-src");
+    }
+    if (img.loading !== "eager") img.loading = "eager";
   }
 
-  function goTo(i: number) {
+  function goTo(i: number, initial = false) {
     if (!slides.length) return;
     index = ((i % slides.length) + slides.length) % slides.length;
     slides.forEach((slide, k) => {
@@ -68,7 +77,8 @@ export function initHeroAutoplay(root: HTMLElement): HeroAutoplay {
     });
     dotButtons.forEach((dot, k) => dot.setAttribute("aria-current", String(k === index)));
     root.dataset.heroIndex = String(index);
-    warm(index + 1);
+    warm(index);
+    if (!initial) warm(index + 1);
   }
 
   function schedule() {
@@ -169,9 +179,11 @@ export function initHeroAutoplay(root: HTMLElement): HeroAutoplay {
 
   cleanups.set(root, destroy);
 
-  goTo(index);
-  warm(1);
-  warm(2);
+  goTo(index, true);
+  // Warm the next photo once the page has loaded, well before the first crossfade.
+  const warmNext = () => setTimeout(() => !signal.aborted && warm(index + 1), Math.min(2000, Math.max(250, interval / 3)));
+  if (document.readyState === "complete") warmNext();
+  else window.addEventListener("load", warmNext, { once: true, signal });
   schedule();
 
   return {

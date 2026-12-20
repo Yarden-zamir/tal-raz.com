@@ -66,7 +66,10 @@ export const heroSlides: ImageAsset[] = pages.home.slides.length
     ? [site.brand.backdrop]
     : [];
 
-export const talPortrait: ImageAsset = site.sidebar.portrait;
+/** Tal's portrait from the CMS, or the bundled 400×500 crop when the CMS has none. */
+export const talPortrait: ImageAsset = site.sidebar.portrait?.src
+  ? site.sidebar.portrait
+  : { src: "/images/tal-portrait.webp", width: 400, height: 500, alt: "טל רז" };
 export const mapImage = pages.home.mapImage;
 export const lupine = site.brand.backdrop;
 

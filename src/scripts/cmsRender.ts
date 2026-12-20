@@ -144,11 +144,23 @@ function renderHeroAutoplay(el: HTMLElement, photos: ImageAsset[], store: Store)
     if (!figure) return null;
     figure.classList.toggle("is-active", i === 0);
     const img = figure.querySelector("img");
-    setImage(img, photo);
     if (img) {
-      img.setAttribute("loading", i < 3 ? "eager" : "lazy");
-      if (i === 0) img.setAttribute("fetchpriority", "high");
-      else img.removeAttribute("fetchpriority");
+      // Hidden slides keep their URL in data-src (the slideshow promotes it on advance), so a re-render never fetches them.
+      if (i === 0) {
+        img.removeAttribute("data-src");
+        img.setAttribute("loading", "eager");
+        img.setAttribute("fetchpriority", "high");
+        img.setAttribute("decoding", "sync");
+        setImage(img, photo);
+      } else {
+        img.setAttribute("loading", "lazy");
+        img.removeAttribute("fetchpriority");
+        img.setAttribute("decoding", "async");
+        setImage(img, { ...photo, src: "" });
+        const src = safeSrc(photo.src);
+        if (src) img.setAttribute("data-src", src);
+        else img.removeAttribute("data-src");
+      }
     }
     return figure;
   });

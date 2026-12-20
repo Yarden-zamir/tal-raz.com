@@ -24,6 +24,12 @@ interface Props {
 const { title, description, image, preloadImage, noindex: explicitNoindex = false, padTop = false } = Astro.props;
 const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const safePreloadImage = safeSrc(preloadImage);
+const builtManifestJson =
+  !cmsBuildMeta.isPreview &&
+  cmsBuildMeta.manifest?.sections &&
+  Object.keys(cmsBuildMeta.manifest.sections).length > 0
+    ? JSON.stringify(cmsBuildMeta.manifest)
+    : null;
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
@@ -86,6 +92,7 @@ const footerCurrent = "font-semibold text-l-accent";
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {builtManifestJson && <meta name="kcms-built-manifest" content={builtManifestJson} />}
     <meta name="theme-color" content="#FAF7F2" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:type" content="website" />
@@ -98,7 +105,9 @@ const footerCurrent = "font-semibold text-l-accent";
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontHref} />
+    <link rel="preload" as="style" href={fontHref} />
+    <link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontHref} /></noscript>
     {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

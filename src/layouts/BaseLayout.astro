@@ -22,6 +22,14 @@ const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const { brand, contact } = site;
 const safeBackdrop = safeSrc(brand.backdrop?.src);
 const safePreloadImage = safeSrc(preloadImage);
+const builtManifestJson =
+  !cmsBuildMeta.isPreview &&
+  cmsBuildMeta.manifest?.sections &&
+  Object.keys(cmsBuildMeta.manifest.sections).length > 0
+    ? JSON.stringify(cmsBuildMeta.manifest)
+    : null;
+const fontsHref =
+  "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap";
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
@@ -70,6 +78,7 @@ const jsonLd = {
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {builtManifestJson && <meta name="kcms-built-manifest" content={builtManifestJson} />}
     <meta name="theme-color" content="#5A0165" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:type" content="website" />
@@ -82,12 +91,10 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap"
-    />
+    <link rel="preload" as="style" href={fontsHref} />
+    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
     {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
-    {safeBackdrop && <link rel="preload" as="image" href={safeBackdrop} fetchpriority="low" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>

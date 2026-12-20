@@ -252,9 +252,17 @@
 
 /* Discreet yet readable and touch-friendly admin entry in the footer. */
 [data-cms-auth-slot] .kcms-auth-btn {
-  opacity: 0.8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 40px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
   padding: 6px 10px;
   font-size: 0.85rem;
+  transition: opacity 0.15s;
 }
 
 [data-cms-auth-slot] .kcms-auth-btn.is-owner {
