@@ -2,15 +2,27 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSlideshow from "../components/HeroSlideshow.astro";
 import Icon from "../components/Icon.astro";
-import { pages, popularTours, site, tourHref, whatsappProps } from "../lib/data";
+import { DEFAULT_HOME_CTA, jewelry, pages, popularTours, site, tourHref, whatsappProps } from "../lib/data";
 
 const { home } = pages;
+const cta = {
+  heading: home.cta?.heading || DEFAULT_HOME_CTA.heading,
+  body: home.cta?.body || DEFAULT_HOME_CTA.body,
+  buttonText: home.cta?.buttonText || DEFAULT_HOME_CTA.buttonText,
+};
+const jewelryCardCover = jewelry.categories[0]?.cover?.src
+  ? jewelry.categories[0].cover
+  : (jewelry.rings?.photos?.[0] ?? { src: "", width: 375, height: 250, alt: "" });
+const jewelryCardTitle = jewelry.title || "גלריית תכשיטים";
+const jewelryCardSubtitle = jewelry.categories[0]?.subtitle || "טבעות ועגילים בעבודת יד, מהסטודיו בקציר";
 const polaroidLabel =
   "pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 rounded-sm bg-purple/90 px-2 py-1 text-center text-[0.8rem] leading-tight font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1 max-md:translate-y-0 max-md:bg-transparent max-md:p-0 max-md:text-purple max-md:opacity-100";
 ---
 
 <BaseLayout preloadImage={home.slides[0]?.src}>
-  <h1 class="sr-only">{site.brand.name} — {site.brand.tagline}</h1>
+  <h1 class="sr-only">
+    <span data-cms-text="site:brand.name">{site.brand.name}</span> — <span data-cms-text="site:brand.tagline">{site.brand.tagline}</span>
+  </h1>
 
   <div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_170px] md:items-start">
     <HeroSlideshow slides={home.slides} cmsRef="pages:home.slides" />
@@ -68,7 +80,8 @@ const polaroidLabel =
           href={home.mapImage.src}
           class="lightbox-trigger rounded-sm border border-black/10 bg-paper p-1 shadow-sm"
           data-lightbox-item
-          data-caption="ואדי עארה — 5 דקות ממחלף עירון"
+          data-caption={home.locationLine || site.contact.location}
+          data-caption-ref="pages:home.locationLine"
           data-cms-image="pages:home.mapImage"
         >
           <img
@@ -99,7 +112,12 @@ const polaroidLabel =
         <Icon name="sparkle" class="size-5 text-olive" />
         טיולים מבוקשים
       </h2>
-      <ul class="mt-3 flex flex-wrap gap-2" role="list">
+      <ul
+        class="mt-3 flex flex-wrap gap-2"
+        role="list"
+        data-cms-list="tours:items"
+        data-cms-renderer="popularTours"
+      >
         {
           popularTours.map((tour) => (
             <li>
@@ -109,6 +127,11 @@ const polaroidLabel =
             </li>
           ))
         }
+        <template data-tpl>
+          <li>
+            <a href="/" class="chip" data-slot="link"><span data-slot="title"></span></a>
+          </li>
+        </template>
       </ul>
     </div>
 
@@ -116,23 +139,34 @@ const polaroidLabel =
       href="/jewelry/"
       class="group relative flex min-h-36 overflow-hidden rounded-xl ring-1 ring-olive/25 transition-shadow hover:shadow-lg"
     >
-      <img src="/images/085-ea763be419.webp" alt="" width="375" height="250" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <img
+        src={jewelryCardCover.src}
+        alt=""
+        width={jewelryCardCover.width ?? undefined}
+        height={jewelryCardCover.height ?? undefined}
+        loading="lazy"
+        data-cms-image="jewelry:categories[0].cover"
+        class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+      />
       <span class="absolute inset-0 bg-gradient-to-t from-purple-dark/90 via-purple/40 to-transparent" aria-hidden="true"></span>
       <span class="relative mt-auto p-4 text-white">
-        <span class="flex items-center gap-2 text-[1.1rem] font-bold"><Icon name="gem" class="size-5" />גלריית תכשיטים</span>
-        <span class="mt-0.5 block text-sm text-white/85">טבעות ועגילים בעבודת יד, מהסטודיו בקציר</span>
+        <span class="flex items-center gap-2 text-[1.1rem] font-bold">
+          <Icon name="gem" class="size-5" />
+          <span data-cms-text="jewelry:title">{jewelryCardTitle}</span>
+        </span>
+        <span class="mt-0.5 block text-sm text-white/85" data-cms-text="jewelry:categories[0].subtitle">{jewelryCardSubtitle}</span>
       </span>
     </a>
 
     <div class="flex flex-col justify-between gap-3 rounded-xl bg-purple p-4 text-white shadow-md">
       <div>
-        <h2 class="text-[1.1rem] font-bold">מתכננים יום בואדי?</h2>
-        <p class="mt-1 text-sm text-white/85">קבוצות, משפחות, צוותי עבודה ובתי ספר — כל טיול נבנה במיוחד עבורכם.</p>
+        <h2 class="text-[1.1rem] font-bold" data-cms-text="pages:home.cta.heading">{cta.heading}</h2>
+        <p class="mt-1 text-sm text-white/85" data-cms-text="pages:home.cta.body">{cta.body}</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <a href="/contact/" class="btn min-h-10 bg-white px-4 py-2 text-purple hover:bg-parchment-light">
           <Icon name="mail" class="size-5" />
-          צור קשר
+          <span data-cms-text="pages:home.cta.buttonText">{cta.buttonText}</span>
         </a>
         <a {...whatsappProps("שלום טל, אשמח לתאם טיול בואדי עארה")} target="_blank" rel="noopener" class="btn btn-whatsapp min-h-10 px-4 py-2">
           <Icon name="whatsapp" class="size-5" />

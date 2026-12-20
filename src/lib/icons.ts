@@ -12,12 +12,9 @@ export type IconName =
   | "external"
   | "play"
   | "zoom-in"
-  | "zoom-out"
   | "calendar"
   | "users"
   | "sparkle"
   | "gem"
   | "arrow-left"
-  | "search"
-  | "camera"
-  | "leaf";
+  | "camera";

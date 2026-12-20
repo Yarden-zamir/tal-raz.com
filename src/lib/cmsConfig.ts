@@ -1,14 +1,21 @@
 /**
  * The kitshn-cms schema of tal-raz.com: four sections that cover every content block of the site, and the inquiries
  * inbox. SiteDO (`cms` + `cms_drafts` + `cms_submissions`) and R2 uploads are the single source of truth; `defaults`
- * holds only empty schema-derived shapes so no site copy is baked into Git or client bundles.
+ * holds schema-derived shapes (plus safe fallbacks for newly added fields absent from existing SiteDO rows).
  *
  * Each published section is stored as an immutable row in collection `cms`, referenced by `cms/manifest`.
  * Refs on the pages read `<section>:<path>`, for example `tours:items[slug=art-tours].photos`.
  */
 import { createEmptyStore } from "kitshn-cms/fetch";
 import type { CollectionSchema, FieldSchema, SectionSchema } from "kitshn-cms/schema";
-import type { Jewelry, Pages, Site, Tour } from "./content";
+import {
+  DEFAULT_CONTACT_PAGE,
+  DEFAULT_HOME_CTA,
+  type Jewelry,
+  type Pages,
+  type Site,
+  type Tour,
+} from "./content";
 
 export interface CmsContent {
   site: Site;
@@ -19,14 +26,18 @@ export interface CmsContent {
 
 const ltr = { dir: "ltr" } as const;
 
-const jewelryGallery = (key: "rings" | "earrings", label: string): FieldSchema => ({
+const jewelryGallery = (
+  key: "rings" | "earrings" | "pendants",
+  label: string,
+  fallbacks?: { title?: string; subtitle?: string },
+): FieldSchema => ({
   key,
   type: "object",
   label: `גלריית ${label}`,
   collapsed: true,
   fields: [
-    { key: "title", type: "text", label: "כותרת" },
-    { key: "subtitle", type: "text", label: "תת־כותרת" },
+    { key: "title", type: "text", label: "כותרת", ...(fallbacks?.title ? { default: fallbacks.title } : {}) },
+    { key: "subtitle", type: "text", label: "תת־כותרת", ...(fallbacks?.subtitle ? { default: fallbacks.subtitle } : {}) },
     {
       key: "photos",
       type: "gallery",
@@ -40,7 +51,7 @@ export const sections: SectionSchema[] = [
   {
     id: "site",
     label: "פרטי האתר",
-    description: "הלוגו, הסרגל הצדדי ופרטי ההתקשרות שמופיעים בכל עמוד.",
+    description: "הלוגו, תפריט הניווט, הסרגל הצדדי ופרטי ההתקשרות שמופיעים בכל עמוד.",
     page: "/",
     fields: [
       {
@@ -53,6 +64,18 @@ export const sections: SectionSchema[] = [
           { key: "tagline", type: "text", label: "שורת תיאור מתחת ללוגו" },
           { key: "logo", type: "image", label: "לוגו" },
           { key: "backdrop", type: "image", label: "תמונת הרקע (שדה התורמוסים)", maxDim: 2400 },
+        ],
+      },
+      {
+        key: "nav",
+        type: "list",
+        label: "תפריט ניווט ראשי",
+        itemNoun: "קישור",
+        itemLabel: "label",
+        defaultItem: { label: "", href: "/" },
+        fields: [
+          { key: "label", type: "text", label: "טקסט", required: true },
+          { key: "href", type: "url", label: "כתובת", help: "למשל /about/ או /jewelry/", ...ltr },
         ],
       },
       {
@@ -71,13 +94,10 @@ export const sections: SectionSchema[] = [
         type: "object",
         label: "פרטי התקשרות",
         fields: [
-          { key: "mobileDisplay", type: "text", label: "נייד (לתצוגה)", ...ltr },
-          { key: "mobileHref", type: "text", label: "קישור חיוג לנייד", help: "בפורמט tel:+972…", ...ltr },
-          { key: "landlineDisplay", type: "text", label: "טלפון בבית (לתצוגה)", ...ltr },
-          { key: "landlineHref", type: "text", label: "קישור חיוג לבית", help: "בפורמט tel:+972…", ...ltr },
+          { key: "mobileDisplay", type: "phone", label: "נייד", ...ltr },
+          { key: "landlineDisplay", type: "phone", label: "טלפון בבית (אופציונלי)", help: "השאירו ריק כדי להסתיר מהאתר", ...ltr },
           { key: "whatsappHref", type: "url", label: "קישור וואטסאפ" },
-          { key: "email", type: "text", label: "אימייל", ...ltr },
-          { key: "emailHref", type: "text", label: "קישור אימייל", help: "בפורמט mailto:…", ...ltr },
+          { key: "email", type: "email", label: "אימייל", ...ltr },
           { key: "youtubeHref", type: "url", label: "ערוץ היוטיוב" },
           { key: "location", type: "text", label: "מיקום" },
           { key: "mapsHref", type: "url", label: "קישור ל-Google Maps" },
@@ -88,7 +108,7 @@ export const sections: SectionSchema[] = [
   {
     id: "pages",
     label: "עמודים",
-    description: "דף הבית, מי אני, הבית שלנו, המלצות מטיילים וכתבות וסרטים.",
+    description: "דף הבית, מי אני, הבית שלנו, המלצות מטיילים, כתבות וסרטים וצור קשר.",
     page: "/",
     fields: [
       {
@@ -108,13 +128,24 @@ export const sections: SectionSchema[] = [
             fields: [
               { key: "image", type: "image", label: "תמונה" },
               { key: "label", type: "text", label: "כיתוב" },
-              { key: "href", type: "text", label: "קישור", help: "למשל /tours/art-tours/", ...ltr },
+              { key: "href", type: "url", label: "קישור", help: "למשל /tours/art-tours/", ...ltr },
             ],
           },
           { key: "introTitle", type: "text", label: "כותרת הפתק" },
           { key: "locationLine", type: "text", label: "שורת המיקום" },
           { key: "introParagraphs", type: "paragraphs", label: "פסקאות הפתיחה" },
           { key: "mapImage", type: "image", label: "מפת ואדי עארה" },
+          {
+            key: "cta",
+            type: "object",
+            label: "כרטיס קריאה לפעולה",
+            collapsed: true,
+            fields: [
+              { key: "heading", type: "text", label: "כותרת", default: DEFAULT_HOME_CTA.heading },
+              { key: "body", type: "textarea", label: "טקסט", rows: 2, default: DEFAULT_HOME_CTA.body },
+              { key: "buttonText", type: "text", label: "טקסט כפתור", default: DEFAULT_HOME_CTA.buttonText },
+            ],
+          },
         ],
       },
       {
@@ -201,7 +232,7 @@ export const sections: SectionSchema[] = [
             itemImage: "thumbnail",
             defaultItem: { id: "", label: "", ytTitle: "", thumbnail: "" },
             fields: [
-              { key: "id", type: "text", label: "סרטון YouTube", help: "קישור לסרטון או מזהה בן 11 תווים", required: true, ...ltr },
+              { key: "id", type: "youtube", label: "סרטון YouTube", help: "קישור לסרטון או מזהה בן 11 תווים", required: true },
               { key: "label", type: "text", label: "תיאור" },
               { key: "ytTitle", type: "text", label: "שם הסרטון ביוטיוב" },
               {
@@ -212,6 +243,35 @@ export const sections: SectionSchema[] = [
                 help: "ריק: התמונה של YouTube",
               },
             ],
+          },
+        ],
+      },
+      {
+        key: "contact",
+        type: "object",
+        label: "צור קשר",
+        collapsed: true,
+        fields: [
+          { key: "eyebrow", type: "text", label: "כותרת קטנה", default: DEFAULT_CONTACT_PAGE.eyebrow },
+          { key: "title", type: "text", label: "כותרת העמוד", default: DEFAULT_CONTACT_PAGE.title },
+          { key: "intro", type: "textarea", label: "פסקת פתיחה", rows: 2, default: DEFAULT_CONTACT_PAGE.intro },
+          { key: "formHeading", type: "text", label: "כותרת הטופס", default: DEFAULT_CONTACT_PAGE.formHeading },
+          { key: "placeholder", type: "text", label: "טקסט עזר בתיבת ההודעה", default: DEFAULT_CONTACT_PAGE.placeholder },
+          {
+            key: "generalTopics",
+            type: "list",
+            label: "נושאים כלליים בטופס",
+            itemNoun: "נושא",
+            of: { type: "text", label: "נושא" },
+            default: DEFAULT_CONTACT_PAGE.generalTopics,
+          },
+          {
+            key: "jewelryTopics",
+            type: "list",
+            label: "נושאי תכשיטים בטופס",
+            itemNoun: "נושא",
+            of: { type: "text", label: "נושא" },
+            default: DEFAULT_CONTACT_PAGE.jewelryTopics,
           },
         ],
       },
@@ -236,6 +296,11 @@ export const sections: SectionSchema[] = [
           title: "טיול חדש",
           inSidebar: true,
           isWalkingLevel: false,
+          walkingNote: "",
+          featured: false,
+          theme: "",
+          categories: [],
+          relatedSlugs: [],
           paragraphs: [],
           photos: [],
         }),
@@ -251,6 +316,25 @@ export const sections: SectionSchema[] = [
           { key: "title", type: "text", label: "שם הטיול", required: true },
           { key: "inSidebar", type: "boolean", label: "מופיע ברשימת „בטיולים שלי...“" },
           { key: "isWalkingLevel", type: "boolean", label: "דרגת הליכה (תחת טיולי טבע ומפגשים)" },
+          { key: "walkingNote", type: "text", label: "הערת דרגת הליכה", help: "למשל: 3–6 ק״מ (מוצג לדרגות הליכה)" },
+          { key: "featured", type: "boolean", label: "טיול מומלץ / מבוקש" },
+          { key: "theme", type: "text", label: "תגית נושא", help: "כותרת קצרה לתחום הטיול" },
+          {
+            key: "categories",
+            type: "list",
+            label: "קטגוריות סינון",
+            itemNoun: "קטגוריה",
+            of: { type: "text", label: "קטגוריה" },
+            help: "תגיות לסינון הטיול (למשל: טבע, תרבות, אומנות, נשים, סדנה, קבוצות)",
+          },
+          {
+            key: "relatedSlugs",
+            type: "list",
+            label: "טיולים קשורים (מזהים)",
+            itemNoun: "מזהה",
+            of: { type: "text", label: "מזהה טיול", ...ltr },
+            help: "מזהי טיולים שיופיעו תחת „אולי יעניין אתכם גם“ (ריק = ברירת מחדל)",
+          },
           {
             key: "paragraphs",
             type: "paragraphs",
@@ -265,12 +349,18 @@ export const sections: SectionSchema[] = [
   {
     id: "jewelry",
     label: "תכשיטים",
-    description: "גלריית התכשיטים: הסבר ההזמנה, הקטגוריות, הטבעות והעגילים.",
+    description: "גלריית התכשיטים: הסבר ההזמנה, הקטגוריות, הטבעות, העגילים והתליונים.",
     page: "/jewelry/",
     fields: [
       { key: "title", type: "text", label: "כותרת" },
       { key: "intro", type: "textarea", label: "פתיח" },
       { key: "steps", type: "paragraphs", label: "שלבי ההזמנה" },
+      {
+        key: "shippingNote",
+        type: "text",
+        label: "הערת משלוח",
+        help: "מופיעה בראש גלריות התכשיטים. אם ריק — מוצג שלב המשלוח מתוך „שלבי ההזמנה“.",
+      },
       {
         key: "categories",
         type: "list",
@@ -278,17 +368,30 @@ export const sections: SectionSchema[] = [
         itemNoun: "קטגוריה",
         itemLabel: "title",
         itemImage: "cover",
-        defaultItem: { slug: "", title: "", subtitle: "", href: "/contact/", cover: { src: "", alt: "" }, count: 0 },
+        uniqueKey: "slug",
+        defaultItem: () => ({
+          slug: `cat-${Date.now().toString(36)}`,
+          title: "",
+          subtitle: "",
+          href: "/contact/",
+          cover: { src: "", alt: "" },
+          count: 0,
+        }),
         fields: [
-          { key: "title", type: "text", label: "שם" },
+          { key: "slug", type: "text", label: "מזהה", help: "rings, earrings, pendants או מזהה ייחודי", required: true, ...ltr },
+          { key: "title", type: "text", label: "שם", required: true },
           { key: "subtitle", type: "text", label: "תיאור" },
-          { key: "href", type: "text", label: "קישור", ...ltr },
+          { key: "href", type: "url", label: "קישור", ...ltr },
           { key: "cover", type: "image", label: "תמונת שער" },
           { key: "customOrderOnly", type: "boolean", label: "בסטודיו ובהזמנה אישית בלבד" },
         ],
       },
       jewelryGallery("rings", "טבעות"),
       jewelryGallery("earrings", "עגילים"),
+      jewelryGallery("pendants", "תליונים", {
+        title: "תליונים",
+        subtitle: "תליונים בעבודת יד, בסטודיו בקציר ובהזמנה אישית",
+      }),
     ],
   },
 ];
@@ -318,9 +421,9 @@ export const collections: CollectionSchema[] = [
 
 const emptyStore = createEmptyStore(sections, { locales: ["he"] });
 
-/** Schema-derived empty defaults: never embeds mutable copy in Git or client JS. */
+/** Schema-derived defaults: keeps live SiteDO authoritative while giving newly added fields safe fallbacks. */
 export const defaults: CmsContent = {
-  site: { ...(emptyStore.site as Site), nav: [] },
+  site: emptyStore.site as Site,
   pages: emptyStore.pages as Pages,
   tours: emptyStore.tours as { items: Tour[] },
   jewelry: emptyStore.jewelry as Jewelry,
@@ -363,5 +466,3 @@ export const cmsConfig = {
   siteUrl: "/",
   phoneCountryCode: "972",
 } as const;
-
-export const baseConfig = cmsConfig;

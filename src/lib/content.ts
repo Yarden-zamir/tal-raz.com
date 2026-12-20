@@ -1,6 +1,6 @@
 /**
  * Content types and pure helpers shared by the Astro pages (build time) and the CMS renderers (browser). Nothing here
- * imports the data files, so the browser applies the same rules to edited content as the build does to the defaults.
+ * imports the build-time SiteDO loader (`data.ts`), so the browser applies the same rules to live and draft edits.
  */
 
 export interface ImageAsset {
@@ -33,12 +33,12 @@ export interface Site {
   };
   contact: {
     mobileDisplay: string;
-    mobileHref: string;
+    mobileHref?: string;
     landlineDisplay: string;
-    landlineHref: string;
+    landlineHref?: string;
     whatsappHref: string;
     email: string;
-    emailHref: string;
+    emailHref?: string;
     youtubeHref: string;
     location: string;
     mapsHref: string;
@@ -51,6 +51,11 @@ export interface Tour {
   title: string;
   inSidebar: boolean;
   isWalkingLevel: boolean;
+  walkingNote?: string;
+  featured?: boolean;
+  relatedSlugs?: string[];
+  theme?: string;
+  categories?: string[];
   paragraphs: string[];
   photos: ImageAsset[];
 }
@@ -75,6 +80,22 @@ export interface PressVideo {
   ytTitle: string;
 }
 
+export interface HomeCta {
+  heading: string;
+  body: string;
+  buttonText: string;
+}
+
+export interface ContactPageContent {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  formHeading: string;
+  placeholder: string;
+  generalTopics: string[];
+  jewelryTopics: string[];
+}
+
 export interface Pages {
   home: {
     slides: ImageAsset[];
@@ -83,11 +104,13 @@ export interface Pages {
     locationLine: string;
     introParagraphs: string[];
     mapImage: ImageAsset;
+    cta?: HomeCta;
   };
   about: { title: string; lead: string; paragraphs: string[]; closing: string };
   ourHome: { title: string; lead: string; paragraphs: string[]; links: NavItem[]; photos: ImageAsset[] };
   recommendations: { title: string; intro: string; photos: ImageAsset[] };
   press: { title: string; articles: PressArticle[]; videos: PressVideo[] };
+  contact?: ContactPageContent;
 }
 
 export interface JewelryCategory {
@@ -111,10 +134,28 @@ export interface Jewelry {
   title: string;
   intro: string;
   steps: string[];
+  shippingNote?: string;
   categories: JewelryCategory[];
   rings: JewelryGallery;
   earrings: JewelryGallery;
+  pendants?: JewelryGallery;
 }
+
+export const DEFAULT_HOME_CTA: HomeCta = {
+  heading: "מתכננים יום בואדי?",
+  body: "קבוצות, משפחות, צוותי עבודה ובתי ספר — כל טיול נבנה במיוחד עבורכם.",
+  buttonText: "צור קשר",
+};
+
+export const DEFAULT_CONTACT_PAGE: ContactPageContent = {
+  eyebrow: "נשמח לשמוע מכם",
+  title: "צור קשר",
+  intro: "לתיאום טיול, סדנת תכשיטים, ביקור בבית או הזמנת תכשיט — התקשרו, שלחו וואטסאפ או השאירו פרטים ואחזור אליכם.",
+  formHeading: "השאירו פרטים",
+  placeholder: "ספרו לי על הקבוצה, מה מעניין אתכם ומה חשוב לכם ביום הזה",
+  generalTopics: ["טיול מודרך לקבוצה", "סדנת תכשיטים", "ביקור בבית שלנו", "אירוע מיוחד / גיבוש צוות", "שאלה כללית"],
+  jewelryTopics: ["תכשיטים - טבעות", "תכשיטים - עגילים", "תכשיטים - תליונים", "רכישת תכשיט"],
+};
 
 export const tourHref = (slug: string): string => `/tours/${slug}/`;
 
@@ -130,7 +171,7 @@ export const levelNotes: Record<string, string> = {
   "avid-hikers": "6–12 ק״מ",
 };
 
-/** Tours whose text names another tour. Each list keeps the order in which the text mentions them. */
+/** Tours whose text names another tour. Used only when `tour.relatedSlugs` is unset in the CMS. */
 export const relatedBySlug: Record<string, string[]> = {
   "nature-and-encounters": ["art-tours", "womens-perspective", "cooking-in-nature", "ramadan-nights"],
   "cooking-in-nature": ["market-tour", "nature-and-encounters"],
@@ -148,6 +189,60 @@ export const relatedBySlug: Record<string, string[]> = {
   "avid-hikers": ["nature-and-encounters", "cooking-in-nature"],
 };
 
+/** Safe tour lookup helpers that tolerate deleting or renaming any tour in the CMS. */
+export function walkingNoteOf(tour: Pick<Tour, "slug" | "walkingNote">): string {
+  return tour.walkingNote?.trim() || levelNotes[tour.slug] || "";
+}
+
+export function walkingLevelsOf(items: readonly Tour[]): Tour[] {
+  const marked = items.filter((tour) => tour?.isWalkingLevel);
+  if (marked.length > 0) return marked;
+  return WALKING_LEVEL_SLUGS.map((slug) => items.find((tour) => tour?.slug === slug)).filter((t): t is Tour => Boolean(t));
+}
+
+export function themedToursOf(items: readonly Tour[]): Tour[] {
+  return THEMED_TOUR_SLUGS.map((slug) => items.find((tour) => tour?.slug === slug)).filter((t): t is Tour => Boolean(t));
+}
+
+export function popularToursOf(items: readonly Tour[]): Tour[] {
+  const featured = items.filter((tour) => tour?.featured);
+  if (featured.length > 0) return featured;
+  const fallback = POPULAR_TOUR_SLUGS.map((slug) => items.find((tour) => tour?.slug === slug)).filter((t): t is Tour => Boolean(t));
+  return fallback.length > 0 ? fallback : items.filter((tour) => tour?.inSidebar).slice(0, 4);
+}
+
+export function relatedSlugsOf(tour: Pick<Tour, "slug" | "relatedSlugs">): string[] {
+  const custom = Array.isArray(tour.relatedSlugs)
+    ? tour.relatedSlugs.map((s) => String(s ?? "").trim()).filter(Boolean)
+    : [];
+  return custom.length > 0 ? custom : (relatedBySlug[tour.slug] ?? []);
+}
+
+export function relatedToursOf(items: readonly Tour[], slug: string): Tour[] {
+  const tour = items.find((candidate) => candidate?.slug === slug);
+  const slugs = tour ? relatedSlugsOf(tour) : (relatedBySlug[slug] ?? []);
+  return slugs
+    .map((candidateSlug) => items.find((candidate) => candidate?.slug === candidateSlug))
+    .filter((candidate): candidate is Tour => Boolean(candidate && candidate.slug !== slug));
+}
+
+/** Derives a `tel:` href from a display phone number so display text and href never drift apart. */
+export function phoneToTelHref(display: string | undefined, fallback?: string): string {
+  const raw = (display ?? "").trim();
+  if (!raw) return "";
+  const cleaned = raw.replace(/[^\d+]/g, "");
+  if (!/\d/.test(cleaned)) return fallback ?? "";
+  if (cleaned.startsWith("+")) return `tel:${cleaned}`;
+  if (cleaned.startsWith("0") && cleaned.length >= 9 && cleaned.length <= 10) return `tel:+972${cleaned.slice(1)}`;
+  return `tel:${cleaned}`;
+}
+
+/** Derives a `mailto:` href from an email address so display text and href never drift apart. */
+export function emailToMailtoHref(email: string | undefined, fallback?: string): string {
+  const addr = (email ?? "").trim();
+  return addr ? `mailto:${addr}` : (fallback ?? "");
+}
+
 /** `/contact/?topic=…` for one subject, so the form opens with that subject selected. */
 export function contactHref(topic: string): string {
   return `/contact/?topic=${encodeURIComponent(topic)}`;
@@ -160,7 +255,7 @@ export function whatsappLink(base: string, text?: string): string {
 }
 
 /** "מס׳ 085" for a catalogue number, "סימוכין DSCF0005" for a camera file name, "" without a caption. */
-export function jewelryLabel(caption: string | undefined): string {
+function jewelryLabel(caption: string | undefined): string {
   const code = (caption ?? "").trim();
   if (!code) return "";
   return /^\d{2,4}$/.test(code) ? `מס׳ ${code}` : `סימוכין ${code}`;
@@ -170,13 +265,20 @@ export function jewelryLabel(caption: string | undefined): string {
 export function jewelryOrder(pieceName: string, caption: string | undefined, whatsappBase: string) {
   const label = jewelryLabel(caption);
   const name = label ? `${pieceName} ${label}` : pieceName;
+  const chatText = `שלום טל, אשמח לפרטים על ${name} מגלריית התכשיטים באתר.`;
   return {
     label,
     name,
     alt: label ? `${pieceName} בעבודת יד, ${label}` : `${pieceName} בעבודת יד`,
     order: contactHref(`תכשיטים - ${name}`),
-    chat: whatsappLink(whatsappBase, `שלום טל, אשמח לפרטים על ${name} מגלריית התכשיטים באתר.`),
+    chatText,
+    chat: whatsappLink(whatsappBase, chatText),
   };
+}
+
+/** Shipping note shown in jewelry galleries: explicit `shippingNote`, else the postal step from `steps`. */
+export function jewelryShippingNote(jewelry: Pick<Jewelry, "shippingNote" | "steps"> | undefined): string {
+  return jewelry?.shippingNote?.trim() || jewelry?.steps?.[2]?.trim() || "";
 }
 
 /** A readable alt text for a photo whose stored alt is a camera file name or a bare number. */
@@ -197,7 +299,7 @@ export const galleryTilts = [
 ] as const;
 export const tiltOf = (index: number): string => galleryTilts[index % galleryTilts.length] ?? "";
 
-export type ProseBlock =
+type ProseBlock =
   | { kind: "p"; text: string; first: boolean }
   | { kind: "label"; text: string }
   | { kind: "list"; items: string[] }
@@ -247,10 +349,15 @@ export const proseClass = {
 /** The icon of each step of the jewelry ordering guide, in turn. */
 export const stepIcons = ["map-pin", "phone", "sparkle", "calendar"] as const;
 
-/** The photo count of a category: the gallery's own length for rings and earrings, else the stored count. */
-export function categoryCount(jewelry: Pick<Jewelry, "rings" | "earrings">, category: JewelryCategory): number {
-  const gallery = category.slug === "rings" || category.slug === "earrings" ? jewelry[category.slug] : undefined;
-  return gallery ? gallery.photos.length : category.count;
+/** The photo count of a category: the gallery's own length for rings/earrings (or pendants if populated), else stored count. */
+export function categoryCount(jewelry: Pick<Jewelry, "rings" | "earrings" | "pendants">, category: JewelryCategory): number {
+  if (category.slug === "rings" || category.slug === "earrings") {
+    return jewelry[category.slug]?.photos?.length ?? category.count;
+  }
+  if (category.slug === "pendants" && jewelry.pendants?.photos) {
+    return jewelry.pendants.photos.length;
+  }
+  return category.count;
 }
 
 /** The placeholder slug of the 404 page's tour template; the browser replaces it with the slug in the address. */

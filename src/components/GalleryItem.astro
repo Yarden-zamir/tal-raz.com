@@ -4,7 +4,7 @@
  * <template> and fills the `data-slot` elements, so edited galleries look like the built ones.
  */
 import Icon from "./Icon.astro";
-import { jewelryOrder, photoAlt, tiltOf, whatsappLink, type ImageAsset } from "../lib/content";
+import { jewelryOrder, photoAlt, tiltOf, type ImageAsset } from "../lib/content";
 import { site } from "../lib/data";
 
 interface Props {
@@ -61,6 +61,7 @@ const letter = variant === "letter";
         </a>
         <a
           href={piece.chat}
+          data-wa-text={piece.chatText}
           target="_blank"
           rel="noopener"
           class="flex w-11 shrink-0 items-center justify-center border-s border-parchment text-whatsapp-dark transition-colors hover:bg-whatsapp hover:text-white"

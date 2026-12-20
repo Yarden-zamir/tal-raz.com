@@ -16,7 +16,7 @@ Read `.claude/skills/tal-raz-site/SKILL.md` for step-by-step commands for browse
 - Reply in warm, clear, everyday **Hebrew** unless Tal writes in English. Avoid technical jargon unless she asks.
 - **Preview before publishing:**
   - **Content changes:** Stage into a draft (`cms_drafts`) and send Tal `https://tal-raz.com/?draft=<slug>` (or guide her to edit in `https://tal-raz.com/admin/` and click **שמירה כטיוטה חדשה**).
-  - **Design or code changes:** Push a branch and open a Pull Request. kitshn deploys an isolated live preview URL (`previews: true`) that works on desktop and mobile/web Claude Code without a local server. Link that preview URL to a draft in `https://tal-raz.com/admin/` to test real or draft content live inside the redesigned layout. Only use `npm run dev` (`http://localhost:4321`) when working locally on her computer.
+  - **Design or code changes:** Push a branch and open a Pull Request. kitshn deploys an isolated live preview URL (`previews: { suggest: { room: "Public apps" } }`, built with `<meta name="robots" content="noindex, nofollow">` so search engines never index drafts) that works on desktop and mobile/web Claude Code without a local server. Link that preview URL to a draft in `https://tal-raz.com/admin/` to test real or draft content (including cross-origin inline editing) live inside the redesigned layout. Only use `npm run dev` (`http://localhost:4321`) when working locally on her computer.
 - Only push directly to `main`, merge a PR, or publish a draft to live `cms` once Tal confirms she wants it live.
 
 ## Repository map
@@ -27,7 +27,7 @@ Read `.claude/skills/tal-raz-site/SKILL.md` for step-by-step commands for browse
 - `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/global.css` — Static Astro 7 site (`https://tal-raz.com/`), including `/admin/` and dynamic `/tours/<slug>/` fallback in `404.astro`.
 - `public/images/` — Legacy static images bundled with the site (new photos uploaded in `/admin/` go directly to R2 `/_kitshn/uploads/<id>`).
 - `scripts/cms.mjs` — Zero-dependency CLI helper (`npm run cms -- export | list-drafts | pull-cache | draft-set | submit`).
-- `kitshn.recipe.ts` — Active Site recipe (`cms`, `cms_drafts`, `cms_submissions`, `inquiries`, `uploads`, `previews: true`).
+- `kitshn.recipe.ts` — Active Site recipe (`cms`, `cms_drafts`, `cms_submissions`, `inquiries`, `uploads`, `previews: { suggest: { room: "Public apps" } }`).
 - `.github/workflows/kitshn.yml` & `.github/workflows/cms-backup.yml` — OIDC deploy workflow and daily read-only CMS backup artifact.
 
 ## Critical invariants

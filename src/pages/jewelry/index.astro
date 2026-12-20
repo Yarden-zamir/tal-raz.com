@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import BookingCta from "../../components/BookingCta.astro";
 import Icon from "../../components/Icon.astro";
 import CategoryCard from "../../components/CategoryCard.astro";
-import { jewelry, site } from "../../lib/data";
+import { emailToMailtoHref, jewelry, phoneToTelHref, site } from "../../lib/data";
 import { categoryCount, stepIcons, type JewelryCategory } from "../../lib/content";
 
 const sampleCategory: JewelryCategory = { slug: "", title: "", subtitle: "", href: "/", cover: { src: "data:," }, count: 0 };
@@ -54,16 +54,16 @@ const sampleCategory: JewelryCategory = { slug: "", title: "", subtitle: "", hre
     </ol>
     <p class="mt-4 text-[0.98rem] text-muted">
       להזמנה: <a
-        href={site.contact.mobileHref}
+        href={phoneToTelHref(site.contact.mobileDisplay, site.contact.mobileHref)}
         class="font-medium text-purple hover:underline"
         dir="ltr"
-        data-cms-href="site:contact.mobileHref"
+        data-cms-tel="site:contact.mobileDisplay"
         data-cms-text="site:contact.mobileDisplay">{site.contact.mobileDisplay}</a
       > ·
       <a
-        href={site.contact.emailHref}
+        href={emailToMailtoHref(site.contact.email, site.contact.emailHref)}
         class="font-medium text-purple hover:underline"
-        data-cms-href="site:contact.emailHref"
+        data-cms-mailto="site:contact.email"
         data-cms-text="site:contact.email">{site.contact.email}</a
       >
     </p>

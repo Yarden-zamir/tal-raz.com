@@ -11,13 +11,17 @@ import {
   contactHref,
   galleryTilts,
   jewelryOrder,
+  jewelryShippingNote,
+  phoneToTelHref,
   photoAlt,
   photoCountLabel,
+  popularToursOf,
   proseBlocks,
   proseClass,
   stepIcons,
   tiltOf,
   tourHref,
+  walkingNoteOf,
   whatsappLink,
   type ImageAsset,
   type JewelryCategory,
@@ -144,8 +148,12 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
       setText(item, "badge", piece.label);
       setHidden(item, "badge", !piece.label);
       setHref(item, "order", piece.order);
-      setHref(item, "chat", piece.chat);
-      slot(item, "chat")?.setAttribute("aria-label", `וואטסאפ על ${piece.name}`);
+      const chat = slot<HTMLAnchorElement>(item, "chat");
+      if (chat) {
+        chat.setAttribute("href", piece.chat);
+        chat.dataset.waText = piece.chatText;
+        chat.setAttribute("aria-label", `וואטסאפ על ${piece.name}`);
+      }
       return item;
     }
     item.classList.remove(...galleryTilts);
@@ -183,7 +191,60 @@ export function setYouTubeFacades(handle: YouTubeFacadesHandle): void {
   youtube = handle;
 }
 
+function renderProse(el: Element, value: unknown): void {
+  const doc = el.ownerDocument;
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const lead = el.hasAttribute("data-lead");
+  const nodes = proseBlocks(list<string>(value).map(String), el.hasAttribute("data-routes")).map((block) => {
+    if (block.kind === "list") {
+      const ul = make("ul", proseClass.list);
+      for (const text of block.items) {
+        const li = make("li", proseClass.listItem);
+        const bullet = make("span", proseClass.bullet);
+        bullet.setAttribute("aria-hidden", "true");
+        li.append(bullet, make("span", undefined, text));
+        ul.append(li);
+      }
+      return ul;
+    }
+    if (block.kind === "label") return make("p", proseClass.label, block.text);
+    if (block.kind === "route") {
+      const p = make("p", proseClass.route);
+      p.append(make("strong", proseClass.routeName, block.name), block.text);
+      return p;
+    }
+    return make("p", lead && block.first ? proseClass.lead : undefined, block.text);
+  });
+  el.replaceChildren(...nodes);
+}
+
 export const renderers: Record<string, (el: Element, value: unknown, ctx: HydrateContext) => void> = {
+  /** Primary navigation links (desktop bar and mobile drawer). */
+  siteNav(el, value) {
+    const currentPath = (el instanceof HTMLElement ? el.dataset.currentPath : undefined) || location.pathname;
+    const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
+    const nodes = list<NavItem>(value)
+      .filter((item) => item?.label && item.href)
+      .map((item) => {
+        const node = clone(el);
+        if (!node) return null;
+        const link = slot(node, "link");
+        const active = isActive(item.href);
+        link?.setAttribute("href", item.href);
+        if (active) link?.setAttribute("aria-current", "page");
+        else link?.removeAttribute("aria-current");
+        setCurrent(link, active);
+        setText(node, "label", item.label);
+        return node;
+      });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
   /** The tour menus of the sidebar and the mobile drawer. */
   tourMenu(el, value) {
     const active = el instanceof HTMLElement ? el.dataset.activeTour : undefined;
@@ -196,11 +257,24 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
         const current = tour.slug === active;
         link?.setAttribute("href", tourHref(tour.slug));
         if (current) link?.setAttribute("aria-current", "page");
+        else link?.removeAttribute("aria-current");
         setCurrent(link, current);
         setCurrent(slot(item, "dot"), current);
         setText(item, "title", tour.title);
         return item;
       });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Popular/featured tours shortcut chips on the home page. */
+  popularTours(el, value) {
+    const nodes = popularToursOf(list<Tour>(value)).map((tour) => {
+      const item = clone(el);
+      if (!item) return null;
+      setHref(item, "link", tourHref(tour.slug));
+      setText(item, "title", tour.title);
+      return item;
+    });
     replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
   },
 
@@ -289,6 +363,21 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
   },
 
+  /** Sibling gallery chips on /jewelry/<slug>/. */
+  jewelrySiblings(el, value) {
+    const exclude = el instanceof HTMLElement ? el.dataset.excludeSlug : undefined;
+    const nodes = list<JewelryCategory>(value)
+      .filter((category) => category?.title && category.slug !== exclude)
+      .map((category) => {
+        const item = clone(el);
+        if (!item) return null;
+        setHref(item, "link", category.href || "/");
+        setText(item, "title", category.title);
+        return item;
+      });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
   /** The tour subjects of the contact form; keeps the visitor's choice. */
   tourOptions(el, value) {
     const select = el.closest("select");
@@ -297,37 +386,21 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     if (select && chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
   },
 
+  /** Plain-string option groups (general & jewelry topics) on the contact form; keeps the visitor's choice. */
+  topicOptions(el, value) {
+    const topics = list<string>(value)
+      .map((t) => String(t ?? "").trim())
+      .filter(Boolean);
+    if (!topics.length) return;
+    const select = el.closest("select");
+    const chosen = select?.value;
+    el.replaceChildren(...topics.map((topic) => new Option(topic, topic)));
+    if (select && chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
+  },
+
   /** Tour text, as Prose.astro renders it. */
   prose(el, value) {
-    const doc = el.ownerDocument;
-    const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
-      const node = doc.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    };
-    const lead = el.hasAttribute("data-lead");
-    const nodes = proseBlocks(list<string>(value).map(String), el.hasAttribute("data-routes")).map((block) => {
-      if (block.kind === "list") {
-        const ul = make("ul", proseClass.list);
-        for (const text of block.items) {
-          const li = make("li", proseClass.listItem);
-          const bullet = make("span", proseClass.bullet);
-          bullet.setAttribute("aria-hidden", "true");
-          li.append(bullet, make("span", undefined, text));
-          ul.append(li);
-        }
-        return ul;
-      }
-      if (block.kind === "label") return make("p", proseClass.label, block.text);
-      if (block.kind === "route") {
-        const p = make("p", proseClass.route);
-        p.append(make("strong", proseClass.routeName, block.name), block.text);
-        return p;
-      }
-      return make("p", lead && block.first ? proseClass.lead : undefined, block.text);
-    });
-    el.replaceChildren(...nodes);
+    renderProse(el, value);
   },
 };
 
@@ -358,6 +431,18 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     const title = tours.get(el.dataset.tourTitle ?? "")?.title;
     if (title && el.textContent !== title) el.textContent = title;
   }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-walking-note]")) {
+    const tour = tours.get(el.dataset.walkingNote ?? "");
+    if (!tour) continue;
+    const note = walkingNoteOf(tour);
+    el.textContent = note ? `· ${note}` : "";
+    el.hidden = !note;
+  }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-walking-note-plain]")) {
+    const tour = tours.get(el.dataset.walkingNotePlain ?? "");
+    if (!tour) continue;
+    el.textContent = walkingNoteOf(tour);
+  }
   for (const img of root.querySelectorAll<HTMLImageElement>("img[data-tour-cover]")) {
     const photo = tours.get(img.dataset.tourCover ?? "")?.photos?.[0];
     if (photo && img.getAttribute("src") !== photo.src) setImage(img, photo, "");
@@ -367,6 +452,11 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     if (!title) continue;
     if (el.dataset.cta === "contact") el.setAttribute("href", contactHref(title));
     else el.dataset.waText = `שלום טל, אשמח לפרטים על "${title}"`;
+  }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-jewelry-wa]")) {
+    const slug = el.dataset.jewelryWa as "rings" | "earrings" | "pendants" | undefined;
+    const title = slug ? store.jewelry?.[slug]?.title : undefined;
+    if (title) el.dataset.waText = `שלום טל, אשמח לשאול על ${title}`;
   }
   const base = whatsappBase(store);
   if (base) {
@@ -379,13 +469,50 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     if (section) section.hidden = count === 0;
   }
 
-  const backdrop = store.site?.brand?.backdrop?.src;
+  const shippingNote = jewelryShippingNote(store.jewelry);
+  for (const el of root.querySelectorAll<HTMLElement>("[data-shipping-note]")) {
+    if (el.textContent !== shippingNote) el.textContent = shippingNote;
+  }
+
+  for (const el of root.querySelectorAll<HTMLElement>("[data-caption-ref]")) {
+    const value = resolveRef(store, el.dataset.captionRef ?? "");
+    if (typeof value === "string" && value.trim()) el.setAttribute("data-caption", value.trim());
+  }
+  for (const el of root.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>("[data-placeholder-ref]")) {
+    const value = resolveRef(store, el.dataset.placeholderRef ?? "");
+    if (typeof value === "string" && value.trim()) el.placeholder = value.trim();
+  }
+
+  const brand = store.site?.brand;
+  const backdrop = brand?.backdrop?.src;
   const meadow = root.querySelector<HTMLElement>("[data-meadow]");
   if (meadow && backdrop) meadow.style.setProperty("--meadow-image", `url(${JSON.stringify(backdrop)})`);
+  if (brand?.name) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-brand-home-link]")) {
+      el.setAttribute("aria-label", `${brand.name} — דף הבית`);
+    }
+  }
 
   const form = root.querySelector<HTMLFormElement>("[data-inquiry-form]");
   const contact = store.site?.contact;
   if (contact) {
+    const mobileTel = phoneToTelHref(contact.mobileDisplay, contact.mobileHref);
+    if (mobileTel) {
+      for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-cms-tel="site:contact.mobileDisplay"]')) {
+        a.setAttribute("href", mobileTel);
+      }
+    }
+    const landlineTel = phoneToTelHref(contact.landlineDisplay, contact.landlineHref);
+    for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-cms-tel="site:contact.landlineDisplay"]')) {
+      if (landlineTel) a.setAttribute("href", landlineTel);
+      else a.removeAttribute("href");
+    }
+    if (contact.email?.trim()) {
+      for (const el of root.querySelectorAll<HTMLElement>("[data-contact-email-link]")) {
+        el.setAttribute("title", contact.email.trim());
+        el.setAttribute("aria-label", `שליחת מייל אל ${contact.email.trim()}`);
+      }
+    }
     const hasLandline = Boolean(contact.landlineDisplay?.trim());
     for (const el of root.querySelectorAll<HTMLElement>("[data-landline-item]")) {
       el.hidden = !hasLandline;
@@ -394,6 +521,9 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
       form.dataset.whatsapp = contact.whatsappHref ?? "";
       form.dataset.email = contact.email ?? "";
       form.dataset.phone = contact.mobileDisplay ?? "";
+      const fallback = form.querySelector<HTMLAnchorElement>("[data-whatsapp-fallback]");
+      if (fallback && contact.whatsappHref) fallback.href = whatsappLink(contact.whatsappHref);
+      form.dispatchEvent(new Event("change"));
     }
   }
 
@@ -403,6 +533,26 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     newTour.hidden = false;
     const notFound = root.querySelector<HTMLElement>("[data-not-found]");
     if (notFound) notFound.hidden = true;
-    document.title = `${tour.title} | ${store.site?.brand?.name ?? ""}`;
+    const proseEl = newTour.querySelector<HTMLElement>('[data-cms-renderer="prose"]');
+    const wantRoutes = Boolean(tour.isWalkingLevel);
+    if (proseEl && proseEl.hasAttribute("data-routes") !== wantRoutes) {
+      proseEl.toggleAttribute("data-routes", wantRoutes);
+      renderProse(proseEl, tour.paragraphs);
+    }
+    const galleryEl = newTour.querySelector<HTMLElement>('[data-gallery="photo"]');
+    if (galleryEl && tour.title && galleryEl.dataset.context !== tour.title) {
+      galleryEl.dataset.context = tour.title;
+      renderPhotos(galleryEl, photosOf(tour.photos), store);
+    }
+    document.title = brand?.name ? `${tour.title} | ${brand.name}` : tour.title;
+  } else if (brand?.name) {
+    const body = document.body;
+    if (body?.hasAttribute("data-home")) {
+      document.title = brand.tagline ? `${brand.name} | ${brand.tagline}` : brand.name;
+    } else {
+      const h1 = root.querySelector<HTMLElement>("main h1:not(.sr-only)");
+      const heading = h1?.textContent?.trim() || body?.dataset.pageTitle?.trim() || "";
+      document.title = heading ? `${heading} | ${brand.name}` : brand.name;
+    }
   }
 }

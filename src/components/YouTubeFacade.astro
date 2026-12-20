@@ -3,6 +3,7 @@
  * A YouTube thumbnail that loads the privacy-enhanced player only on click (kitshn-cms `initYouTubeFacades`).
  * The `data-slot` elements let `cmsRender.ts` fill a copy of this markup for edited videos.
  */
+import { parseYouTubeId, youTubeThumbnailUrl } from "kitshn-cms/widgets";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -13,15 +14,17 @@ interface Props {
 }
 
 const { id, label, title, thumbnail } = Astro.props;
+const ytId = parseYouTubeId(id) ?? id;
+const thumb = thumbnail?.trim() || (ytId ? youTubeThumbnailUrl(ytId) : "data:,");
 ---
 
 <figure class="paper m-0 overflow-hidden">
   <div class="relative aspect-video bg-ink">
     <a
-      href={`https://www.youtube.com/watch?v=${id}`}
+      href={ytId ? `https://www.youtube.com/watch?v=${ytId}` : "#"}
       class="group absolute inset-0 block"
       data-yt-facade
-      data-yt-id={id}
+      data-yt-id={ytId}
       data-yt-title={title}
       aria-label={`הפעלת הסרטון: ${label}`}
       target="_blank"
@@ -29,7 +32,7 @@ const { id, label, title, thumbnail } = Astro.props;
       data-slot="link"
     >
       <img
-        src={thumbnail}
+        src={thumb}
         alt=""
         width="480"
         height="360"

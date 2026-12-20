@@ -1,25 +1,42 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
-import { pages, site, tours, whatsappHref } from "../lib/data";
+import {
+  DEFAULT_CONTACT_PAGE,
+  emailToMailtoHref,
+  pages,
+  phoneToTelHref,
+  site,
+  tours,
+  whatsappHref,
+} from "../lib/data";
 
-const { contact } = site;
+const { brand, contact } = site;
 const hasLandline = Boolean(contact.landlineDisplay?.trim());
 const contactBits = [contact.mobileDisplay, contact.landlineDisplay, contact.email].filter((value) => value?.trim());
-const general = ["טיול מודרך לקבוצה", "סדנת תכשיטים", "ביקור בבית שלנו", "אירוע מיוחד / גיבוש צוות", "שאלה כללית"];
-const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגילים", "תכשיטים - תליונים", "רכישת תכשיט"];
+const contactPage = {
+  eyebrow: pages.contact?.eyebrow || DEFAULT_CONTACT_PAGE.eyebrow,
+  title: pages.contact?.title || DEFAULT_CONTACT_PAGE.title,
+  intro: pages.contact?.intro || DEFAULT_CONTACT_PAGE.intro,
+  formHeading: pages.contact?.formHeading || DEFAULT_CONTACT_PAGE.formHeading,
+  placeholder: pages.contact?.placeholder || DEFAULT_CONTACT_PAGE.placeholder,
+  generalTopics: pages.contact?.generalTopics?.length ? pages.contact.generalTopics : DEFAULT_CONTACT_PAGE.generalTopics,
+  jewelryTopics: pages.contact?.jewelryTopics?.length ? pages.contact.jewelryTopics : DEFAULT_CONTACT_PAGE.jewelryTopics,
+};
 ---
 
-<BaseLayout title="צור קשר" description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contactBits.join(" · ")}`}>
+<BaseLayout title={contactPage.title} description={`צרו קשר עם טל רז לתיאום טיול, סדנה או תכשיט: ${contactBits.join(" · ")}`}>
   <header class="paper p-5 sm:p-7">
-    <p class="eyebrow">נשמח לשמוע מכם</p>
-    <h1 class="page-title mt-1">צור קשר</h1>
-    <p class="mt-2 text-[1.08rem] text-ink">לתיאום טיול, סדנת תכשיטים, ביקור בבית או הזמנת תכשיט — התקשרו, שלחו וואטסאפ או השאירו פרטים ואחזור אליכם.</p>
+    <p class="eyebrow" data-cms-text="pages:contact.eyebrow">{contactPage.eyebrow}</p>
+    <h1 class="page-title mt-1" data-cms-text="pages:contact.title">{contactPage.title}</h1>
+    <p class="mt-2 text-[1.08rem] text-ink" data-cms-text="pages:contact.intro">{contactPage.intro}</p>
   </header>
 
   <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
     <section class="paper p-5 sm:p-7" aria-labelledby="form-heading">
-      <h2 id="form-heading" class="font-display text-[1.45rem] font-bold text-purple">השאירו פרטים</h2>
+      <h2 id="form-heading" class="font-display text-[1.45rem] font-bold text-purple" data-cms-text="pages:contact.formHeading">
+        {contactPage.formHeading}
+      </h2>
       <p class="mt-1 text-sm text-muted">שדות המסומנים ב-* הם חובה.</p>
 
       <form
@@ -49,14 +66,14 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
         <div>
           <label for="topic" class="field-label">נושא הפנייה</label>
           <select id="topic" name="topic" class="field">
-            <optgroup label="כללי">
-              {general.map((topic) => <option value={topic}>{topic}</option>)}
+            <optgroup label="כללי" data-cms-list="pages:contact.generalTopics" data-cms-renderer="topicOptions">
+              {contactPage.generalTopics.map((topic) => <option value={topic}>{topic}</option>)}
             </optgroup>
             <optgroup label="טיולים" data-cms-list="tours:items" data-cms-renderer="tourOptions">
               {tours.map((tour) => <option value={tour.title}>{tour.title}</option>)}
             </optgroup>
-            <optgroup label="תכשיטים">
-              {jewelryTopics.map((topic) => <option value={topic}>{topic}</option>)}
+            <optgroup label="תכשיטים" data-cms-list="pages:contact.jewelryTopics" data-cms-renderer="topicOptions">
+              {contactPage.jewelryTopics.map((topic) => <option value={topic}>{topic}</option>)}
             </optgroup>
           </select>
         </div>
@@ -74,7 +91,16 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
 
         <div>
           <label for="message" class="field-label">הודעה*</label>
-          <textarea id="message" name="message" class="field min-h-32" required maxlength="2500" rows="5" placeholder="ספרו לי על הקבוצה, מה מעניין אתכם ומה חשוב לכם ביום הזה"></textarea>
+          <textarea
+            id="message"
+            name="message"
+            class="field min-h-32"
+            required
+            maxlength="2500"
+            rows="5"
+            placeholder={contactPage.placeholder}
+            data-placeholder-ref="pages:contact.placeholder"
+          ></textarea>
         </div>
 
         <div class="absolute -start-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
@@ -98,16 +124,24 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
 
     <aside class="flex flex-col gap-5" aria-label="פרטי התקשרות">
       <div class="paper-note rotate-[0.5deg] p-5">
-        <h2 class="font-display text-[1.35rem] font-bold text-purple">טל רז · תכשיט של טיול</h2>
+        <h2 class="font-display text-[1.35rem] font-bold text-purple" data-cms-text="site:brand.name">{brand.name}</h2>
         <ul class="mt-4 grid gap-2.5 text-[1.05rem]" role="list">
           <li>
-            <a href={contact.mobileHref} data-cms-href="site:contact.mobileHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
+            <a
+              href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+              data-cms-tel="site:contact.mobileDisplay"
+              class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light"
+            >
               <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="phone" class="size-5" /></span>
               <span><span class="block text-sm text-muted">נייד</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span></span>
             </a>
           </li>
           <li data-landline-item hidden={!hasLandline || undefined}>
-            <a href={contact.landlineHref} data-cms-href="site:contact.landlineHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
+            <a
+              href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+              data-cms-tel="site:contact.landlineDisplay"
+              class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light"
+            >
               <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="phone" class="size-5" /></span>
               <span><span class="block text-sm text-muted">בבית</span><span dir="ltr" class="font-medium" data-cms-text="site:contact.landlineDisplay">{contact.landlineDisplay}</span></span>
             </a>
@@ -119,7 +153,11 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
             </a>
           </li>
           <li>
-            <a href={contact.emailHref} data-cms-href="site:contact.emailHref" class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light">
+            <a
+              href={emailToMailtoHref(contact.email, contact.emailHref)}
+              data-cms-mailto="site:contact.email"
+              class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-parchment-light"
+            >
               <span class="grid size-9 place-items-center rounded-full bg-purple/10 text-purple"><Icon name="mail" class="size-5" /></span>
               <span><span class="block text-sm text-muted">אימייל</span><span class="font-medium" data-cms-text="site:contact.email">{contact.email}</span></span>
             </a>
@@ -133,6 +171,7 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
           class="lightbox-trigger"
           data-lightbox-item
           data-caption={contact.location}
+          data-caption-ref="site:contact.location"
           data-cms-image="pages:home.mapImage"
         >
           <img
@@ -147,7 +186,10 @@ const jewelryTopics = ["תכשיטים - טבעות", "תכשיטים - עגיל
         <div class="flex items-center justify-between gap-3 p-4">
           <p class="flex items-start gap-2 text-[1rem]">
             <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-purple" />
-            <span><span data-cms-text="site:contact.location">{contact.location}</span><span class="block text-sm text-muted">5 דקות ממחלף עירון (כביש 6)</span></span>
+            <span>
+              <span data-cms-text="site:contact.location">{contact.location}</span>
+              <span class="block text-sm text-muted" data-cms-text="pages:home.locationLine">{pages.home.locationLine}</span>
+            </span>
           </p>
           <a href={contact.mapsHref} data-cms-href="site:contact.mapsHref" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 px-4 py-2 text-sm">
             ניווט
