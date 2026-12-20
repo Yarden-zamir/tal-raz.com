@@ -5,7 +5,7 @@
  */
 
 /** Paths the browser must never prerender, prefetch or serve from the service worker. */
-export const NO_SPECULATION = ["/admin/*", "/admin", "/_kitshn/*", "/sw.js"] as const;
+export const NO_SPECULATION = ["/admin/*", "/admin", "/_kitshn/*", "/cdn-cgi/*", "/sw.js"] as const;
 
 /** `<script type="speculationrules">` body: prerender on moderate intent (hover), prefetch on pointer down. */
 export const speculationRules = JSON.stringify({
@@ -43,7 +43,7 @@ export const isAdminPath = (path: string): boolean => path === "/admin" || path.
 
 /** Marks links to /admin/ and /_kitshn/ so Astro's hover prefetch skips them, including links the CMS adds later. */
 export function markNoPrefetch(root: ParentNode = document): void {
-  for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href^="/admin"], a[href^="/_kitshn/"]')) {
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href^="/admin"], a[href^="/_kitshn/"], a[href^="/cdn-cgi/"]')) {
     link.dataset.astroPrefetch = "false";
     link.dataset.noPrerender = "";
   }

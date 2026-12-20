@@ -7,7 +7,7 @@ import "../styles/editorial.css";
 import Icon from "../components/Icon.astro";
 import TalProfile from "../editorial/TalProfile.astro";
 import { brand, contact, hasLandline, waBookingProps } from "../editorial/shared";
-import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref, site } from "../lib/data";
+import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref, safeHref, safeSrc, site } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -23,6 +23,7 @@ interface Props {
 
 const { title, description, image, preloadImage, noindex: explicitNoindex = false, padTop = false } = Astro.props;
 const noindex = explicitNoindex || cmsBuildMeta.isPreview;
+const safePreloadImage = safeSrc(preloadImage);
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
@@ -69,6 +70,18 @@ const footerCurrent = "font-semibold text-l-accent";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style is:inline>
+      html[data-draft-veil] { background-color: #faf7f2; }
+      html[data-draft-veil] body { opacity: 0; visibility: hidden; }
+    </style>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("draft")) {
+        document.documentElement.dataset.draftVeil = "";
+        setTimeout(function () {
+          delete document.documentElement.dataset.draftVeil;
+        }, 2500);
+      }
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -86,7 +99,7 @@ const footerCurrent = "font-semibold text-l-accent";
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontHref} />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
@@ -121,20 +134,23 @@ const footerCurrent = "font-semibold text-l-accent";
             data-current-path={path}
           >
             {
-              site.nav.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class:list={[
-                      "block rounded-full px-2.5 py-2 whitespace-nowrap transition-colors xl:px-3",
-                      isActive(item.href) ? navCurrent : navIdle,
-                    ]}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
+              site.nav.map((item) => {
+                const href = safeHref(item.href);
+                return (
+                  <li>
+                    <a
+                      href={href}
+                      class:list={[
+                        "block rounded-full px-2.5 py-2 whitespace-nowrap transition-colors xl:px-3",
+                        isActive(href) ? navCurrent : navIdle,
+                      ]}
+                      aria-current={isActive(href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })
             }
             <template data-tpl>
               <li>
@@ -189,22 +205,24 @@ const footerCurrent = "font-semibold text-l-accent";
         <ul
           class="l-display grid gap-1 text-[2.1rem] leading-tight"
           role="list"
-          data-cms-list="site:nav"
-          data-cms-renderer="siteNav"
+          data-mobile-nav
           data-current-path={path}
         >
           {
-            site.nav.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class:list={["block py-1.5", isActive(item.href) ? drawerCurrent : drawerIdle]}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))
+            site.nav.map((item) => {
+              const href = safeHref(item.href);
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={["block py-1.5", isActive(href) ? drawerCurrent : drawerIdle]}
+                    aria-current={isActive(href) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
           }
           <template data-tpl>
             <li>
@@ -281,7 +299,7 @@ const footerCurrent = "font-semibold text-l-accent";
             </li>
             <li>
               <a
-                href={contact.youtubeHref}
+                href={safeHref(contact.youtubeHref)}
                 data-cms-href="site:contact.youtubeHref"
                 target="_blank"
                 rel="noopener"
@@ -304,17 +322,20 @@ const footerCurrent = "font-semibold text-l-accent";
             data-current-path={path}
           >
             {
-              site.nav.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class={isActive(item.href) ? footerCurrent : footerIdle}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
+              site.nav.map((item) => {
+                const href = safeHref(item.href);
+                return (
+                  <li>
+                    <a
+                      href={href}
+                      class={isActive(href) ? footerCurrent : footerIdle}
+                      aria-current={isActive(href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })
             }
             <template data-tpl>
               <li>
@@ -347,7 +368,7 @@ const footerCurrent = "font-semibold text-l-accent";
           </a>
         </p>
         <span class="hidden text-l-ink/30 sm:inline" aria-hidden="true" data-cms-auth-separator hidden>·</span>
-        <span class="text-sm text-l-muted" data-cms-auth-slot></span>
+        <span class="inline-flex items-center text-sm text-l-ink/85" data-cms-auth-slot></span>
       </div>
     </footer>
 

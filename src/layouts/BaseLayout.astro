@@ -3,7 +3,7 @@ import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { cmsBuildMeta, pages, phoneToTelHref, site } from "../lib/data";
+import { cmsBuildMeta, pages, phoneToTelHref, safeSrc, site } from "../lib/data";
 import { speculationRules } from "../lib/speed";
 
 interface Props {
@@ -20,6 +20,8 @@ interface Props {
 const { title, description, activeTour, image, noindex: explicitNoindex = false, preloadImage } = Astro.props;
 const noindex = explicitNoindex || cmsBuildMeta.isPreview;
 const { brand, contact } = site;
+const safeBackdrop = safeSrc(brand.backdrop?.src);
+const safePreloadImage = safeSrc(preloadImage);
 const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
 const metaDescription =
   description ??
@@ -52,6 +54,18 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style is:inline>
+      html[data-draft-veil] { background-color: #f5f2e8; }
+      html[data-draft-veil] body { opacity: 0; visibility: hidden; }
+    </style>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("draft")) {
+        document.documentElement.dataset.draftVeil = "";
+        setTimeout(function () {
+          delete document.documentElement.dataset.draftVeil;
+        }, 2500);
+      }
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -72,8 +86,8 @@ const jsonLd = {
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap"
     />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
-    <link rel="preload" as="image" href={brand.backdrop.src} fetchpriority="low" />
+    {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
+    {safeBackdrop && <link rel="preload" as="image" href={safeBackdrop} fetchpriority="low" />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
@@ -82,7 +96,7 @@ const jsonLd = {
       class="meadow"
       aria-hidden="true"
       data-meadow
-      style={brand.backdrop?.src ? `--meadow-image: url(${JSON.stringify(brand.backdrop.src)})` : undefined}
+      style={safeBackdrop ? `--meadow-image: url("${safeBackdrop.replace(/["\\]/g, "\\$&")}")` : undefined}
     ></div>
     <a
       href="#main"

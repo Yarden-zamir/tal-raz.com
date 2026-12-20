@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { emailToMailtoHref, site, sidebarTours, tourHref } from "../lib/data";
+import { emailToMailtoHref, safeHref, site, sidebarTours, tourHref } from "../lib/data";
 
 interface Props {
   path: string;
@@ -60,20 +60,23 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
         data-current-path={path}
       >
         {
-          site.nav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class:list={[
-                  "block rounded-md px-3 py-2 text-[1.08rem] font-medium whitespace-nowrap no-underline transition-colors duration-150",
-                  isActive(item.href) ? desktopCurrent : desktopIdle,
-                ]}
-                aria-current={isActive(item.href) ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          site.nav.map((item) => {
+            const href = safeHref(item.href);
+            return (
+              <li>
+                <a
+                  href={href}
+                  class:list={[
+                    "block rounded-md px-3 py-2 text-[1.08rem] font-medium whitespace-nowrap no-underline transition-colors duration-150",
+                    isActive(href) ? desktopCurrent : desktopIdle,
+                  ]}
+                  aria-current={isActive(href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
         }
         <template data-tpl>
           <li>
@@ -95,7 +98,7 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
 
       <div class="ms-auto flex items-center gap-0.5">
         <a
-          href={contact.youtubeHref}
+          href={safeHref(contact.youtubeHref)}
           data-cms-href="site:contact.youtubeHref"
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           target="_blank"
@@ -105,7 +108,7 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
           <Icon name="youtube" class="size-6" label="ערוץ היוטיוב של טל רז" />
         </a>
         <a
-          href={contact.whatsappHref}
+          href={safeHref(contact.whatsappHref)}
           data-cms-href="site:contact.whatsappHref"
           class="inline-flex size-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
           target="_blank"
@@ -130,25 +133,27 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
     <div id="mobile-menu" class="border-t border-white/15 px-2 pt-1 pb-3 lg:hidden" hidden data-menu-panel>
       <ul
         class="grid grid-cols-2 gap-1 sm:grid-cols-3"
-        data-cms-list="site:nav"
-        data-cms-renderer="siteNav"
+        data-mobile-nav
         data-current-path={path}
       >
         {
-          site.nav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class:list={[
-                  "flex min-h-11 items-center rounded-md px-3 text-[1.05rem] no-underline",
-                  isActive(item.href) ? mobileCurrent : mobileIdle,
-                ]}
-                aria-current={isActive(item.href) ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          site.nav.map((item) => {
+            const href = safeHref(item.href);
+            return (
+              <li>
+                <a
+                  href={href}
+                  class:list={[
+                    "flex min-h-11 items-center rounded-md px-3 text-[1.05rem] no-underline",
+                    isActive(href) ? mobileCurrent : mobileIdle,
+                  ]}
+                  aria-current={isActive(href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
         }
         <template data-tpl>
           <li>
@@ -166,10 +171,10 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
       </ul>
       <details class="group mt-2 rounded-md bg-white/8" open={activeTour ? true : undefined}>
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md px-3 text-[1.05rem] font-bold [&::-webkit-details-marker]:hidden">
-          <span data-cms-text="site:sidebar.toursHeading">{site.sidebar.toursHeading}</span>
+          <span data-mobile-tours-heading>{site.sidebar.toursHeading}</span>
           <Icon name="chevron-down" class="size-5 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <ul class="grid gap-0.5 px-1 pb-2 sm:grid-cols-2" data-cms-list="tours:items" data-cms-renderer="tourMenu" data-active-tour={activeTour}>
+        <ul class="grid gap-0.5 px-1 pb-2 sm:grid-cols-2" data-mobile-tour-menu data-active-tour={activeTour}>
           {
             sidebarTours.map((tour) => (
               <li>

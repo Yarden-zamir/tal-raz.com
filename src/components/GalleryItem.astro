@@ -4,7 +4,7 @@
  * <template> and fills the `data-slot` elements, so edited galleries look like the built ones.
  */
 import Icon from "./Icon.astro";
-import { jewelryOrder, photoAlt, tiltOf, type ImageAsset } from "../lib/content";
+import { jewelryOrder, photoAlt, safeHref, safeSrc, tiltOf, type ImageAsset } from "../lib/content";
 import { site } from "../lib/data";
 
 interface Props {
@@ -20,13 +20,14 @@ const { photo, index, variant, group, context, pieceName } = Astro.props;
 const piece = jewelryOrder(pieceName, photo.caption, site.contact.whatsappHref);
 const alt = photoAlt(photo, context, index);
 const letter = variant === "letter";
+const photoSrc = safeSrc(photo.src);
 ---
 
 {
   variant === "jewelry" ? (
     <li class="paper flex flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
       <a
-        href={photo.src}
+        href={photoSrc ?? "#"}
         class="lightbox-trigger aspect-[3/2] bg-parchment-light"
         data-slot="link"
         data-lightbox-item
@@ -34,7 +35,7 @@ const letter = variant === "letter";
         data-caption={piece.name}
       >
         <img
-          src={photo.src}
+          src={photoSrc ?? undefined}
           width={photo.width ?? undefined}
           height={photo.height ?? undefined}
           alt={piece.alt}
@@ -53,14 +54,14 @@ const letter = variant === "letter";
       </a>
       <div class="flex items-stretch border-t border-parchment">
         <a
-          href={piece.order}
+          href={safeHref(piece.order)}
           class="flex min-h-11 flex-1 items-center justify-center px-2 text-[0.9rem] font-medium whitespace-nowrap text-purple transition-colors hover:bg-parchment-light"
           data-slot="order"
         >
           הזמנה / בירור על תכשיט זה
         </a>
         <a
-          href={piece.chat}
+          href={safeHref(piece.chat)}
           data-wa-text={piece.chatText}
           target="_blank"
           rel="noopener"
@@ -75,7 +76,7 @@ const letter = variant === "letter";
   ) : (
     <li class:list={["transition-transform duration-300", tiltOf(index)]}>
       <a
-        href={photo.src}
+        href={photoSrc ?? "#"}
         class:list={[
           "lightbox-trigger bg-paper p-1.5 shadow-[var(--shadow-polaroid)] transition-shadow duration-300 hover:shadow-xl sm:p-2",
           letter && "pb-1.5",
@@ -87,7 +88,7 @@ const letter = variant === "letter";
       >
         <span class:list={["block overflow-hidden", letter ? "aspect-[3/4] bg-parchment-light" : "aspect-[4/3]"]}>
           <img
-            src={photo.src}
+            src={photoSrc ?? undefined}
             width={photo.width ?? undefined}
             height={photo.height ?? undefined}
             alt={letter ? `מכתב המלצה ממטיילים, מס׳ ${index + 1}` : alt}

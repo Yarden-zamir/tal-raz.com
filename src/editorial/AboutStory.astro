@@ -2,6 +2,7 @@
 /** Tal's story, directions to Katzir and the wooden house on the home page (#about). */
 import Icon from "../components/Icon.astro";
 import { about, brand, contact, home, mapImage, ourHome, photoAlt, talPortrait } from "./shared";
+import { safeHref, safeSrc } from "../lib/content";
 
 interface Props {
   class?: string;
@@ -56,7 +57,7 @@ const { class: className } = Astro.props;
         {contact.location}
       </p>
       <a
-        href={mapImage.src}
+        href={safeSrc(mapImage.src) ?? "#"}
         class="zoomable relative mt-5 block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
         data-lightbox-item
         data-caption={home.locationLine || contact.location}
@@ -64,7 +65,7 @@ const { class: className } = Astro.props;
         data-cms-image="pages:home.mapImage"
       >
         <img
-          src={mapImage.src}
+          src={safeSrc(mapImage.src) ?? undefined}
           width={mapImage.width ?? undefined}
           height={mapImage.height ?? undefined}
           alt={mapImage.alt ?? ""}
@@ -73,7 +74,7 @@ const { class: className } = Astro.props;
         />
       </a>
       <a
-        href={contact.mapsHref}
+        href={safeHref(contact.mapsHref)}
         data-cms-href="site:contact.mapsHref"
         target="_blank"
         rel="noopener"

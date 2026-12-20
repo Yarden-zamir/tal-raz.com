@@ -313,3 +313,26 @@
     color: var(--vp-accent);
   }
 }
+
+/* Discreet yet readable and touch-friendly admin entry in the footer. */
+[data-cms-auth-slot] .kcms-auth-btn {
+  opacity: 0.8;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+[data-cms-auth-slot] .kcms-auth-btn.is-owner {
+  opacity: 0.9;
+}
+
+[data-cms-auth-slot] .kcms-auth-btn:hover,
+[data-cms-auth-slot] .kcms-auth-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  [data-cms-auth-slot] .kcms-auth-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}

@@ -23,15 +23,18 @@ markNoPrefetch();
 if (!previewMode) registerServiceWorker();
 
 void (async () => {
-  await hydrateCms(config);
-  // The editor loads after the published content, so it never delays the page.
-  // In previewMode, kitshn-cms shows only the standalone preview banner (or nothing when embedded in Studio).
-  const { initCmsEditor } = await import("kitshn-cms/editor");
-  await initCmsEditor(config);
-  // The owner toolbar links to /admin/; keep hover prefetch off it.
-  markNoPrefetch();
-  // The footer shows a separator only next to a rendered login button.
-  const slot = document.querySelector("[data-cms-auth-slot]");
-  const separator = document.querySelector<HTMLElement>("[data-cms-auth-separator]");
-  if (slot?.childElementCount && separator) separator.hidden = false;
+  try {
+    // Load the editor chunk in parallel with published/draft hydration so `?draft=<slug>` previews mount immediately.
+    const [, { initCmsEditor }] = await Promise.all([hydrateCms(config), import("kitshn-cms/editor")]);
+    // In previewMode, kitshn-cms shows only the standalone preview banner (or nothing when embedded in Studio).
+    await initCmsEditor(config);
+    // The owner toolbar links to /admin/; keep hover prefetch off it.
+    markNoPrefetch();
+    // The footer shows a separator only next to a rendered login button.
+    const slot = document.querySelector("[data-cms-auth-slot]");
+    const separator = document.querySelector<HTMLElement>("[data-cms-auth-separator]");
+    if (slot?.childElementCount && separator) separator.hidden = false;
+  } finally {
+    delete document.documentElement.dataset.draftVeil;
+  }
 })();

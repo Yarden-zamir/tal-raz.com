@@ -6,6 +6,8 @@ import {
   emailToMailtoHref,
   pages,
   phoneToTelHref,
+  safeHref,
+  safeSrc,
   site,
   tours,
   whatsappHref,
@@ -168,7 +170,7 @@ const contactPage = {
               </a>
             </li>
             <li>
-              <a href={contact.whatsappHref} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card">
+              <a href={safeHref(contact.whatsappHref)} data-cms-href="site:contact.whatsappHref" target="_blank" rel="noopener" class="flex min-h-12 items-center gap-3 rounded-2xl px-3 hover:bg-l-card">
                 <span class="grid size-10 place-items-center rounded-full bg-whatsapp/20 text-whatsapp-ink"><Icon name="whatsapp" class="size-5" /></span>
                 <span><span class="block text-sm text-l-muted">וואטסאפ</span><span class="font-semibold">שליחת הודעה</span></span>
               </a>
@@ -188,7 +190,7 @@ const contactPage = {
 
         <div class="overflow-hidden rounded-[1.75rem] bg-l-card ring-1 ring-l-ink/8">
           <a
-            href={pages.home.mapImage.src}
+            href={safeSrc(pages.home.mapImage.src) ?? "#"}
             class="zoomable block"
             data-lightbox-item
             data-caption={contact.location}
@@ -196,7 +198,7 @@ const contactPage = {
             data-cms-image="pages:home.mapImage"
           >
             <img
-              src={pages.home.mapImage.src}
+              src={safeSrc(pages.home.mapImage.src) ?? undefined}
               width={pages.home.mapImage.width ?? undefined}
               height={pages.home.mapImage.height ?? undefined}
               alt={pages.home.mapImage.alt ?? ""}
@@ -213,7 +215,7 @@ const contactPage = {
               </span>
             </p>
             <a
-              href={contact.mapsHref}
+              href={safeHref(contact.mapsHref)}
               data-cms-href="site:contact.mapsHref"
               target="_blank"
               rel="noopener"
