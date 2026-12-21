@@ -4,7 +4,9 @@
  * built items) and fills the `data-slot` elements, so an edited page keeps the built page's look.
  */
 import { resolveRef, sanitizeUrl, type HydrateContext, type OnHydrateContext } from "kitshn-cms/hydrate";
-import { initSlideshow, parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
+import { parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
+import { isNavActive, withToursLink } from "../editorial/nav";
+import { initHeroAutoplay } from "./heroAutoplay";
 import {
   NEW_TOUR_SLUG,
   categoryCount,
@@ -23,9 +25,11 @@ import {
   stepIcons,
   tiltOf,
   tourHref,
+  walkingLevelsOf,
   walkingNoteOf,
   whatsappLink,
   type ImageAsset,
+  type Jewelry,
   type JewelryCategory,
   type NavItem,
   type Polaroid,
@@ -33,6 +37,14 @@ import {
   type PressVideo,
   type Tour,
 } from "../lib/content";
+import {
+  buildTourCard,
+  splitEditorialTours,
+  tourCoverFrom,
+  tourTagline,
+  tourTheme,
+  type TourCard,
+} from "../editorial/tourMeta";
 import type { CmsContent } from "../lib/cmsConfig";
 
 type Store = Partial<CmsContent>;
@@ -124,12 +136,14 @@ const whatsappBase = (store: Store) => store.site?.contact?.whatsappHref ?? "";
 // ---------------------------------------------------------------------------------------------------------------
 // Galleries
 
-function renderSlides(el: Element, photos: ImageAsset[]): void {
-  const nodes = photos.map((photo, i) => {
+function renderHeroAutoplay(el: HTMLElement, photos: ImageAsset[], store: Store): void {
+  const backdrop = store.site?.brand?.backdrop;
+  const slides =
+    photos.length > 0 ? photos : backdrop && typeof backdrop.src === "string" && safeSrc(backdrop.src) ? [backdrop] : [];
+  const nodes = slides.map((photo, i) => {
     const figure = clone(el);
     if (!figure) return null;
     figure.classList.toggle("is-active", i === 0);
-    figure.setAttribute("aria-label", `${i + 1} מתוך ${photos.length}`);
     const img = figure.querySelector("img");
     if (img) {
       // Hidden slides keep their URL in data-src (the slideshow promotes it on advance), so a re-render never fetches them.
@@ -152,13 +166,16 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
     return figure;
   });
   replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
-  initSlideshow(el.closest("[data-slideshow]"));
+  const host = el.closest<HTMLElement>("[data-hero-autoplay]");
+  if (host) initHeroAutoplay(host);
 }
 
 function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void {
+  if (photos.length === 0 && el.hasAttribute("data-keep-fallback")) return;
   const variant = el.dataset.gallery;
   const context = el.dataset.context ?? "";
   const pieceName = el.dataset.piece ?? "תכשיט";
+  const noTilt = el.hasAttribute("data-no-tilt");
   const nodes = photos.map((photo, i) => {
     const item = clone(el);
     if (!item) return null;
@@ -181,10 +198,13 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
       }
       return item;
     }
-    item.classList.remove(...galleryTilts);
-    item.classList.add(tiltOf(i));
+    if (!noTilt) {
+      item.classList.remove(...galleryTilts);
+      item.classList.add(tiltOf(i));
+    }
     if (variant === "letter") {
       link?.setAttribute("data-caption", `מכתב המלצה ${i + 1}`);
+      link?.setAttribute("data-serial", String(i + 1));
       setImage(slot(item, "img"), photo, `מכתב המלצה ממטיילים, מס׳ ${i + 1}`);
       setText(item, "n", `מכתב ${i + 1}`);
       return item;
@@ -197,12 +217,12 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[], store: Store): void
   replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
 }
 
-/** `config.renderGallery`: the slideshow and the photo grids of PhotoGallery.astro. */
+/** `config.renderGallery`: autoplay hero and photo/letter/jewelry grids. */
 export function renderGallery(el: Element, items: unknown[], ctx: HydrateContext): void | boolean {
   if (!(el instanceof HTMLElement)) return false;
   const photos = photosOf(items);
   const variant = el.dataset.gallery;
-  if (variant === "slides") renderSlides(el, photos);
+  if (variant === "hero-autoplay") renderHeroAutoplay(el, photos, ctx.store as Store);
   else if (variant === "photo" || variant === "letter" || variant === "jewelry") renderPhotos(el, photos, ctx.store);
   else return false;
   return true;
@@ -248,10 +268,49 @@ function renderProse(el: Element, value: unknown): void {
   el.replaceChildren(...nodes);
 }
 
+function renderVProse(el: Element, value: unknown): void {
+  const doc = el.ownerDocument;
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const lead = el.hasAttribute("data-lead");
+  const nodes = proseBlocks(list<string>(value).map(String), el.hasAttribute("data-routes")).map((block) => {
+    if (block.kind === "list") {
+      const ul = make("ul", "vp-list");
+      for (const text of block.items) ul.append(make("li", undefined, text));
+      return ul;
+    }
+    if (block.kind === "label") return make("p", "vp-label", block.text);
+    if (block.kind === "route") {
+      const p = make("p", "vp-route");
+      p.append(make("strong", undefined, block.name), block.text);
+      return p;
+    }
+    return make("p", lead && block.first ? "vp-lead" : undefined, block.text);
+  });
+  el.replaceChildren(...nodes);
+}
+
+function fillTourCardNode(node: HTMLElement, card: TourCard, preferTagline: boolean): void {
+  setHref(node, "link", tourHref(card.tour.slug));
+  setImage(slot(node, "img"), card.cover, card.coverAlt);
+  setText(node, "count", card.borrowed ? "צילום מהאזור" : `${card.photoCount} תמונות`);
+  setText(node, "theme", card.theme);
+  const titleEl = slot(node, "title");
+  if (titleEl) {
+    titleEl.textContent = card.tour.title;
+    titleEl.setAttribute("data-tour-title", card.tour.slug);
+  }
+  setText(node, "excerpt", preferTagline ? card.tagline || card.excerpt : card.excerpt);
+}
+
 function renderSiteNav(el: Element, value: unknown): void {
   const currentPath = (el instanceof HTMLElement ? el.dataset.currentPath : undefined) || location.pathname;
-  const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
-  const nodes = list<NavItem>(value)
+  const isActive = (href: string) => isNavActive(href, currentPath);
+  const nodes = withToursLink(list<NavItem>(value))
     .filter((item) => item?.label && item.href)
     .map((item) => {
       const node = clone(el);
@@ -290,7 +349,7 @@ function renderTourMenu(el: Element, value: unknown): void {
 }
 
 export const renderers: Record<string, (el: Element, value: unknown, ctx: HydrateContext) => void> = {
-  /** Primary navigation links (desktop bar and mobile drawer). */
+  /** Primary navigation links (header, mobile drawer, and footer). */
   siteNav(el, value) {
     renderSiteNav(el, value);
   },
@@ -300,7 +359,102 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     renderTourMenu(el, value);
   },
 
-  /** Popular/featured tours shortcut chips on the home page. */
+  /** Home bento tour grid (5 featured overlay cards). */
+  editorialBento(el, value, ctx) {
+    const store = ctx.store as Store;
+    const { bento } = splitEditorialTours(list<Tour>(value), photosOf(store.pages?.home?.slides), store.site?.brand?.backdrop);
+    const nodes = bento.map((card, i) => {
+      const node = clone(el, i === 0 ? "big" : "small");
+      if (!node) return null;
+      fillTourCardNode(node, card, true);
+      return node;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Home remaining tour cards grid (stacked cards). */
+  editorialRest(el, value, ctx) {
+    const store = ctx.store as Store;
+    const { rest } = splitEditorialTours(list<Tour>(value), photosOf(store.pages?.home?.slides), store.site?.brand?.backdrop);
+    const nodes = rest.map((card) => {
+      const node = clone(el);
+      if (!node) return null;
+      fillTourCardNode(node, card, false);
+      return node;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Walking level cards on the home page. */
+  editorialWalking(el, value, ctx) {
+    const store = ctx.store as Store;
+    const allTours = list<Tour>(value);
+    const levels = walkingLevelsOf(allTours);
+    const slides = photosOf(store.pages?.home?.slides);
+    const backdrop = store.site?.brand?.backdrop;
+    const doc = el.ownerDocument;
+    const nodes = levels.map((tour, i) => {
+      const node = clone(el);
+      if (!node) return null;
+      const card = buildTourCard(tour, allTours, slides, backdrop, 110);
+      setHref(node, "link", tourHref(tour.slug));
+      setImage(slot(node, "img"), card.cover, "");
+      const dots = slot(node, "dots");
+      if (dots) {
+        dots.setAttribute("aria-label", `דרגה ${i + 1} מתוך ${levels.length}`);
+        dots.replaceChildren(
+          ...levels.map((_, dot) => {
+            const span = doc.createElement("span");
+            span.className = `h-1.5 w-5 rounded-full ${dot <= i ? "bg-l-leaf" : "bg-l-leaf/20"}`;
+            return span;
+          }),
+        );
+      }
+      setText(node, "title", tour.title);
+      setText(node, "theme", card.theme);
+      return node;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Home jewelry showcase strip/grid (combines rings, earrings, and any pendant photos). */
+  jewelryShowcase(el, value, ctx) {
+    const store = ctx.store as Store;
+    const j = (value && typeof value === "object" ? value : store.jewelry) as Partial<Jewelry> | undefined;
+    if (!j) return;
+    const all: { photo: ImageAsset; kindLabel: string; pieceName: string }[] = [
+      ...photosOf(j.rings?.photos).map((photo) => ({ photo, kindLabel: "טבעת", pieceName: "טבעת" })),
+      ...photosOf(j.earrings?.photos).map((photo) => ({ photo, kindLabel: "עגילים", pieceName: "עגילים" })),
+      ...photosOf(j.pendants?.photos).map((photo) => ({ photo, kindLabel: "תליון", pieceName: "תליון" })),
+    ];
+    const limit = el instanceof HTMLElement && el.dataset.limit ? Number(el.dataset.limit) : 0;
+    const subset = limit > 0 ? all.slice(0, limit) : all;
+    const waBase = whatsappBase(store);
+    const nodes = subset.map(({ photo, kindLabel, pieceName }) => {
+      const item = clone(el);
+      if (!item) return null;
+      const piece = jewelryOrder(pieceName, photo.caption, waBase);
+      const link = slot(item, "link");
+      const safePhotoSrc = safeSrc(photo.src);
+      if (safePhotoSrc) link?.setAttribute("href", safePhotoSrc);
+      else link?.removeAttribute("href");
+      link?.setAttribute("data-caption", piece.name);
+      setImage(slot(item, "img"), photo, piece.alt);
+      setText(item, "badge", piece.label);
+      setHidden(item, "badge", !piece.label);
+      setText(item, "kind", kindLabel);
+      const chat = slot<HTMLAnchorElement>(item, "chat");
+      if (chat) {
+        chat.setAttribute("href", safeHref(piece.chat));
+        chat.dataset.waText = piece.chatText;
+        chat.setAttribute("aria-label", `וואטסאפ על ${piece.name}`);
+      }
+      return item;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
+  /** Popular/featured tours shortcut chips. */
   popularTours(el, value) {
     const nodes = popularToursOf(list<Tour>(value)).map((tour) => {
       const item = clone(el);
@@ -377,6 +531,19 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
   },
 
+  /** The ordering steps of the editorial jewelry page, numbered 1..N. */
+  numberedSteps(el, value) {
+    const nodes = list<string>(value).map((text, i) => {
+      const item = clone(el);
+      if (item) {
+        setText(item, "n", String(i + 1));
+        setText(item, "text", String(text));
+      }
+      return item;
+    });
+    replaceItems(el, nodes.filter((n): n is HTMLElement => n !== null));
+  },
+
   categories(el, value, ctx) {
     const store = ctx.store as Store;
     const nodes = list<JewelryCategory>(value).map((category, i) => {
@@ -432,6 +599,11 @@ export const renderers: Record<string, (el: Element, value: unknown, ctx: Hydrat
     if (select && chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
   },
 
+  /** Tour text for the editorial layout, as VProse.astro renders it. */
+  vprose(el, value) {
+    renderVProse(el, value);
+  },
+
   /** Tour text, as Prose.astro renders it. */
   prose(el, value) {
     renderProse(el, value);
@@ -457,18 +629,21 @@ export function prepareNewTour(doc: Document = document): void {
   }
 }
 
-/** `config.onHydrate`: tour titles and covers, WhatsApp links, photo counts, the backdrop and a CMS-added tour. */
+/** `config.onHydrate`: tour titles, covers, counts, WhatsApp links, tel/mailto, backdrop, and dynamic 404 tours. */
 export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): void {
   const store = raw as Store;
   const root = ctx.root;
-  const tours = new Map(list<Tour>(store.tours?.items).map((tour) => [tour.slug, tour]));
+  const allTours = list<Tour>(store.tours?.items);
+  const tours = new Map(allTours.map((tour) => [tour.slug, tour]));
+  const slides = photosOf(store.pages?.home?.slides);
+  const backdropAsset = store.site?.brand?.backdrop;
 
   // Keep mobile drawer navigation live-synced without making drawer taps hijack into Studio during edit mode.
   if (Array.isArray(store.site?.nav)) {
     for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-nav]")) renderSiteNav(el, store.site.nav);
   }
-  if (Array.isArray(store.tours?.items)) {
-    for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-tour-menu]")) renderTourMenu(el, store.tours.items);
+  if (allTours.length > 0) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-mobile-tour-menu]")) renderTourMenu(el, allTours);
   }
   const toursHeading = store.site?.sidebar?.toursHeading;
   if (typeof toursHeading === "string" && toursHeading) {
@@ -480,6 +655,17 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   for (const el of root.querySelectorAll<HTMLElement>("[data-tour-title]")) {
     const title = tours.get(el.dataset.tourTitle ?? "")?.title;
     if (title && el.textContent !== title) el.textContent = title;
+  }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-tour-theme]")) {
+    const tour = tours.get(el.dataset.tourTheme ?? "");
+    if (tour) el.textContent = tourTheme(tour);
+  }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-tour-tagline]")) {
+    const tour = tours.get(el.dataset.tourTagline ?? "");
+    if (!tour) continue;
+    const tag = tourTagline(tour);
+    el.textContent = tag;
+    el.hidden = !tag;
   }
   for (const el of root.querySelectorAll<HTMLElement>("[data-walking-note]")) {
     const tour = tours.get(el.dataset.walkingNote ?? "");
@@ -494,8 +680,42 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     el.textContent = walkingNoteOf(tour);
   }
   for (const img of root.querySelectorAll<HTMLImageElement>("img[data-tour-cover]")) {
-    const photo = tours.get(img.dataset.tourCover ?? "")?.photos?.[0];
-    if (photo && img.getAttribute("src") !== photo.src) setImage(img, photo, "");
+    const tour = tours.get(img.dataset.tourCover ?? "");
+    if (!tour) continue;
+    const photo = tourCoverFrom(tour, allTours, slides, backdropAsset);
+    const safeCover = safeSrc(photo?.src);
+    if (photo && safeCover && img.getAttribute("src") !== safeCover) {
+      setImage(img, photo, photoAlt(photo, tour.title, 0));
+    }
+  }
+  for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-tour-cover-link]")) {
+    const tour = tours.get(a.dataset.tourCoverLink ?? "");
+    if (!tour) continue;
+    const photo = tourCoverFrom(tour, allTours, slides, backdropAsset);
+    const safeCover = safeSrc(photo?.src);
+    if (photo && safeCover) {
+      a.setAttribute("href", safeCover);
+      a.setAttribute("data-caption", photoAlt(photo, tour.title, 0));
+    }
+  }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-tour-gallery-section]")) {
+    const slug = el.dataset.tourGallerySection ?? "";
+    const tour = tours.get(slug);
+    if (!tour) continue;
+    const ownCount = photosOf(tour.photos).length;
+    const heading = el.querySelector<HTMLElement>("[data-tour-gallery-heading]");
+    const countEl = el.querySelector<HTMLElement>("[data-tour-gallery-count]");
+    if (ownCount > 0) {
+      el.setAttribute("aria-label", "תמונות מהטיול");
+      if (heading) heading.textContent = "מהטיולים";
+      if (countEl) countEl.textContent = photoCountLabel(ownCount);
+    } else {
+      el.setAttribute("aria-label", "תמונות מטיולים קרובים");
+      if (heading) heading.textContent = "מטיולים קרובים";
+      if (countEl && countEl.dataset.fallbackCount) {
+        countEl.textContent = photoCountLabel(Number(countEl.dataset.fallbackCount));
+      }
+    }
   }
   for (const el of root.querySelectorAll<HTMLElement>("[data-tour-topic]")) {
     const title = tours.get(el.dataset.tourTopic ?? "")?.title;
@@ -519,6 +739,36 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     el.textContent = photoCountLabel(count);
     const section = el.closest("section");
     if (section) section.hidden = count === 0;
+  }
+
+  // Dynamic counts (jewelry rings/earrings/all, recommendation letters, home stats).
+  const ringsCount = photosOf(store.jewelry?.rings?.photos).length;
+  const earringsCount = photosOf(store.jewelry?.earrings?.photos).length;
+  const pendantsCount = photosOf(store.jewelry?.pendants?.photos).length;
+  if (store.jewelry) {
+    for (const el of root.querySelectorAll<HTMLElement>("[data-jewelry-count]")) {
+      const kind = el.dataset.jewelryCount;
+      if (kind === "rings") el.textContent = String(ringsCount);
+      else if (kind === "earrings") el.textContent = String(earringsCount);
+      else if (kind === "all") el.textContent = String(ringsCount + earringsCount + pendantsCount);
+    }
+  }
+  if (store.pages?.recommendations?.photos) {
+    const lettersCount = photosOf(store.pages.recommendations.photos).length;
+    for (const el of root.querySelectorAll<HTMLElement>("[data-letters-count]")) {
+      el.textContent = String(lettersCount);
+    }
+  }
+  if (allTours.length > 0) {
+    const sidebar = allTours.filter((t) => t?.inSidebar);
+    const levels = walkingLevelsOf(allTours);
+    const photoTotal =
+      sidebar.reduce((n, t) => n + photosOf(t.photos).length, 0) +
+      levels.reduce((n, t) => n + photosOf(t.photos).length, 0);
+    for (const el of root.querySelectorAll<HTMLElement>("[data-stat]")) {
+      if (el.dataset.stat === "tours") el.textContent = String(sidebar.length);
+      else if (el.dataset.stat === "tour-photos") el.textContent = String(photoTotal);
+    }
   }
 
   const shippingNote = jewelryShippingNote(store.jewelry);
@@ -588,8 +838,13 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     newTour.hidden = false;
     const notFound = root.querySelector<HTMLElement>("[data-not-found]");
     if (notFound) notFound.hidden = true;
-    const proseEl = newTour.querySelector<HTMLElement>('[data-cms-renderer="prose"]');
     const wantRoutes = Boolean(tour.isWalkingLevel);
+    const vproseEl = newTour.querySelector<HTMLElement>('[data-cms-renderer="vprose"]');
+    if (vproseEl && vproseEl.hasAttribute("data-routes") !== wantRoutes) {
+      vproseEl.toggleAttribute("data-routes", wantRoutes);
+      renderVProse(vproseEl, tour.paragraphs);
+    }
+    const proseEl = newTour.querySelector<HTMLElement>('[data-cms-renderer="prose"]');
     if (proseEl && proseEl.hasAttribute("data-routes") !== wantRoutes) {
       proseEl.toggleAttribute("data-routes", wantRoutes);
       renderProse(proseEl, tour.paragraphs);

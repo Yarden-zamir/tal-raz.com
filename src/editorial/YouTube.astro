@@ -1,0 +1,50 @@
+---
+/** A YouTube facade (kitshn-cms initYouTubeFacades): normalizes full URLs/IDs and falls back to YouTube thumbnails. */
+import { parseYouTubeId, youTubeThumbnailUrl } from "kitshn-cms/widgets";
+import Icon from "../components/Icon.astro";
+import { safeSrc, type PressVideo } from "../lib/content";
+
+interface Props {
+  video: PressVideo;
+  class?: string;
+  playClass?: string;
+}
+
+const { video, class: className, playClass = "bg-black/70 text-white" } = Astro.props;
+const ytId = parseYouTubeId(video.id) ?? "";
+const thumb = safeSrc(video.thumbnail) || (ytId ? youTubeThumbnailUrl(ytId) : undefined);
+---
+
+<a
+  href={ytId ? `https://www.youtube.com/watch?v=${ytId}` : "#"}
+  class:list={["group relative block aspect-video overflow-hidden", className]}
+  data-yt-facade
+  data-yt-id={ytId}
+  data-yt-title={video.ytTitle || video.label}
+  data-slot="link"
+  aria-label={`הפעלת הסרטון: ${video.label}`}
+  target="_blank"
+  rel="noopener"
+>
+  <img
+    src={thumb}
+    alt=""
+    width="480"
+    height="360"
+    loading="lazy"
+    decoding="async"
+    data-slot="img"
+    class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+  />
+  <span class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-transparent" aria-hidden="true"></span>
+  <span
+    class:list={[
+      "absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-xl transition-transform duration-300 group-hover:scale-110",
+      playClass,
+    ]}
+    aria-hidden="true"
+    data-yt-play
+  >
+    <Icon name="play" class="size-7" />
+  </span>
+</a>

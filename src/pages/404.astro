@@ -1,52 +1,140 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import BookingCta from "../components/BookingCta.astro";
+import EditorialLayout from "../layouts/EditorialLayout.astro";
 import Icon from "../components/Icon.astro";
-import PhotoGallery from "../components/PhotoGallery.astro";
-import Prose from "../components/Prose.astro";
-import { NEW_TOUR_SLUG, sidebarTours, site, tourHref } from "../lib/data";
+import TalProfile from "../editorial/TalProfile.astro";
+import VProse from "../editorial/VProse.astro";
+import { NEW_TOUR_SLUG, contactHref, phoneToTelHref, sidebarTours, site, tourHref, whatsappProps } from "../lib/data";
 
 // kitshn serves this page for every address without a file (`spa.fallback` in kitshn.recipe.ts). A tour added in the
 // CMS has no built page: on /tours/<slug>/, `prepareNewTour()` (called from `cmsBoot.ts`) swaps NEW_TOUR_SLUG for
 // <slug> in the refs below, and `onHydrate()` reveals the tour (including walking-level routes and photo captions)
-// once live or draft content loads.
+// inside the Light Editorial shell once live or draft content loads.
 const ref = `tours:items[slug=${NEW_TOUR_SLUG}]`;
+const { contact } = site;
 ---
 
-<BaseLayout title="הדף לא נמצא" noindex>
-  <section class="paper-note -rotate-[0.5deg] p-6 text-center sm:p-10" data-not-found>
-    <p class="font-display text-[3.5rem] leading-none font-bold text-olive">404</p>
-    <h1 class="page-title mt-3">הדף שחיפשתם לא נמצא</h1>
-    <p class="mx-auto mt-3 max-w-[46ch] text-[1.05rem] text-muted">
+<EditorialLayout title="הדף לא נמצא" noindex padTop>
+  <section class="mx-auto max-w-3xl px-5 py-16 text-center sm:px-8 sm:py-24" data-not-found>
+    <p class="l-display text-[4.5rem] leading-none text-l-leaf">404</p>
+    <h1 class="l-display mt-3 text-[2.6rem] leading-tight text-l-accent sm:text-[3.4rem]">הדף שחיפשתם לא נמצא</h1>
+    <p class="mx-auto mt-4 max-w-[46ch] text-lg text-l-muted">
       ייתכן שהקישור ישן — האתר התחדש. אפשר לחזור לדף הבית או לבחור אחד הטיולים:
     </p>
-    <ul class="mt-5 flex flex-wrap justify-center gap-2" role="list">
-      {sidebarTours.slice(0, 6).map((tour) => <li><a href={tourHref(tour.slug)} class="chip" data-tour-title={tour.slug}>{tour.title}</a></li>)}
+    <ul class="mt-7 flex flex-wrap justify-center gap-2" role="list">
+      {
+        sidebarTours.slice(0, 6).map((tour) => (
+          <li>
+            <a
+              href={tourHref(tour.slug)}
+              class="inline-flex rounded-full border border-l-ink/15 bg-l-card px-4 py-2 font-semibold text-l-ink transition-colors hover:border-l-accent hover:text-l-accent"
+              data-tour-title={tour.slug}
+            >
+              {tour.title}
+            </a>
+          </li>
+        ))
+      }
     </ul>
-    <a href="/" class="btn btn-primary mt-6">
+    <a
+      href="/"
+      class="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-l-accent px-7 font-semibold text-white shadow-md hover:bg-l-accent-deep"
+    >
       <Icon name="arrow-left" class="size-5 rotate-180" />
       לדף הבית
     </a>
   </section>
 
   <div data-new-tour hidden>
-    <article class="paper p-5 sm:p-8">
-      <header>
-        <p class="eyebrow" data-cms-text="site:sidebar.toursHeading">{site.sidebar.toursHeading || "בטיולים שלי..."}</p>
-        <h1 class="page-title mt-1" data-cms-text={`${ref}.title`}></h1>
-        <hr class="divider-olive mt-4 mb-5" />
-      </header>
-      <Prose paragraphs={[]} lead cmsRef={`${ref}.paragraphs`} />
-    </article>
+    <div class="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-10">
+      <nav aria-label="פירורי לחם" class="text-sm text-l-muted">
+        <a href="/" class="hover:text-l-accent">דף הבית</a>
+        <span aria-hidden="true"> / </span>
+        <a href="/#tours" class="hover:text-l-accent">טיולים</a>
+      </nav>
+      <p class="mt-5 text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="site:sidebar.toursHeading">
+        {site.sidebar.toursHeading || "בטיולים שלי..."}
+      </p>
+      <h1 class="l-display mt-1 max-w-4xl text-[2.9rem] leading-[1.04] sm:text-[4.4rem]" data-cms-text={`${ref}.title`}></h1>
+    </div>
 
-    <section class="mt-8" aria-labelledby="gallery-heading" hidden>
-      <h2 id="gallery-heading" class="mb-4 flex items-center gap-2 font-display text-[1.4rem] font-bold text-purple">
-        מהטיולים
-        <span class="text-base font-normal text-muted" data-photo-count={`${ref}.photos`}></span>
-      </h2>
-      <PhotoGallery photos={[]} cmsRef={`${ref}.photos`} group="tour-new" context="מהטיול" />
-    </section>
+    <div class="mx-auto mt-8 grid max-w-6xl gap-10 px-5 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div class="min-w-0">
+        <article>
+          <VProse paragraphs={[]} lead cmsRef={`${ref}.paragraphs`} class="max-w-2xl text-l-ink/90" />
+        </article>
 
-    <BookingCta topic="טיול מודרך לקבוצה" tourSlug={NEW_TOUR_SLUG} />
+        <section class="mt-16" aria-labelledby="new-tour-gallery-heading" hidden>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="new-tour-gallery-heading" class="l-display text-[2.2rem]">מהטיולים</h2>
+            <p class="text-l-muted">
+              <span data-photo-count={`${ref}.photos`}></span> · לחצו להגדלה
+            </p>
+          </div>
+          <ul
+            class="mt-6 columns-2 gap-3 sm:gap-4 md:columns-3"
+            role="list"
+            data-cms-gallery={`${ref}.photos`}
+            data-gallery="photo"
+            data-no-tilt
+            data-group="tour-new"
+            data-context="מהטיול"
+          >
+            <template data-tpl>
+              <li class="mb-3 break-inside-avoid sm:mb-4">
+                <a
+                  href="data:,"
+                  class="zoomable block overflow-hidden rounded-2xl bg-l-surface"
+                  data-lightbox-item
+                  data-lightbox-group="tour-new"
+                  data-slot="link"
+                >
+                  <img src="data:," alt="" loading="lazy" decoding="async" class="h-auto w-full" data-slot="img" />
+                </a>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </div>
+
+      <div class="grid content-start gap-5 lg:sticky lg:top-28 lg:self-start">
+        <TalProfile layout="card" />
+        <div class="rounded-[1.5rem] bg-l-surface p-6">
+          <h2 class="l-display text-[1.75rem] leading-tight">
+            מתכננים את <span data-tour-title={NEW_TOUR_SLUG}>הטיול הזה</span>?
+          </h2>
+          <p class="mt-2 text-l-muted">כל טיול נבנה במיוחד עבור הקבוצה שלכם. ספרו לי מי אתם ומה מעניין אתכם.</p>
+          <div class="mt-5 grid gap-2.5">
+            <a
+              {...whatsappProps("שלום טל, אשמח לתאם טיול בואדי עארה")}
+              data-tour-topic={NEW_TOUR_SLUG}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-whatsapp-ink hover:brightness-105"
+            >
+              <Icon name="whatsapp" class="size-5" />
+              וואטסאפ לטל על הטיול
+            </a>
+            <a
+              href={contactHref("טיול מודרך לקבוצה")}
+              data-tour-topic={NEW_TOUR_SLUG}
+              data-cta="contact"
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-l-accent font-semibold text-white hover:bg-l-accent-deep"
+            >
+              <Icon name="calendar" class="size-5" />
+              בקשת הצעה לטיול
+            </a>
+            <a
+              href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+              data-cms-tel="site:contact.mobileDisplay"
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"
+              dir="ltr"
+            >
+              <Icon name="phone" class="size-5" />
+              <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</BaseLayout>
+</EditorialLayout>

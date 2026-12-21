@@ -1,0 +1,154 @@
+---
+/** Tal's story, directions to Katzir and the wooden house on the home page (#about). */
+import Icon from "../components/Icon.astro";
+import { about, brand, contact, home, mapImage, ourHome, photoAlt, talPortrait } from "./shared";
+import { safeHref, safeSrc } from "../lib/content";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<section id="about" class:list={["mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24", className]} aria-labelledby="home-about-heading">
+  <div class="grid items-start gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-14">
+    <div class="overflow-hidden rounded-[1.75rem] bg-l-surface">
+      <img
+        src={talPortrait.src}
+        width={talPortrait.width ?? undefined}
+        height={talPortrait.height ?? undefined}
+        alt={talPortrait.alt || brand.shortName}
+        loading="lazy"
+        data-cms-image="site:sidebar.portrait"
+        class="aspect-[4/5] w-full object-cover object-[50%_18%]"
+      />
+    </div>
+    <div>
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="pages:about.title">
+        {about.title}
+      </p>
+      <h2 id="home-about-heading" class="l-display mt-2 text-[2.6rem] leading-tight sm:text-[3.2rem]" data-cms-text="site:brand.name">
+        {brand.name}
+      </h2>
+      <p class="mt-5 text-lg leading-[1.85] text-l-ink/85" data-cms-text="pages:about.lead">
+        {about.lead}
+      </p>
+      <div class="mt-4 space-y-3 leading-[1.85] text-l-muted" data-cms-paragraphs="pages:about.paragraphs">
+        {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <a
+        href="/about/"
+        class="mt-6 inline-flex items-center gap-2 font-semibold text-l-accent underline decoration-l-accent/30 underline-offset-4 hover:decoration-l-accent"
+      >
+        הסיפור המלא
+        <Icon name="arrow-left" class="size-4" />
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-16 grid gap-5 md:grid-cols-[1.05fr_1fr]">
+    <div class="rounded-[1.75rem] bg-l-surface p-6 sm:p-8">
+      <h3 class="l-display text-[2rem]">איך מגיעים</h3>
+      <p class="mt-1 text-lg font-semibold text-l-leaf" data-cms-text="pages:home.locationLine">
+        {home.locationLine}
+      </p>
+      <p class="mt-1 text-l-muted" data-cms-text="site:contact.location">
+        {contact.location}
+      </p>
+      <a
+        href={safeSrc(mapImage.src) ?? "#"}
+        class="zoomable relative mt-5 block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
+        data-lightbox-item
+        data-caption={home.locationLine || contact.location}
+        data-caption-ref="pages:home.locationLine"
+        data-cms-image="pages:home.mapImage"
+      >
+        <img
+          src={safeSrc(mapImage.src) ?? undefined}
+          width={mapImage.width ?? undefined}
+          height={mapImage.height ?? undefined}
+          alt={mapImage.alt ?? ""}
+          loading="lazy"
+          class="aspect-[16/9] w-full bg-white object-cover"
+        />
+      </a>
+      <a
+        href={safeHref(contact.mapsHref)}
+        data-cms-href="site:contact.mapsHref"
+        target="_blank"
+        rel="noopener"
+        class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white hover:bg-l-accent-deep"
+      >
+        <Icon name="map-pin" class="size-5" />
+        ניווט ב-Google Maps
+      </a>
+    </div>
+    <div class="grid content-start gap-4">
+      <ul
+        class="grid grid-cols-2 gap-3 sm:grid-cols-3"
+        role="list"
+        data-cms-gallery="pages:ourHome.photos"
+        data-gallery="photo"
+        data-no-tilt
+        data-group="home-house"
+        data-context={ourHome.title}
+      >
+        {
+          ourHome.photos.map((house, i) => (
+            <li>
+              <a
+                href={house.src}
+                class="zoomable block overflow-hidden rounded-2xl bg-l-surface"
+                data-lightbox-item
+                data-lightbox-group="home-house"
+                data-caption={house.caption || photoAlt(house, ourHome.title, i)}
+              >
+                <img
+                  src={house.src}
+                  width={house.width ?? undefined}
+                  height={house.height ?? undefined}
+                  alt={photoAlt(house, ourHome.title, i)}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-square w-full object-cover"
+                />
+              </a>
+            </li>
+          ))
+        }
+        <template data-tpl>
+          <li>
+            <a
+              href="data:,"
+              class="zoomable block overflow-hidden rounded-2xl bg-l-surface"
+              data-lightbox-item
+              data-lightbox-group="home-house"
+              data-slot="link"
+            >
+              <img src="data:," alt="" loading="lazy" decoding="async" class="aspect-square w-full object-cover" data-slot="img" />
+            </a>
+          </li>
+        </template>
+      </ul>
+      <div class="rounded-[1.75rem] border border-l-ink/10 p-6">
+        <h3 class="l-display text-[1.7rem]" data-cms-text="pages:ourHome.title">
+          {ourHome.title}
+        </h3>
+        <p class="mt-2 font-medium leading-[1.8] text-l-ink/85" data-cms-text="pages:ourHome.lead">
+          {ourHome.lead}
+        </p>
+        <div
+          class="mt-2 space-y-2 leading-[1.8] text-l-muted [&>p:nth-child(n+4)]:hidden"
+          data-cms-paragraphs="pages:ourHome.paragraphs"
+        >
+          {ourHome.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <a href="/our-home/" class="mt-4 inline-flex items-center gap-2 font-semibold text-l-accent hover:underline">
+          לביקור בבית ולסיפור המלא
+          <Icon name="arrow-left" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

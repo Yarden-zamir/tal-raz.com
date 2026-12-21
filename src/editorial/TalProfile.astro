@@ -1,0 +1,133 @@
+---
+/**
+ * Tal's guide profile card & mobile drawer strip, wired to live CMS fields
+ * (`site:sidebar.portrait`, `site:brand.shortName`, `site:sidebar.bio`, `site:contact`).
+ */
+import Icon from "../components/Icon.astro";
+import { brand, contact, credentials, recommendations, talPortrait, waBookingProps } from "./shared";
+import { phoneToTelHref, site } from "../lib/data";
+
+interface Props {
+  layout: "card" | "strip";
+  class?: string;
+}
+
+const { layout, class: className } = Astro.props;
+const role = "מורת דרך מוסמכת וצורפת";
+const avatar = "object-cover object-[50%_18%]";
+const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition";
+const mobileTel = phoneToTelHref(contact.mobileDisplay, contact.mobileHref);
+---
+
+{
+  layout === "card" && (
+    <aside
+      class:list={[
+        "rounded-[1.75rem] bg-l-card/95 p-5 text-l-ink shadow-[0_24px_60px_-28px_rgb(43_22_48/0.55)] ring-1 ring-l-ink/8 backdrop-blur-md sm:p-6",
+        className,
+      ]}
+      aria-label="טל רז — המדריכה שלכם"
+      data-tal-profile
+    >
+      <div class="flex items-center gap-4">
+        <img
+          src={talPortrait.src}
+          width={talPortrait.width ?? undefined}
+          height={talPortrait.height ?? undefined}
+          alt={talPortrait.alt || brand.shortName}
+          data-cms-image="site:sidebar.portrait"
+          class:list={["size-20 shrink-0 rounded-full bg-l-surface ring-4 ring-l-surface", avatar]}
+          loading="eager"
+        />
+        <div class="min-w-0">
+          <p class="text-xs font-semibold tracking-[0.22em] text-l-leaf">המדריכה שלכם</p>
+          <p class="l-display text-[2.1rem] leading-none text-l-accent" data-cms-text="site:brand.shortName">
+            {brand.shortName}
+          </p>
+          <p class="mt-1 text-sm text-l-muted">{role}</p>
+        </div>
+      </div>
+      <p class="mt-4 text-[0.95rem] leading-relaxed text-l-muted" data-cms-text="site:sidebar.bio">
+        {site.sidebar.bio}
+      </p>
+      <div class="mt-4 grid gap-2">
+        <a
+          {...waBookingProps}
+          target="_blank"
+          rel="noopener"
+          class:list={[cta, "bg-whatsapp text-whatsapp-ink hover:brightness-105"]}
+        >
+          <Icon name="whatsapp" class="size-5" />
+          וואטסאפ לטל
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <a
+            href={mobileTel}
+            data-cms-tel="site:contact.mobileDisplay"
+            class:list={[cta, "px-2 text-[0.92rem] whitespace-nowrap text-l-ink ring-1 ring-l-ink/15 hover:bg-l-surface"]}
+            dir="ltr"
+          >
+            <Icon name="phone" class="size-4 shrink-0" />
+            <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+          </a>
+          <a
+            href="/#letters"
+            class:list={[cta, "px-2 text-[0.92rem] whitespace-nowrap text-l-accent ring-1 ring-l-accent/25 hover:bg-l-tint"]}
+          >
+            <span data-letters-count>{recommendations.photos.length}</span> המלצות
+          </a>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+{
+  layout === "strip" && (
+    <aside
+      class:list={["grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-l-ink", className]}
+      aria-label="טל רז — המדריכה שלכם"
+      data-tal-profile
+    >
+      <img
+        src={talPortrait.src}
+        width={talPortrait.width ?? undefined}
+        height={talPortrait.height ?? undefined}
+        alt={talPortrait.alt || brand.shortName}
+        data-cms-image="site:sidebar.portrait"
+        class:list={["size-16 shrink-0 rounded-full bg-l-surface ring-[3px] ring-l-card sm:row-span-2 sm:size-[4.75rem]", avatar]}
+        loading="eager"
+      />
+      <div class="min-w-0">
+        <p class="l-display text-[1.75rem] leading-none text-l-accent" data-cms-text="site:brand.shortName">
+          {brand.shortName}
+        </p>
+        <p class="mt-1 text-[0.95rem] font-semibold text-l-leaf">{role}</p>
+        <p class="mt-1 text-[0.85rem] leading-snug text-l-muted">{credentials.join(" · ")}</p>
+      </div>
+      <div class="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:col-start-2">
+        <a
+          {...waBookingProps}
+          target="_blank"
+          rel="noopener"
+          class:list={[cta, "h-10 bg-whatsapp text-whatsapp-ink hover:brightness-105"]}
+        >
+          <Icon name="whatsapp" class="size-5" />
+          וואטסאפ לטל
+        </a>
+        <a
+          href={mobileTel}
+          data-cms-tel="site:contact.mobileDisplay"
+          class:list={[cta, "h-10 px-4 text-l-ink ring-1 ring-l-ink/15 hover:bg-l-card"]}
+          dir="ltr"
+        >
+          <Icon name="phone" class="size-4" />
+          <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+        </a>
+        <a href="/#letters" class:list={[cta, "h-10 px-4 text-l-accent ring-1 ring-l-accent/30 hover:bg-l-card"]}>
+          המלצות
+        </a>
+      </div>
+    </aside>
+  )
+}

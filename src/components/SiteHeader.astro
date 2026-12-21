@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import { isNavActive, withToursLink } from "../editorial/nav";
 import { emailToMailtoHref, safeHref, site, sidebarTours, tourHref } from "../lib/data";
 
 interface Props {
@@ -8,7 +9,8 @@ interface Props {
 }
 
 const { path, activeTour } = Astro.props;
-const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const navItems = withToursLink(site.nav);
+const isActive = (href: string) => isNavActive(href, path);
 const { contact, brand } = site;
 const menuIdle = "text-white/90 hover:bg-white/10";
 const menuCurrent = "bg-white text-purple font-bold";
@@ -60,7 +62,7 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
         data-current-path={path}
       >
         {
-          site.nav.map((item) => {
+          navItems.map((item) => {
             const href = safeHref(item.href);
             return (
               <li>
@@ -137,7 +139,7 @@ const mobileCurrent = "bg-white/18 font-bold text-white";
         data-current-path={path}
       >
         {
-          site.nav.map((item) => {
+          navItems.map((item) => {
             const href = safeHref(item.href);
             return (
               <li>

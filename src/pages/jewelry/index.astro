@@ -1,93 +1,30 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import BookingCta from "../../components/BookingCta.astro";
-import Icon from "../../components/Icon.astro";
-import CategoryCard from "../../components/CategoryCard.astro";
-import { emailToMailtoHref, jewelry, phoneToTelHref, site } from "../../lib/data";
-import { categoryCount, stepIcons, type JewelryCategory } from "../../lib/content";
-
-const sampleCategory: JewelryCategory = { slug: "", title: "", subtitle: "", href: "/", cover: { src: "" }, count: 0 };
+import EditorialLayout from "../../layouts/EditorialLayout.astro";
+import TalProfile from "../../editorial/TalProfile.astro";
+import JewelryBody from "../../editorial/JewelryBody.astro";
+import { earrings, jewelry, rings } from "../../editorial/shared";
 ---
 
-<BaseLayout
+<EditorialLayout
   title={jewelry.title}
   description="תכשיטים בעבודת יד של טל רז — טבעות ועגילים מכסף, ציפוי זהב ורימונים. ביקור בסטודיו בקציר או הזמנה לפי מספר סידורי."
   image={jewelry.categories[0]?.cover.src}
+  padTop
 >
-  <article class="paper p-5 sm:p-8">
-    <header>
-      <p class="eyebrow">הסטודיו של טל · קציר</p>
-      <h1 class="page-title mt-1" data-cms-text="jewelry:title">{jewelry.title}</h1>
-      <hr class="divider-olive mt-4 mb-5" />
-    </header>
-
-    <p class="font-display text-[1.25rem] font-medium text-olive-dark" data-cms-text="jewelry:intro">{jewelry.intro}</p>
-    <ol
-      class="mt-4 grid gap-3 sm:grid-cols-2"
-      role="list"
-      data-cms-paragraphs="jewelry:steps"
-      data-cms-list="jewelry:steps"
-      data-cms-renderer="steps"
-    >
-      {
-        jewelry.steps.map((step, i) => (
-          <li class="flex gap-3 rounded-lg bg-parchment-light px-4 py-3 ring-1 ring-olive/20">
-            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-purple text-white">
-              <Icon name={stepIcons[i % stepIcons.length] ?? "sparkle"} class="size-5" />
-            </span>
-            <span class="text-[1.02rem] leading-relaxed">{step}</span>
-          </li>
-        ))
-      }
-      {
-        stepIcons.map((icon) => (
-          <template data-tpl={icon}>
-            <li class="flex gap-3 rounded-lg bg-parchment-light px-4 py-3 ring-1 ring-olive/20">
-              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-purple text-white">
-                <Icon name={icon} class="size-5" />
-              </span>
-              <span class="text-[1.02rem] leading-relaxed" data-slot="text" />
-            </li>
-          </template>
-        ))
-      }
-    </ol>
-    <p class="mt-4 text-[0.98rem] text-muted">
-      להזמנה: <a
-        href={phoneToTelHref(site.contact.mobileDisplay, site.contact.mobileHref)}
-        class="font-medium text-purple hover:underline"
-        dir="ltr"
-        data-cms-tel="site:contact.mobileDisplay"
-        data-cms-text="site:contact.mobileDisplay">{site.contact.mobileDisplay}</a
-      > ·
-      <a
-        href={emailToMailtoHref(site.contact.email, site.contact.emailHref)}
-        class="font-medium text-purple hover:underline"
-        data-cms-mailto="site:contact.email"
-        data-cms-text="site:contact.email">{site.contact.email}</a
-      >
-    </p>
-  </article>
-
-  <section class="mt-8" aria-labelledby="categories-heading">
-    <h2 id="categories-heading" class="mb-4 font-display text-[1.4rem] font-bold text-purple">הגלריות</h2>
-    <ul class="grid gap-5 sm:grid-cols-3" role="list" data-cms-list="jewelry:categories" data-cms-renderer="categories">
-      {
-        jewelry.categories.map((category, i) => (
-          <li class:list={[i % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]"]}>
-            <CategoryCard category={category} count={categoryCount(jewelry, category)} />
-          </li>
-        ))
-      }
-      <template data-tpl>
-        <li><CategoryCard category={sampleCategory} count={0} /></li>
-      </template>
-    </ul>
-  </section>
-
-  <BookingCta
-    topic="סדנת תכשיטים"
-    heading="רוצים ליצור תכשיט בעצמכם?"
-    text="סדנת תכשיטים בבית שלנו בקציר — כפעילות עצמאית או כחלק מיום טיול. אין צורך בניסיון קודם."
-  />
-</BaseLayout>
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-24 sm:px-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">תכשיט של טיול</p>
+      <h1 class="l-display mt-1 text-[2.9rem] leading-[1.04] sm:text-[4.4rem]" data-cms-text="jewelry:title">
+        {jewelry.title}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg text-l-muted">
+        <span data-jewelry-count="rings">{rings.length}</span> טבעות ו-<span data-jewelry-count="earrings">{earrings.length}</span> עגילים בעבודת יד. הזמינו לפי המספר הקטלוגי, בוואטסאפ, בטלפון או בביקור בסטודיו.
+      </p>
+      <TalProfile layout="card" class="mt-6 lg:hidden" />
+      <JewelryBody class="mt-8" />
+    </div>
+    <div class="max-lg:hidden lg:sticky lg:top-28 lg:self-start">
+      <TalProfile layout="card" />
+    </div>
+  </div>
+</EditorialLayout>

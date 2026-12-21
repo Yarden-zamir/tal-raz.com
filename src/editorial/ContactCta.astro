@@ -1,0 +1,99 @@
+---
+/** Closing call to action (#contact): sunlit lupine card with WhatsApp, phone, email and contact form. */
+import Icon from "../components/Icon.astro";
+import { about, brand, contact, hasLandline, home, lupine, talPortrait, waBookingProps } from "./shared";
+import { DEFAULT_HOME_CTA, emailToMailtoHref, phoneToTelHref } from "../lib/data";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const ctaBody = home.cta?.body || DEFAULT_HOME_CTA.body;
+const ctaButton = home.cta?.buttonText || DEFAULT_HOME_CTA.buttonText;
+---
+
+<section id="contact" class:list={["px-3 pb-3 sm:px-5 sm:pb-5", className]} aria-labelledby="home-contact-heading">
+  <div class="relative isolate overflow-hidden rounded-[2rem] bg-l-tint px-6 py-16 sm:px-12 sm:py-20">
+    <img
+      src={lupine.src}
+      width={lupine.width ?? undefined}
+      height={lupine.height ?? undefined}
+      alt=""
+      loading="lazy"
+      data-cms-image="site:brand.backdrop"
+      class="absolute inset-0 -z-10 size-full object-cover opacity-30"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-l-bg/70 via-l-bg/55 to-l-tint/80" aria-hidden="true"></div>
+    <div class="mx-auto max-w-4xl text-center">
+      <img
+        src={talPortrait.src}
+        width={talPortrait.width ?? undefined}
+        height={talPortrait.height ?? undefined}
+        alt={talPortrait.alt || brand.shortName}
+        loading="lazy"
+        data-cms-image="site:sidebar.portrait"
+        class="mx-auto size-24 rounded-full bg-l-surface object-cover object-[50%_18%] ring-4 ring-l-card"
+      />
+      <h2
+        id="home-contact-heading"
+        class="l-display mt-5 text-[2.6rem] leading-tight text-l-accent sm:text-[3.6rem]"
+        data-cms-text="pages:about.closing"
+      >
+        {about.closing}
+      </h2>
+      <p class="mt-3 text-lg text-l-ink/80" data-cms-text="pages:home.cta.body">
+        {ctaBody}
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a
+          {...waBookingProps}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex h-13 items-center gap-2 rounded-full bg-whatsapp px-7 text-lg font-semibold text-whatsapp-ink shadow-lg hover:brightness-105"
+        >
+          <Icon name="whatsapp" class="size-6" />
+          וואטסאפ לטל
+        </a>
+        <a
+          href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+          data-cms-tel="site:contact.mobileDisplay"
+          class="inline-flex h-13 items-center gap-2 rounded-full bg-l-card px-7 text-lg font-semibold text-l-accent ring-1 ring-l-accent/20"
+          dir="ltr"
+        >
+          <Icon name="phone" class="size-5" />
+          <span data-cms-text="site:contact.mobileDisplay">{contact.mobileDisplay}</span>
+        </a>
+        <a
+          href="/contact/"
+          class="inline-flex h-13 items-center gap-2 rounded-full px-7 text-lg font-semibold text-l-ink ring-1 ring-l-ink/25 hover:bg-l-card"
+        >
+          <Icon name="mail" class="size-5" />
+          <span data-cms-text="pages:home.cta.buttonText">{ctaButton}</span>
+        </a>
+      </div>
+      <p class="mt-6 text-l-muted">
+        <a
+          href={emailToMailtoHref(contact.email, contact.emailHref)}
+          data-cms-mailto="site:contact.email"
+          data-cms-text="site:contact.email"
+          class="hover:text-l-accent"
+        >
+          {contact.email}
+        </a>
+        <span data-landline-item hidden={!hasLandline || undefined}>
+          {" · "}
+          <a
+            href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+            data-cms-tel="site:contact.landlineDisplay"
+            data-cms-text="site:contact.landlineDisplay"
+            dir="ltr"
+            class="hover:text-l-accent"
+          >
+            {contact.landlineDisplay}
+          </a>
+        </span>
+      </p>
+    </div>
+  </div>
+</section>

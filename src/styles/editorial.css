@@ -1,0 +1,348 @@
+/*
+ * Stylesheet for the light editorial redesign (Bellefair + Assistant, warm cream palette #FAF7F2).
+ */
+@import "tailwindcss" source(none);
+@source "../editorial";
+@source "../layouts/EditorialLayout.astro";
+@source "../components/Icon.astro";
+@source "../pages";
+@source "../scripts/contactForm.ts";
+@source "../scripts/cmsBoot.ts";
+
+@theme {
+  --color-whatsapp: #25d366;
+  --color-whatsapp-ink: #0b3d20;
+
+  --font-bellefair: "Bellefair", "Frank Ruhl Libre", serif;
+  --font-assistant: "Assistant", "Heebo", Arial, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@theme inline {
+  --color-l-bg: var(--l-bg);
+  --color-l-card: var(--l-card);
+  --color-l-surface: var(--l-surface);
+  --color-l-tint: var(--l-tint);
+  --color-l-accent: var(--l-accent);
+  --color-l-accent-deep: var(--l-accent-deep);
+  --color-l-leaf: var(--l-leaf);
+  --color-l-gold: var(--l-gold);
+  --color-l-rose: var(--l-rose);
+  --color-l-ink: var(--l-ink);
+  --color-l-muted: var(--l-muted);
+}
+
+.editorial-body {
+  --l-bg: #faf7f2;
+  --l-card: #fffdf9;
+  --l-surface: #f2ece1;
+  --l-tint: #f1e9f1;
+  --l-accent: #5a0165;
+  --l-accent-deep: #3f0047;
+  --l-leaf: #5d6b42;
+  --l-gold: #c8a26a;
+  --l-rose: #b54638;
+  --l-ink: #1f1a1c;
+  --l-muted: #5f5658;
+}
+
+:root {
+  --cms-accent: #5a0165;
+  --cms-accent-2: #79855d;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--v-focus, #8a249b);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* The hero keeps advancing with a gentle fade, without the zoom. */
+    [data-hero-autoplay] [data-slide].is-active {
+      transition-duration: 0.9s !important;
+    }
+
+    [data-hero-autoplay] [data-slide] img {
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .kb [data-slide].is-active img {
+    animation: v-kenburns 9s ease-out both;
+  }
+
+  @keyframes v-kenburns {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  /*
+   * The hero autoplay (src/scripts/heroAutoplay.ts): the incoming photo fades in over the outgoing one, which stays
+   * opaque underneath until the fade ends, so there is never a dim or blank frame.
+   */
+  [data-hero-autoplay] [data-slide] {
+    z-index: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0s linear 0.9s,
+      visibility 0s linear 0.9s;
+  }
+
+  [data-hero-autoplay] [data-slide].is-active {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.9s ease;
+  }
+
+  [data-hero-autoplay].kb [data-slide].is-active img {
+    animation-duration: calc(var(--hero-interval, 4000ms) + 1.4s);
+  }
+
+  .hero-dot {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .hero-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.5;
+    transition:
+      width 0.35s var(--ease-soft),
+      opacity 0.35s;
+  }
+
+  .hero-dot[aria-current="true"]::before {
+    width: 24px;
+    opacity: 1;
+  }
+
+  .l-display {
+    font-family: var(--font-bellefair);
+    font-weight: 400;
+    letter-spacing: 0.005em;
+  }
+
+  /* Two-column editorial intro backed directly by data-cms-paragraphs="pages:home.introParagraphs". */
+  .editorial-intro {
+    display: grid;
+    gap: 1rem;
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: color-mix(in srgb, var(--l-ink) 85%, transparent);
+  }
+
+  .editorial-intro > p:first-child {
+    font-family: var(--font-bellefair);
+    font-size: 2.3rem;
+    line-height: 1.25;
+    color: var(--l-ink);
+  }
+
+  @media (min-width: 40rem) {
+    .editorial-intro > p:first-child {
+      font-size: 2.9rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .editorial-intro {
+      grid-template-columns: 1.25fr 1fr;
+      column-gap: 2.5rem;
+      align-items: start;
+    }
+
+    .editorial-intro > p:first-child {
+      grid-column: 1;
+      grid-row: 1 / span 6;
+    }
+
+    .editorial-intro > p:not(:first-child) {
+      grid-column: 2;
+    }
+  }
+
+  /* A full-bleed horizontal strip whose first card lines up with the page content (max-w-6xl, px-5 / sm:px-8). */
+  .v-strip {
+    --gutter: 1.25rem;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  @media (min-width: 40rem) {
+    .v-strip {
+      --gutter: max(2rem, calc((100vw - 72rem) / 2 + 2rem));
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .zoomable {
+    cursor: zoom-in;
+  }
+
+  .zoomable img {
+    transition: transform 0.7s var(--ease-soft);
+  }
+
+  .zoomable:hover img,
+  .zoomable:focus-visible img {
+    transform: scale(1.045);
+  }
+
+  /* Editorial form controls (used on /contact/). */
+  .ed-field {
+    @apply block w-full rounded-2xl border border-l-ink/15 bg-l-bg px-4 py-3 text-base text-l-ink transition-[border-color,box-shadow] duration-150 placeholder:text-l-muted/65;
+  }
+
+  .ed-field:focus {
+    @apply border-l-accent bg-l-card outline-none;
+    box-shadow: 0 0 0 3px rgb(90 1 101 / 0.14);
+  }
+
+  .ed-field[aria-invalid="true"] {
+    border-color: #b33a3a;
+    background-color: #fdf5f5;
+  }
+
+  .ed-field[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(179 58 58 / 0.2);
+  }
+
+  .ed-label {
+    @apply mb-1.5 block text-[0.95rem] font-semibold text-l-ink;
+  }
+
+  /* Tour text (VProse): colors come from --vp-* on the body root. */
+  .vp {
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+
+  .vp > * + * {
+    margin-top: 0.85rem;
+  }
+
+  .vp-lead {
+    font-family: var(--vp-lead-font, inherit);
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: var(--vp-accent);
+  }
+
+  .vp-label {
+    margin-top: 1.4rem;
+    font-weight: 700;
+    color: var(--vp-accent-2);
+  }
+
+  .vp-list {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .vp-list li {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .vp-list li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.75em;
+    border-radius: 99px;
+    background: var(--vp-accent-2);
+  }
+
+  .vp-route {
+    padding: 0.85rem 1rem;
+    border-inline-start: 3px solid var(--vp-accent-2);
+    background: var(--vp-route-bg, rgb(0 0 0 / 0.03));
+    border-radius: 0.5rem;
+  }
+
+  .vp-route strong {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--vp-accent);
+  }
+}
+
+/* Discreet yet readable and touch-friendly admin entry in the footer. */
+[data-cms-auth-slot] .kcms-auth-btn {
+  opacity: 0.8;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+[data-cms-auth-slot] .kcms-auth-btn.is-owner {
+  opacity: 0.9;
+}
+
+[data-cms-auth-slot] .kcms-auth-btn:hover,
+[data-cms-auth-slot] .kcms-auth-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  [data-cms-auth-slot] .kcms-auth-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}

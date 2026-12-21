@@ -1,56 +1,53 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import BookingCta from "../components/BookingCta.astro";
-import { pages, site } from "../lib/data";
-
-const { about } = pages;
-const { brand, sidebar } = site;
-const portrait = sidebar.portrait;
+import EditorialLayout from "../layouts/EditorialLayout.astro";
+import TalProfile from "../editorial/TalProfile.astro";
+import ContactCta from "../editorial/ContactCta.astro";
+import { about, brand, talPortrait } from "../editorial/shared";
 ---
 
-<BaseLayout title={about.title} description="טל רז — מורת דרך, צורפת ומוזאולוגית מקציר שבואדי עארה, מובילה מאז 2006 תיירות חברתית ושיתופית באזור.">
-  <article class="paper p-5 sm:p-8">
-    <div class="flex flex-col gap-5 sm:flex-row-reverse sm:items-start sm:justify-between">
-      <figure class="tilt-hover inline-block w-[152px] shrink-0 self-center rounded-sm bg-white p-2 pb-2.5 shadow-[0_6px_18px_rgba(45,35,20,0.16)] ring-1 ring-black/8 sm:w-[164px] sm:self-start">
-        <div class="overflow-hidden rounded-[2px] bg-parchment-light">
-          <img
-            src={portrait.src || "/images/tal-portrait.webp"}
-            width={portrait.width ?? 400}
-            height={portrait.height ?? 500}
-            alt={portrait.alt ?? ""}
-            class="aspect-[4/5] w-full object-cover object-[50%_18%]"
-            data-cms-image="site:sidebar.portrait"
-          />
-        </div>
-        <figcaption
-          class="mt-2 text-center font-display text-[1.15rem] leading-none font-bold text-purple"
-          data-cms-text="site:brand.shortName"
-        >
-          {brand.shortName}
-        </figcaption>
-      </figure>
-      <header class="min-w-0">
-        <p class="eyebrow" data-cms-text="site:brand.name">{site.brand.name}</p>
-        <h1 class="page-title mt-1" data-cms-text="pages:about.title">{about.title}</h1>
-        <p class="mt-3 font-display text-[1.3rem] leading-relaxed font-medium text-olive-dark" data-cms-text="pages:about.lead">
-          {about.lead}
-        </p>
-      </header>
+<EditorialLayout
+  title={about.title}
+  description="טל רז — מורת דרך, צורפת ומוזאולוגית מקציר שבואדי עארה, מובילה מאז 2006 תיירות חברתית ושיתופית באזור."
+  image={talPortrait.src}
+  padTop
+>
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-20 sm:px-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <article class="min-w-0">
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf" data-cms-text="site:brand.name">{brand.name}</p>
+      <h1 class="l-display mt-2 text-[2.9rem] leading-[1.05] text-l-ink sm:text-[4.2rem]" data-cms-text="pages:about.title">
+        {about.title}
+      </h1>
+      <p class="l-display mt-5 text-[1.6rem] leading-snug text-l-accent sm:text-[1.9rem]" data-cms-text="pages:about.lead">
+        {about.lead}
+      </p>
+
+      <div class="mt-8 overflow-hidden rounded-[1.75rem] bg-l-surface sm:float-left sm:ms-8 sm:mb-6 sm:w-64">
+        <img
+          src={talPortrait.src}
+          width={talPortrait.width ?? undefined}
+          height={talPortrait.height ?? undefined}
+          alt={talPortrait.alt || brand.shortName}
+          data-cms-image="site:sidebar.portrait"
+          class="aspect-[4/5] w-full object-cover object-[50%_18%]"
+        />
+      </div>
+
+      <div class="mt-6 space-y-4 text-[1.08rem] leading-[1.9] text-l-ink/85" data-cms-paragraphs="pages:about.paragraphs">
+        {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+
+      <p
+        class="clear-both mt-8 rounded-2xl border-s-4 border-l-accent bg-l-surface px-6 py-4 l-display text-[1.65rem] leading-snug text-l-accent"
+        data-cms-text="pages:about.closing"
+      >
+        {about.closing}
+      </p>
+    </article>
+
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <TalProfile layout="card" />
     </div>
+  </div>
 
-    <hr class="divider-olive my-6" />
-
-    <div class="prose-he" data-cms-paragraphs="pages:about.paragraphs">
-      {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-
-    <p
-      class="mt-6 rounded-lg border-s-4 border-purple bg-parchment-light px-4 py-3 font-display text-[1.25rem] font-bold text-purple"
-      data-cms-text="pages:about.closing"
-    >
-      {about.closing}
-    </p>
-  </article>
-
-  <BookingCta topic="טיול מודרך לקבוצה" heading="בואו לטייל איתי בואדי עארה" text="טיולים, מפגשים וסדנאות בהתאמה אישית לקבוצות, משפחות וארגונים." />
-</BaseLayout>
+  <ContactCta />
+</EditorialLayout>
