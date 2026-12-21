@@ -110,6 +110,8 @@ const contactPage = {
           <input id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
+        <div role="status" aria-live="polite" class="empty:hidden" data-form-status></div>
+
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" class="btn btn-primary min-w-40 disabled:cursor-wait disabled:opacity-70" data-submit>
             <span data-submit-label>שליחת הפנייה</span>
@@ -119,8 +121,6 @@ const contactPage = {
             או בוואטסאפ
           </a>
         </div>
-
-        <div role="status" aria-live="polite" class="empty:hidden" data-form-status></div>
       </form>
     </section>
 

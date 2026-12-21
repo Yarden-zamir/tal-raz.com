@@ -141,6 +141,28 @@ function showEditorLoadNotice(): void {
   document.body.appendChild(notice);
 }
 
+/** Lifts the `?draft=` veil that the layout's inline script sets before first paint. */
+function liftDraftVeil(): void {
+  delete document.documentElement.dataset.draftVeil;
+}
+
+/**
+ * Lifts the draft veil as soon as the editor mounts a redesign draft's full-viewport preview frame (it adds
+ * `kcms-draft-preview-active` to `<html>`), so the frame's own loading cover shows instead of the old live page.
+ * Returns a function that stops watching.
+ */
+function liftDraftVeilOnPreviewMount(): () => void {
+  const root = document.documentElement;
+  if (root.dataset.draftVeil === undefined) return () => {};
+  const observer = new MutationObserver(() => {
+    if (!root.classList.contains("kcms-draft-preview-active")) return;
+    liftDraftVeil();
+    observer.disconnect();
+  });
+  observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
 const previewMode = isPreviewMode();
 const draftParam = typeof cmsConfig.drafts === "object" ? cmsConfig.drafts.param : undefined;
 const hasDraft = Boolean(getActiveDraftId(undefined, draftParam));
@@ -154,6 +176,10 @@ for (const slideshow of document.querySelectorAll("[data-slideshow]")) initSlide
 setYouTubeFacades(initYouTubeFacades(document));
 markNoPrefetch();
 if (!previewMode) registerServiceWorker({ previewMode });
+
+// A `?draft=` value that names no valid draft shows the live page at once.
+if (!hasDraft && !previewMode) liftDraftVeil();
+const stopVeilWatch = liftDraftVeilOnPreviewMount();
 
 void (async () => {
   try {
@@ -190,7 +216,10 @@ void (async () => {
       markNoPrefetch();
       revealAuthSeparator();
     }
+  } catch (error) {
+    console.error("[tal-raz] CMS boot failed", error);
   } finally {
-    delete document.documentElement.dataset.draftVeil;
+    stopVeilWatch();
+    liftDraftVeil();
   }
 })();
