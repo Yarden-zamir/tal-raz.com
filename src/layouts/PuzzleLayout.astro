@@ -65,13 +65,20 @@ const bodyClass =
     <style is:inline>
       html[data-draft-veil] { background-color: #faf7f2; }
       html[data-draft-veil] body { opacity: 0; visibility: hidden; }
+      html[data-draft-veil]::after {
+        content: ""; position: fixed; inset: 0; margin: auto; width: 28px; height: 28px; box-sizing: border-box;
+        border: 2px solid rgb(43 39 34 / 0.1); border-top-color: rgb(43 39 34 / 0.45); border-radius: 50%;
+        animation: draft-veil-spin 0.9s linear infinite;
+      }
+      @keyframes draft-veil-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { html[data-draft-veil]::after { animation: none; } }
     </style>
     <script is:inline>
       if (new URLSearchParams(location.search).get("draft")) {
         document.documentElement.dataset.draftVeil = "";
         setTimeout(function () {
           delete document.documentElement.dataset.draftVeil;
-        }, 2500);
+        }, 10000);
       }
     </script>
     <title>{fullTitle}</title>

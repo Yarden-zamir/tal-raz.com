@@ -24,6 +24,26 @@ const toneClass: Record<Tone, string> = {
   info: "rounded-lg border border-purple/25 bg-parchment-light px-4 py-3 text-[1rem] text-purple",
 };
 
+/** A phone number may hold digits, spaces, `+`, `-`, `.` and parentheses, with at least 7 digits. */
+const PHONE_CHARS = /^[0-9+().\s-]+$/;
+const MIN_PHONE_DIGITS = 7;
+
+/** Marks an optional, non-empty phone field invalid unless it looks like a phone number. */
+function checkPhone(field: HTMLInputElement): void {
+  const value = field.value.trim();
+  const digits = value.replace(/\D/g, "").length;
+  const valid = !value || (PHONE_CHARS.test(value) && digits >= MIN_PHONE_DIGITS);
+  field.setCustomValidity(valid ? "" : "מספר טלפון לא תקין");
+}
+
+/** What to fix in each field, in form order, for the error summary above the submit button. */
+const fieldHints: Record<string, string> = {
+  name: "שם מלא",
+  phone: "מספר טלפון תקין עם 7 ספרות לפחות (או להשאיר ריק)",
+  email: "כתובת אימייל תקינה",
+  message: "הודעה",
+};
+
 function localToday(): string {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -68,7 +88,11 @@ export function initInquiryForm(): void {
   const topic = form.querySelector<HTMLSelectElement>("select[name=topic]");
   const date = form.querySelector<HTMLInputElement>("input[name=preferredDate]");
   const fallback = form.querySelector<HTMLAnchorElement>("[data-whatsapp-fallback]");
+  const phone = form.querySelector<HTMLInputElement>("input[name=phone]");
   if (!status || !submit || !submitLabel || !topic) return;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].filter(
+    (field) => field.name !== "website" && field.type !== "hidden",
+  );
 
   if (date) date.min = localToday();
   preselectTopic(topic, new URLSearchParams(location.search).get("topic"));
@@ -126,20 +150,35 @@ export function initInquiryForm(): void {
   form.addEventListener("change", syncFallback);
   syncFallback();
 
+  // Editing a field clears its error mark; the next submit checks it again.
+  form.addEventListener("input", (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+    if (field === phone) field.setCustomValidity("");
+    field.removeAttribute("aria-invalid");
+  });
+
+  /** Marks invalid fields, shows what to fix and focuses the first one; true when the form is valid. */
+  const validate = (): boolean => {
+    if (phone) checkPhone(phone);
+    const invalid = fields.filter((field) => !field.checkValidity());
+    for (const field of fields) {
+      if (invalid.includes(field)) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    }
+    if (!invalid.length) return true;
+    const hints = invalid.map((field) => fieldHints[field.name]).filter(Boolean);
+    show("error", hints.length ? `נא לתקן: ${hints.join(", ")}.` : "נא לבדוק את השדות המסומנים.");
+    invalid[0]?.focus();
+    return false;
+  };
+
   let sending = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sending) return;
 
-    for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
-      field.setAttribute("aria-invalid", String(!field.checkValidity()));
-    }
-    if (!form.checkValidity()) {
-      const first = form.querySelector<HTMLElement>(":invalid");
-      first?.focus();
-      show("error", "נא למלא שם מלא, כתובת אימייל תקינה והודעה.");
-      return;
-    }
+    if (!validate()) return;
 
     const data = read();
     const chat = whatsappLink(contact().whatsapp, whatsappText(data));

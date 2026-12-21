@@ -236,6 +236,15 @@
     box-shadow: 0 0 0 3px rgb(90 1 101 / 0.14);
   }
 
+  .ed-field[aria-invalid="true"] {
+    border-color: #b33a3a;
+    background-color: #fdf5f5;
+  }
+
+  .ed-field[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(179 58 58 / 0.2);
+  }
+
   .ed-label {
     @apply mb-1.5 block text-[0.95rem] font-semibold text-l-ink;
   }

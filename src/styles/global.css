@@ -206,6 +206,15 @@
     box-shadow: 0 0 0 3px rgb(123 36 134 / 0.2);
   }
 
+  .field[aria-invalid="true"] {
+    border-color: #b33a3a;
+    background-color: #fdf5f5;
+  }
+
+  .field[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(179 58 58 / 0.22);
+  }
+
   .field-label {
     @apply mb-1.5 block text-[0.95rem] font-medium text-ink;
   }
@@ -225,10 +234,11 @@
   }
 }
 
-/* Hero slideshow (kitshn-cms initSlideshow). The first slide shows before the script runs. */
+/* Hero slideshow (kitshn-cms initSlideshow). The first slide shows before the script runs. The cross-fade comes only
+   from kitshn-cms/widgets.css, which keeps the outgoing slide visible until its 0.9s fade ends. A `transition` here
+   would drop that `visibility` delay and flash the empty frame on every slide change. */
 .slideshow [data-slide] {
   opacity: 0;
-  transition: opacity 0.9s ease;
 }
 
 .slideshow [data-slide].is-active {

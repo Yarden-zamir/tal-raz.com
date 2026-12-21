@@ -12,6 +12,12 @@ import { cmsBuildMeta, site } from "../lib/data";
  *   derived deterministically from the git commit SHA and the build-time CMS manifest revision, so the browser
  *   installs the new worker on code or content rebuilds and `activate` deletes older page caches. Responses with
  *   `Cache-Control: no-store|private` or `Vary: *` are never stored, and 404/410 responses evict stale entries.
+ * - Unknown paths: kitshn answers `Sec-Fetch-Mode: navigate` with the `404.html` shell (200) and any other mode with a
+ *   plain-text 404. Browsers that forward the navigation from the worker as `same-origin` would show a returning
+ *   visitor a bare "Not found." for an unknown URL or a tour added in the CMS after the build, so a page navigation
+ *   that gets a non-HTML 404 receives `/404.html` instead. The shell (recognised by `data-new-tour`, which only
+ *   404.astro renders) is cached under its own `/404.html` key only, never under the missed path, so a later deploy
+ *   or a new CMS tour is never shadowed.
  * - Everything else goes straight to the network without `respondWith`: non-GET, cross-origin, any URL with a query
  *   string (`?draft=…`, `?topic=…`), Range and event-stream requests, `/_kitshn/*` (sign-in, Active Site API, live
  *   updates), `/admin` and `/admin/*`, `/cdn-cgi/*`, and `/sw.js` itself.
@@ -46,6 +52,7 @@ const PRECACHE = [
   "/tours/nature-and-encounters/",
   site.brand.backdrop.src,
   site.brand.logo.src,
+  "/404.html",
 ].filter((path): path is string => typeof path === "string" && path.startsWith("/") && !path.startsWith("/_kitshn/"));
 
 function worker(version: string, precache: readonly string[]): string {
@@ -54,6 +61,9 @@ function worker(version: string, precache: readonly string[]): string {
 const PAGES = "tal-pages-${version}";
 const ASSETS = "tal-assets-v2";
 const PRECACHE = ${JSON.stringify(precache)};
+const NOT_FOUND = "/404.html";
+/** Only 404.astro renders this attribute; a response carrying it is the not-found shell. */
+const NOT_FOUND_MARKER = "data-new-tour";
 const MAX_ASSETS = 400;
 
 self.addEventListener("install", (event) => {
@@ -124,13 +134,58 @@ async function assetFirst(request, event) {
   return response;
 }
 
+function isHtml(response) {
+  return (response.headers.get("content-type") || "").trim().toLowerCase().startsWith("text/html");
+}
+
+/**
+ * The site's 404 page with status 404, from the page cache or the network. It is stored only under its own
+ * /404.html key, so a later deploy or a tour added in the CMS is never shadowed by a cached miss. Null on failure.
+ */
+async function notFoundPage(cache) {
+  const key = self.location.origin + NOT_FOUND;
+  let page = await cache.match(key);
+  if (!page) {
+    try {
+      const response = await fetch(key, { credentials: "same-origin" });
+      if (!isHtml(response)) return null;
+      if (storable(response)) await cache.put(key, response.clone()).catch(() => undefined);
+      page = response;
+    } catch {
+      return null;
+    }
+  }
+  const headers = new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+  return new Response(page.body, { status: 404, statusText: "Not Found", headers });
+}
+
+/** Stores a page under its own path, unless it is the not-found shell kitshn serves for an unknown path. */
+async function storePage(cache, key, response) {
+  const body = await response.text();
+  if (body.includes(NOT_FOUND_MARKER)) {
+    await cache.delete(key);
+    return;
+  }
+  await cache.put(key, new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers }));
+}
+
+function extend(event, promise) {
+  const settled = promise.catch(() => undefined);
+  try {
+    event.waitUntil(settled);
+  } catch {
+    // The event already finished; the promise still runs.
+  }
+}
+
 async function pageSwr(request, url, event) {
   const cache = await caches.open(PAGES);
   const key = url.origin + url.pathname;
   const hit = await cache.match(key);
   const network = fetch(request).then(async (response) => {
-    if (storable(response)) await cache.put(key, response.clone()).catch(() => undefined);
+    if (storable(response)) extend(event, storePage(cache, key, response.clone()));
     else if (response.status === 404 || response.status === 410) await cache.delete(key).catch(() => false);
+    if (response.status === 404 && !isHtml(response)) return (await notFoundPage(cache)) || response;
     return response;
   });
   if (hit) {
