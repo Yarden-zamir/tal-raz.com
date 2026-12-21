@@ -5,6 +5,7 @@
  */
 import { resolveRef, sanitizeUrl, type HydrateContext, type OnHydrateContext } from "kitshn-cms/hydrate";
 import { parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
+import { isNavActive, withToursLink } from "../editorial/nav";
 import { initHeroAutoplay } from "./heroAutoplay";
 import {
   NEW_TOUR_SLUG,
@@ -308,8 +309,8 @@ function fillTourCardNode(node: HTMLElement, card: TourCard, preferTagline: bool
 
 function renderSiteNav(el: Element, value: unknown): void {
   const currentPath = (el instanceof HTMLElement ? el.dataset.currentPath : undefined) || location.pathname;
-  const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
-  const nodes = list<NavItem>(value)
+  const isActive = (href: string) => isNavActive(href, currentPath);
+  const nodes = withToursLink(list<NavItem>(value))
     .filter((item) => item?.label && item.href)
     .map((item) => {
       const node = clone(el);
