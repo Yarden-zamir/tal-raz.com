@@ -1,0 +1,198 @@
+---
+/** World 01 — תכשיט של טיול: all tours with topic filters, walking levels, and map, 100% CMS-wired. */
+import PuzzleLayout from "../../layouts/PuzzleLayout.astro";
+import Icon from "../../components/Icon.astro";
+import TalProfile from "../../puzzle/TalProfile.astro";
+import TourCard from "../../puzzle/TourCard.astro";
+import WalkingLevels from "../../puzzle/WalkingLevels.astro";
+import {
+  contact,
+  home,
+  mainTourCards,
+  mapImage,
+  tourCategories,
+  tourPhotoTotal,
+  waBookingProps,
+  type TourCard as Card,
+} from "../../puzzle/shared";
+import { worlds } from "../../puzzle/worlds";
+
+const world = worlds.find((candidate) => candidate.id === "tours");
+const lead = mainTourCards.find((card) => card.tour.slug === "nature-and-encounters") ?? mainTourCards[0];
+const emptyCard: Card = {
+  tour: { slug: "", title: "", inSidebar: true, isWalkingLevel: false, paragraphs: [], photos: [] },
+  cover: { src: "data:,", alt: "" },
+  coverAlt: "",
+  tagline: "",
+  excerpt: "",
+  theme: "",
+  categories: [],
+  photoCount: 0,
+  borrowed: false,
+};
+---
+
+<PuzzleLayout
+  title={world?.title ?? "תכשיט של טיול"}
+  description="כל הטיולים, המפגשים והסדנאות של טל רז בואדי עארה — ושלוש דרגות הליכה."
+  image={world?.photo.src}
+  preloadImage={world?.photo.src}
+>
+  <section class="relative isolate overflow-hidden bg-l-surface">
+    {
+      world && (
+        <img
+          src={world.photo.src}
+          width={world.photo.width ?? undefined}
+          height={world.photo.height ?? undefined}
+          alt=""
+          data-cms-image="worlds:items[id=tours].photo"
+          class="absolute inset-0 -z-10 size-full object-cover object-[50%_55%]"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )
+    }
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1630]/80 via-[#2b1630]/35 to-[#2b1630]/10" aria-hidden="true"></div>
+    <div class="mx-auto max-w-6xl px-5 pt-20 pb-12 text-white sm:px-8 sm:pt-28 sm:pb-16">
+      <nav class="text-sm text-white/80" aria-label="פירורי לחם">
+        <a href="/" class="hover:text-white">דף הבית</a>
+        <span aria-hidden="true"> / </span>
+        <span>עולם <span data-cms-text="worlds:items[id=tours].number">{world?.number ?? "01"}</span></span>
+      </nav>
+      <p class="mt-4 text-sm font-semibold tracking-[0.25em] text-l-gold">
+        <span data-cms-text="worlds:items[id=tours].number">{world?.number ?? "01"}</span> ·{" "}
+        <span data-cms-text="worlds:items[id=tours].meta" data-world-meta="tours">{world?.meta}</span>
+      </p>
+      <h1 class="l-display mt-2 text-[3rem] leading-[1.02] sm:text-[4.6rem]" data-cms-text="worlds:items[id=tours].title">
+        {world?.title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl" data-cms-text="worlds:items[id=tours].subtitle">
+        {world?.subtitle}
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0">
+      <TalProfile layout="card" class="mb-10 lg:hidden" />
+
+      <div class="editorial-intro-stack" data-cms-paragraphs="pages:home.introParagraphs">
+        {home.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <p class="mt-3 text-sm font-semibold text-l-leaf">
+        <span data-stat="tours">{mainTourCards.length}</span> טיולים · <span data-stat="tour-photos">{tourPhotoTotal}</span> תמונות מהשטח
+      </p>
+
+      <section class="mt-10" data-filter-scope aria-labelledby="all-tours-heading">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="all-tours-heading" class="l-display text-[2.4rem] leading-tight">כל הטיולים והסדנאות</h2>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="סינון לפי נושא">
+            {
+              tourCategories.map((category) => (
+                <button
+                  type="button"
+                  data-filter={category.id}
+                  aria-pressed={category.id === "all" ? "true" : "false"}
+                  class="h-10 rounded-full bg-l-card px-4 text-[0.95rem] font-semibold text-l-ink/80 ring-1 ring-l-ink/12 transition-colors hover:text-l-accent aria-pressed:bg-l-accent aria-pressed:text-white aria-pressed:ring-l-accent"
+                >
+                  {category.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        <ul
+          class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2"
+          role="list"
+          data-cms-list="tours:items"
+          data-cms-renderer="puzzleAllTours"
+        >
+          {
+            mainTourCards.map((card) => (
+              <li
+                data-filter-item
+                data-categories={card.categories.join(" ")}
+                class:list={[card.tour.slug === lead?.tour.slug && "sm:col-span-2"]}
+              >
+                {card.tour.slug === lead?.tour.slug ? (
+                  <TourCard card={card} look="overlay" big frame="aspect-[16/10] rounded-[1.75rem]" />
+                ) : (
+                  <TourCard card={card} look="stacked" frame="aspect-[4/3] rounded-[1.25rem]" />
+                )}
+              </li>
+            ))
+          }
+          <template data-tpl="lead">
+            <li data-filter-item class="sm:col-span-2">
+              <TourCard card={emptyCard} look="overlay" big frame="aspect-[16/10] rounded-[1.75rem]" />
+            </li>
+          </template>
+          <template data-tpl="card">
+            <li data-filter-item>
+              <TourCard card={emptyCard} look="stacked" frame="aspect-[4/3] rounded-[1.25rem]" />
+            </li>
+          </template>
+        </ul>
+        <p class="mt-6 text-l-muted" data-filter-empty hidden>אין טיולים בנושא הזה.</p>
+      </section>
+
+      <WalkingLevels class="mt-16" />
+
+      <section class="mt-16 grid gap-6 rounded-[1.75rem] bg-l-surface p-6 sm:p-8 md:grid-cols-[1fr_1.1fr]" aria-labelledby="tours-map-heading">
+        <div>
+          <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">נקודת המפגש</p>
+          <h2 id="tours-map-heading" class="l-display mt-2 text-[2.2rem] leading-tight">ואדי עארה על המפה</h2>
+          <p class="mt-2 text-lg font-semibold text-l-leaf" data-cms-text="pages:home.locationLine">
+            {home.locationLine}
+          </p>
+          <p class="mt-1 text-l-muted" data-cms-text="site:contact.location">
+            {contact.location}
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a
+              href={contact.mapsHref}
+              data-cms-href="site:contact.mapsHref"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex h-11 items-center gap-2 rounded-full bg-l-accent px-5 font-semibold text-white hover:bg-l-accent-deep"
+            >
+              <Icon name="map-pin" class="size-5" />
+              ניווט ב-Google Maps
+            </a>
+            <a
+              {...waBookingProps}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-whatsapp-ink hover:brightness-105"
+            >
+              <Icon name="whatsapp" class="size-5" />
+              תיאום טיול
+            </a>
+          </div>
+        </div>
+        <a
+          href={mapImage.src}
+          class="zoomable block overflow-hidden rounded-2xl ring-1 ring-l-ink/10"
+          data-lightbox-item
+          data-caption={home.locationLine || contact.location}
+          data-caption-ref="pages:home.locationLine"
+          data-cms-image="pages:home.mapImage"
+        >
+          <img
+            src={mapImage.src}
+            width={mapImage.width ?? undefined}
+            height={mapImage.height ?? undefined}
+            alt={mapImage.alt ?? ""}
+            loading="lazy"
+            class="aspect-[16/9] w-full bg-white object-cover"
+          />
+        </a>
+      </section>
+    </div>
+
+    <div class="max-lg:hidden lg:sticky lg:top-24 lg:self-start">
+      <TalProfile layout="card" />
+    </div>
+  </div>
+</PuzzleLayout>

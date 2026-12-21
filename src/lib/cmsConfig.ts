@@ -9,12 +9,16 @@
 import { createEmptyStore } from "kitshn-cms/fetch";
 import type { CollectionSchema, FieldSchema, SectionSchema } from "kitshn-cms/schema";
 import {
+  DEFAULT_CONSULTING_PAGE,
   DEFAULT_CONTACT_PAGE,
   DEFAULT_HOME_CTA,
+  DEFAULT_HOUSE_PAGE,
+  DEFAULT_WORLDS,
   type Jewelry,
   type Pages,
   type Site,
   type Tour,
+  type WorldsSection,
 } from "./content";
 
 export interface CmsContent {
@@ -22,6 +26,7 @@ export interface CmsContent {
   pages: Pages;
   tours: { items: Tour[] };
   jewelry: Jewelry;
+  worlds: WorldsSection;
 }
 
 const ltr = { dir: "ltr" } as const;
@@ -281,6 +286,142 @@ export const sections: SectionSchema[] = [
           },
         ],
       },
+      {
+        key: "house",
+        type: "object",
+        label: "הבית על הוואדי (/house/)",
+        collapsed: true,
+        fields: [
+          { key: "heroPhoto", type: "image", label: "תמונת שער", default: DEFAULT_HOUSE_PAGE.heroPhoto },
+          { key: "title", type: "text", label: "כותרת העמוד", default: DEFAULT_HOUSE_PAGE.title },
+          { key: "visitTitle", type: "text", label: "כותרת אירוח בבית", default: DEFAULT_HOUSE_PAGE.visitTitle },
+          { key: "visitBody", type: "textarea", label: "תיאור הביקור והאירוח", rows: 3, default: DEFAULT_HOUSE_PAGE.visitBody },
+          {
+            key: "chapters",
+            type: "list",
+            label: "פרקי הסיפור",
+            help: "ריק = נגזר אוטומטית מפסקאות „הבית שלנו“.",
+            itemNoun: "פרק",
+            itemLabel: "title",
+            defaultItem: { title: "", paragraphs: [] },
+            fields: [
+              { key: "title", type: "text", label: "כותרת הפרק", required: true },
+              { key: "paragraphs", type: "paragraphs", label: "פסקאות" },
+            ],
+          },
+          { key: "housePhotos", type: "gallery", label: "תמונות הבית", default: DEFAULT_HOUSE_PAGE.housePhotos },
+          {
+            key: "guestBookPhotos",
+            type: "gallery",
+            label: "מספר האורחים (מכתבים)",
+            captions: false,
+            default: DEFAULT_HOUSE_PAGE.guestBookPhotos,
+          },
+        ],
+      },
+      {
+        key: "consulting",
+        type: "object",
+        label: "ייעוץ תיירות (/consulting/)",
+        collapsed: true,
+        fields: [
+          { key: "badge", type: "text", label: "תגית עליונה (ריק להסתרה)", default: DEFAULT_CONSULTING_PAGE.badge },
+          { key: "title", type: "text", label: "כותרת העמוד", default: DEFAULT_CONSULTING_PAGE.title },
+          { key: "subtitle", type: "textarea", label: "תת־כותרת", rows: 2, default: DEFAULT_CONSULTING_PAGE.subtitle },
+          { key: "intro", type: "textarea", label: "פסקת הסבר / הערה (ריק להסתרה)", rows: 3, default: DEFAULT_CONSULTING_PAGE.intro },
+          {
+            key: "backgroundParagraphs",
+            type: "paragraphs",
+            label: "פסקאות הרקע",
+            help: "ריק = נלקח אוטומטית מפסקאות „מי אני“.",
+          },
+          {
+            key: "services",
+            type: "list",
+            label: "שירותי ייעוץ",
+            itemNoun: "שירות",
+            itemLabel: "title",
+            default: DEFAULT_CONSULTING_PAGE.services,
+            defaultItem: { title: "", hint: "" },
+            fields: [
+              { key: "title", type: "text", label: "כותרת", required: true },
+              { key: "hint", type: "textarea", label: "תיאור", rows: 2 },
+            ],
+          },
+          {
+            key: "projects",
+            type: "list",
+            label: "פרויקטים אזוריים",
+            itemNoun: "פרויקט",
+            itemLabel: "title",
+            default: DEFAULT_CONSULTING_PAGE.projects,
+            defaultItem: { title: "", note: "", text: "" },
+            fields: [
+              { key: "title", type: "text", label: "שם הפרויקט", required: true },
+              { key: "note", type: "text", label: "שיוך / תת־כותרת" },
+              { key: "text", type: "textarea", label: "תיאור (ריק = נלקח מ„מי אני“)", rows: 3 },
+            ],
+          },
+          {
+            key: "workshops",
+            type: "list",
+            label: "סדנאות לרשויות וקהילות",
+            itemNoun: "סדנה",
+            itemLabel: "title",
+            default: DEFAULT_CONSULTING_PAGE.workshops,
+            defaultItem: { title: "", hint: "" },
+            fields: [
+              { key: "title", type: "text", label: "כותרת", required: true },
+              { key: "hint", type: "textarea", label: "תיאור", rows: 2 },
+            ],
+          },
+          { key: "ctaTitle", type: "text", label: "כותרת קריאה לפעולה", default: DEFAULT_CONSULTING_PAGE.ctaTitle },
+          { key: "ctaBody", type: "textarea", label: "טקסט קריאה לפעולה", rows: 2, default: DEFAULT_CONSULTING_PAGE.ctaBody },
+        ],
+      },
+    ],
+  },
+  {
+    id: "worlds",
+    label: "ארבעת העולמות",
+    description: "ארבע חתיכות הפאזל בדף הבית ובניווט הראשי.",
+    page: "/",
+    fields: [
+      { key: "eyebrow", type: "text", label: "כותרת קטנה", default: DEFAULT_WORLDS.eyebrow },
+      { key: "heading", type: "text", label: "כותרת מדור הפאזל", default: DEFAULT_WORLDS.heading },
+      { key: "intro", type: "textarea", label: "פתיח למדור הפאזל", rows: 2, default: DEFAULT_WORLDS.intro },
+      {
+        key: "items",
+        type: "list",
+        label: "עולמות הפאזל",
+        itemNoun: "עולם",
+        itemLabel: "title",
+        itemImage: "photo",
+        uniqueKey: "id",
+        default: DEFAULT_WORLDS.items,
+        defaultItem: () => ({
+          id: `world-${Date.now().toString(36)}`,
+          number: "",
+          title: "",
+          subtitle: "",
+          meta: "",
+          href: "/",
+          photo: { src: "", alt: "" },
+          badge: "",
+          cta: "",
+        }),
+        fields: [
+          { key: "id", type: "text", label: "מזהה", required: true, ...ltr },
+          { key: "number", type: "text", label: "מספר", placeholder: "01", ...ltr },
+          { key: "title", type: "text", label: "שם העולם", required: true },
+          { key: "subtitle", type: "text", label: "תיאור קצר" },
+          { key: "meta", type: "text", label: "שורת מידע (ריק = ספירה אוטומטית)" },
+          { key: "href", type: "url", label: "קישור", ...ltr },
+          { key: "photo", type: "image", label: "תמונה" },
+          { key: "badge", type: "text", label: "תגית (אופציונלי)" },
+          { key: "cta", type: "text", label: "טקסט כפתור" },
+        ],
+      },
     ],
   },
   {
@@ -445,6 +586,7 @@ export const defaults: CmsContent = {
   pages: emptyStore.pages as Pages,
   tours: emptyStore.tours as { items: Tour[] },
   jewelry: emptyStore.jewelry as Jewelry,
+  worlds: emptyStore.worlds as WorldsSection,
 };
 
 /** True when built as a PR preview or running on an isolated kitshn PR preview hostname. */
@@ -483,10 +625,11 @@ export const cmsConfig = {
   trustedPreviewOrigins,
   previewPages: [
     { label: "דף הבית", path: "/" },
+    { label: "טיולים", path: "/tours/" },
+    { label: "הבית על הוואדי", path: "/house/" },
+    { label: "ייעוץ תיירות", path: "/consulting/" },
+    { label: "צורפות", path: "/jewelry/" },
     { label: "מי אני", path: "/about/" },
-    { label: "הבית שלנו", path: "/our-home/" },
-    { label: "טיולים", path: "/tours/nature-and-encounters/" },
-    { label: "תכשיטים", path: "/jewelry/" },
     { label: "המלצות", path: "/recommendations/" },
     { label: "כתבות וסרטים", path: "/press/" },
     { label: "צור קשר", path: "/contact/" },

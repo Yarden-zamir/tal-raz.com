@@ -3,8 +3,10 @@ import { jewelry, tours } from "../lib/data";
 
 const routes = [
   "/",
+  "/tours/",
+  "/house/",
+  "/consulting/",
   "/about/",
-  "/our-home/",
   "/jewelry/",
   "/jewelry/rings/",
   "/jewelry/earrings/",

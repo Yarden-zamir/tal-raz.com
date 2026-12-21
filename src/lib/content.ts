@@ -107,6 +107,66 @@ export interface ContactPageContent {
   jewelryTopics: string[];
 }
 
+export type WorldId = "tours" | "house" | "consulting" | "jewelry";
+
+export interface WorldItem {
+  id: WorldId | string;
+  number: string;
+  title: string;
+  subtitle: string;
+  meta: string;
+  href: string;
+  photo: ImageAsset;
+  badge?: string;
+  cta: string;
+}
+
+export interface WorldsSection {
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  items: WorldItem[];
+}
+
+export interface ConsultingProject {
+  title: string;
+  note: string;
+  text: string;
+}
+
+export interface ConsultingItem {
+  title: string;
+  hint: string;
+}
+
+export interface ConsultingPageContent {
+  badge: string;
+  title: string;
+  subtitle: string;
+  intro: string;
+  backgroundParagraphs: string[];
+  projects: ConsultingProject[];
+  services: ConsultingItem[];
+  workshops: ConsultingItem[];
+  ctaTitle: string;
+  ctaBody: string;
+}
+
+export interface HouseChapter {
+  title: string;
+  paragraphs: string[];
+}
+
+export interface HousePageContent {
+  heroPhoto: ImageAsset;
+  title: string;
+  visitTitle: string;
+  visitBody: string;
+  chapters: HouseChapter[];
+  housePhotos: ImageAsset[];
+  guestBookPhotos: ImageAsset[];
+}
+
 export interface Pages {
   home: {
     slides: ImageAsset[];
@@ -122,6 +182,8 @@ export interface Pages {
   recommendations: { title: string; intro: string; photos: ImageAsset[] };
   press: { title: string; articles: PressArticle[]; videos: PressVideo[] };
   contact?: ContactPageContent;
+  consulting?: ConsultingPageContent;
+  house?: HousePageContent;
 }
 
 export interface JewelryCategory {
@@ -167,6 +229,163 @@ export const DEFAULT_CONTACT_PAGE: ContactPageContent = {
   generalTopics: ["טיול מודרך לקבוצה", "סדנת תכשיטים", "ביקור בבית שלנו", "אירוע מיוחד / גיבוש צוות", "שאלה כללית"],
   jewelryTopics: ["תכשיטים - טבעות", "תכשיטים - עגילים", "תכשיטים - תליונים", "רכישת תכשיט"],
 };
+
+export const DEFAULT_WORLDS: WorldsSection = {
+  eyebrow: "ארבעה עולמות · פאזל אחד",
+  heading: "כל מה שטל עושה, במקום אחד",
+  intro: "טיולים, אירוח בבית העץ, ייעוץ תיירות וצורפות — ארבע חתיכות שמרכיבות יחד את הסיפור של טל רז בואדי עארה.",
+  items: [
+    {
+      id: "tours",
+      number: "01",
+      title: "תכשיט של טיול",
+      subtitle: "סיורים, מפגשים וסדנאות בלב ואדי עארה",
+      meta: "",
+      href: "/tours/",
+      photo: { src: "/images/hero-3.webp", width: 510, height: 320, alt: "סיור אמנות ותרבות בואדי עארה" },
+      badge: "",
+      cta: "לכל הטיולים",
+    },
+    {
+      id: "house",
+      number: "02",
+      title: "הבית על הוואדי",
+      subtitle: "בית העץ של טל ונעם בקציר — אירוח, גלריה וסטודיו",
+      meta: "קציר · רכס הר אמיר",
+      href: "/house/",
+      photo: { src: "/images/12-3-08-003-s-0fc71fb1af.webp", width: 1280, height: 904, alt: "בית העץ של טל ונעם בקציר" },
+      badge: "",
+      cta: "לביקור בבית",
+    },
+    {
+      id: "consulting",
+      number: "03",
+      title: "ייעוץ תיירות",
+      subtitle: "פיתוח תיירות אזורית, קהילות ורשויות",
+      meta: "M.A פיתוח משאבי תיירות",
+      href: "/consulting/",
+      photo: { src: "/images/lupine-bg.webp", width: 1920, height: 1200, alt: "שדה תורמוסים בואדי עארה" },
+      badge: "בקרוב",
+      cta: "למבנה המוצע",
+    },
+    {
+      id: "jewelry",
+      number: "04",
+      title: "צורפות",
+      subtitle: "כסף, ציפוי זהב ורימונים — בעבודת יד בסטודיו",
+      meta: "",
+      href: "/jewelry/",
+      photo: { src: "/images/085-ea763be419.webp", width: 375, height: 250, alt: "טבעת בעבודת יד מהסטודיו של טל רז" },
+      badge: "",
+      cta: "לגלריית התכשיטים",
+    },
+  ],
+};
+
+export const DEFAULT_CONSULTING_PAGE: ConsultingPageContent = {
+  badge: "טיוטת קונספט · התוכן יתווסף בהמשך",
+  title: "ייעוץ תיירות",
+  subtitle: "פיתוח תיירות אזורית, קהילות ורשויות — מתוך ניסיון של שנים בואדי עארה ותואר שני בפיתוח משאבי תיירות.",
+  intro:
+    "זהו מבנה מוצע לעולם הייעוץ. הרקע והפרויקטים לקוחים מדף „מי אני“; הכרטיסים המקווקווים הם מקום לתוכן שטל תכתוב — שירותים, סדנאות ופרטי התקשרות.",
+  backgroundParagraphs: [],
+  projects: [
+    { title: "מרבד ירוק ואדי עארה", note: "עמותת תיירות משותפת ליהודים וערבים באזור", text: "" },
+    { title: "דרך הים", note: "אזורי שוויון · עמותת סיכוי", text: "" },
+    { title: "בעמק ובהר", note: "אזורי שוויון · עמותת סיכוי", text: "" },
+  ],
+  services: [
+    { title: "ייעוץ ליזמים ולעסקי תיירות", hint: "תכנון מוצר, מסלולים וחוויות מבקר" },
+    { title: "פיתוח תיירות אזורית", hint: "מיפוי משאבים, שיתופי פעולה ומיתוג אזורי" },
+    { title: "תיירות קהילתית ומשותפת", hint: "ליווי קבוצות תושבים יהודים וערבים" },
+  ],
+  workshops: [
+    { title: "סדנאות לרשויות מקומיות", hint: "מבנה, משך וקהל יעד — יפורטו" },
+    { title: "סדנאות לקהילות ולתושבים", hint: "מבנה, משך וקהל יעד — יפורטו" },
+  ],
+  ctaTitle: "רוצים לפתח תיירות באזור שלכם?",
+  ctaBody: "ספרו לטל על הרשות, הקהילה או היוזמה — ונקבע שיחה.",
+};
+
+export const DEFAULT_HOUSE_PAGE: HousePageContent = {
+  heroPhoto: {
+    src: "/images/12-3-08-003-s-0fc71fb1af.webp",
+    width: 1280,
+    height: 904,
+    alt: "בית העץ של טל ונעם על רכס הר אמיר בקציר",
+  },
+  title: "הבית על הוואדי",
+  visitTitle: "רוצים לבקר בבית?",
+  visitBody:
+    "ביקורי קבוצות מאורגנות כוללים הסבר על הבית ובנייתו, חליטת צמחים מהגינה, קפה ועוגה ביתית — כשעה. אפשר לשלב סדנת תכשיטים.",
+  chapters: [],
+  housePhotos: [
+    {
+      src: "/images/12-3-08-003-s-0fc71fb1af.webp",
+      width: 1280,
+      height: 904,
+      alt: "בית העץ בקציר",
+      caption: "הבית על הוואדי",
+    },
+    {
+      src: "/images/22-072-6b3c66bffa.webp",
+      width: 1280,
+      height: 853,
+      alt: "חדר הרחצה בפסיפס קרמיקה, אמבטיה וכיורים מעץ חבית",
+      caption: "המקלחת: פסיפס קרמיקה וכיורים מעץ חביות",
+    },
+  ],
+  guestBookPhotos: [
+    { src: "/images/15-2-08-50d235905f.webp", width: 1244, height: 1600, alt: "מכתב מאורחי הבית, מס׳ 1" },
+    { src: "/images/24-12-07-05cd4a6577.webp", width: 1600, height: 1397, alt: "מכתב מאורחי הבית, מס׳ 2" },
+    { src: "/images/27-1-14-b58f50994b.webp", width: 1600, height: 1542, alt: "מכתב מאורחי הבית, מס׳ 3" },
+    { src: "/images/photo-18a212f89e.webp", width: 1396, height: 1600, alt: "מכתב מאורחי הבית, מס׳ 4" },
+  ],
+};
+
+/** Derives /house/ chapters from explicit `pages.house.chapters` or falls back to `pages.ourHome.paragraphs`. */
+export function houseChaptersOf(
+  house: Partial<HousePageContent> | undefined,
+  ourHomeParagraphs: readonly string[] | undefined,
+): HouseChapter[] {
+  const explicit = Array.isArray(house?.chapters)
+    ? house.chapters.filter((ch) => ch && (ch.title?.trim() || (ch.paragraphs && ch.paragraphs.length > 0)))
+    : [];
+  if (explicit.length > 0) return explicit;
+  const p = Array.isArray(ourHomeParagraphs) ? ourHomeParagraphs : [];
+  return [
+    { title: "בית מעץ ממוחזר", paragraphs: p.slice(2, 7) },
+    { title: "גלריה משפחתית", paragraphs: p.slice(7, 11) },
+    { title: "ביקור ואירוח", paragraphs: p.slice(11) },
+  ].filter((chapter) => chapter.paragraphs.length > 0);
+}
+
+/** Derives /consulting/ background paragraphs from explicit `pages.consulting.backgroundParagraphs` or `pages.about`. */
+export function consultingBackgroundOf(
+  consulting: Partial<ConsultingPageContent> | undefined,
+  aboutParagraphs: readonly string[] | undefined,
+): string[] {
+  const explicit = Array.isArray(consulting?.backgroundParagraphs)
+    ? consulting.backgroundParagraphs.map((s) => String(s ?? "").trim()).filter(Boolean)
+    : [];
+  if (explicit.length > 0) return explicit;
+  const ap = Array.isArray(aboutParagraphs) ? aboutParagraphs : [];
+  return [ap[1], ap[2]].filter((text): text is string => Boolean(text));
+}
+
+/** Fills any empty project description from `pages.about.paragraphs[3..5]`. */
+export function consultingProjectsOf(
+  projects: readonly ConsultingProject[] | undefined,
+  aboutParagraphs: readonly string[] | undefined,
+): ConsultingProject[] {
+  const ap = Array.isArray(aboutParagraphs) ? aboutParagraphs : [];
+  const list = Array.isArray(projects) && projects.length > 0 ? projects : DEFAULT_CONSULTING_PAGE.projects;
+  return list.map((project, i) => ({
+    title: project.title ?? "",
+    note: project.note ?? "",
+    text: project.text?.trim() || ap[3 + i] || "",
+  }));
+}
 
 export const tourHref = (slug: string): string => safeHref(`/tours/${encodeURIComponent(String(slug ?? "").trim())}/`, "/");
 

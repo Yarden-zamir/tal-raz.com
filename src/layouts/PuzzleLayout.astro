@@ -1,0 +1,353 @@
+---
+/**
+ * Four-world puzzle shell: Bellefair + Assistant, warm cream palette (#FAF7F2), sticky linen bar with world links
+ * (swipeable row on phones), mobile drawer, footer with kitshn-cms auth slot, pinned mobile mini profile, and
+ * full kitshn-cms boot & live preview receiver.
+ */
+import "../styles/puzzle.css";
+import Icon from "../components/Icon.astro";
+import TalProfile from "../puzzle/TalProfile.astro";
+import { brand, contact, hasLandline, waBookingProps } from "../puzzle/shared";
+import { worldNav, worldOfPath, worlds } from "../puzzle/worlds";
+import { cmsBuildMeta, emailToMailtoHref, pages, phoneToTelHref, safeHref, safeSrc } from "../lib/data";
+import { speculationRules } from "../lib/speed";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string | undefined;
+  preloadImage?: string | undefined;
+  noindex?: boolean;
+}
+
+const { title, description, image, preloadImage, noindex: explicitNoindex = false } = Astro.props;
+const noindex = explicitNoindex || cmsBuildMeta.isPreview;
+const builtManifestJson =
+  !cmsBuildMeta.isPreview && cmsBuildMeta.builtManifest ? JSON.stringify(cmsBuildMeta.builtManifest) : null;
+const safePreloadImage = safeSrc(preloadImage);
+const current = worldOfPath(Astro.url.pathname);
+const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
+const metaDescription =
+  description ??
+  "טל רז — מורת דרך, צורפת ומוזאולוגית מקציר. טיולים מודרכים, הבית על הוואדי, ייעוץ תיירות וצורפות בואדי עארה.";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? brand.logo.src, Astro.site);
+
+const telephones = [
+  contact.mobileDisplay?.trim() ? phoneToTelHref(contact.mobileDisplay, contact.mobileHref).replace(/^tel:/, "") : "",
+  contact.landlineDisplay?.trim() ? phoneToTelHref(contact.landlineDisplay, contact.landlineHref).replace(/^tel:/, "") : "",
+].filter(Boolean);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: brand.name,
+  description: brand.tagline,
+  url: Astro.site?.toString(),
+  image: new URL(brand.logo.src, Astro.site).toString(),
+  ...(telephones.length ? { telephone: telephones } : {}),
+  email: contact.email,
+  address: { "@type": "PostalAddress", addressLocality: "קציר", addressRegion: "ואדי עארה", addressCountry: "IL" },
+  sameAs: [contact.youtubeHref],
+};
+
+const fontHref =
+  "https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@300;400;600;700&display=swap";
+const bodyClass =
+  "puzzle-body bg-l-bg font-assistant text-l-ink [--v-focus:var(--l-accent)] [--vp-accent:var(--l-accent)] [--vp-accent-2:var(--l-leaf)] [--vp-lead-font:var(--font-bellefair)] [--vp-route-bg:var(--l-surface)]";
+---
+
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style is:inline>
+      html[data-draft-veil] { background-color: #faf7f2; }
+      html[data-draft-veil] body { opacity: 0; visibility: hidden; }
+      html[data-draft-veil]::after {
+        content: ""; position: fixed; inset: 0; margin: auto; width: 28px; height: 28px; box-sizing: border-box;
+        border: 2px solid rgb(43 39 34 / 0.1); border-top-color: rgb(43 39 34 / 0.45); border-radius: 50%;
+        animation: draft-veil-spin 0.9s linear infinite;
+      }
+      @keyframes draft-veil-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { html[data-draft-veil]::after { animation: none; } }
+    </style>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("draft")) {
+        document.documentElement.dataset.draftVeil = "";
+        setTimeout(function () {
+          delete document.documentElement.dataset.draftVeil;
+        }, 10000);
+      }
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {builtManifestJson && <meta name="kcms-built-manifest" content={builtManifestJson} />}
+    <meta name="theme-color" content="#FAF7F2" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={fontHref} />
+    <link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontHref} /></noscript>
+    {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} fetchpriority="high" />}
+    <script type="speculationrules" is:inline set:html={speculationRules} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
+  </head>
+  <body class={bodyClass} data-page-title={title ?? ""} data-home={title ? undefined : ""}>
+    <a
+      href="#main"
+      class="sr-only z-[70] rounded-full bg-l-accent px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:right-3"
+    >
+      דילוג לתוכן
+    </a>
+
+    <header class="sticky top-0 z-50 border-b border-l-ink/8 bg-l-bg/94 backdrop-blur-lg">
+      <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-3 px-4 sm:px-8 xl:gap-6">
+        <a href="/" class="flex shrink-0 items-center" aria-label={`${brand.name} — דף הבית`} data-brand-home-link>
+          <img
+            src={brand.logo.src}
+            width={brand.logo.width ?? 300}
+            height={brand.logo.height ?? 98}
+            alt=""
+            class="h-10 w-auto sm:h-11"
+            data-cms-image="site:brand.logo"
+          />
+        </a>
+        <nav class="ms-auto hidden lg:block" aria-label="ארבעת העולמות">
+          <ul class="flex items-center gap-0.5 text-[0.98rem] font-semibold xl:gap-1 xl:text-[1.02rem]" role="list">
+            {
+              worldNav.map((item) => (
+                <li>
+                  <a
+                    href={safeHref(item.href)}
+                    data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
+                    data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
+                    aria-current={item.id === current ? "page" : undefined}
+                    class="relative block rounded-full px-3 py-2 whitespace-nowrap text-l-ink/75 transition-colors hover:bg-l-surface hover:text-l-accent aria-[current=page]:bg-l-tint/80 aria-[current=page]:text-l-accent"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <a
+          {...waBookingProps}
+          target="_blank"
+          rel="noopener"
+          class="ms-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-l-accent px-4 font-semibold text-white transition-colors hover:bg-l-accent-deep lg:ms-2 xl:px-5"
+        >
+          <Icon name="whatsapp" class="size-5" />
+          <span class="max-sm:hidden lg:max-xl:hidden">דברו עם טל</span><span class="sm:hidden">וואטסאפ</span>
+        </a>
+        <button
+          type="button"
+          class="grid size-11 shrink-0 place-items-center rounded-full text-l-ink transition-colors hover:bg-l-surface lg:hidden"
+          aria-expanded="false"
+          aria-controls="site-drawer"
+          data-drawer-toggle
+        >
+          <Icon name="menu" class="size-6" label="תפריט" />
+        </button>
+      </div>
+      <!-- Phones and tablets: the worlds as one swipeable row under the bar. -->
+      <nav class="border-t border-l-ink/6 lg:hidden" aria-label="ארבעת העולמות">
+        <ul data-world-row class="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2 sm:px-8" role="list">
+          {
+            worldNav.map((item) => (
+              <li class="shrink-0">
+                <a
+                  href={safeHref(item.href)}
+                  data-cms-href={item.id !== "letters" ? `worlds:items[id=${item.id}].href` : undefined}
+                  data-cms-text={item.id !== "letters" ? `worlds:items[id=${item.id}].title` : undefined}
+                  aria-current={item.id === current ? "page" : undefined}
+                  class="block rounded-full bg-l-card px-3.5 py-1.5 text-[0.9rem] font-semibold whitespace-nowrap text-l-ink/80 ring-1 ring-l-ink/8 aria-[current=page]:bg-l-accent aria-[current=page]:text-white aria-[current=page]:ring-l-accent"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <div
+      id="site-drawer"
+      class="fixed inset-0 z-[55] overflow-y-auto bg-l-bg/97 px-6 pt-24 pb-10 backdrop-blur-xl lg:hidden"
+      data-drawer
+      hidden
+    >
+      <button
+        type="button"
+        class="absolute top-5 left-5 grid size-12 place-items-center rounded-full bg-l-surface"
+        data-drawer-close
+      >
+        <Icon name="close" class="size-6" label="סגירת התפריט" />
+      </button>
+      <nav aria-label="ניווט ראשי">
+        <ul class="grid gap-1" role="list">
+          <li>
+            <a href="/" class="l-display block py-1.5 text-[2rem] leading-tight text-l-ink hover:text-l-accent">
+              דף הבית
+            </a>
+          </li>
+          {
+            worldNav.map((item) => {
+              const world = worlds.find((candidate) => candidate.id === item.id);
+              return (
+                <li>
+                  <a
+                    href={safeHref(item.href)}
+                    data-world-drawer-href={world ? world.id : undefined}
+                    class="flex items-baseline gap-3 py-1.5 text-l-ink hover:text-l-accent"
+                  >
+                    {world && (
+                      <span class="text-sm font-semibold text-l-gold" data-world-drawer-num={world.id}>
+                        {world.number}
+                      </span>
+                    )}
+                    <span
+                      class="l-display text-[2rem] leading-tight"
+                      data-world-drawer-title={world ? world.id : undefined}
+                    >
+                      {item.label}
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+      <TalProfile layout="strip" class="mt-8 rounded-2xl bg-l-surface p-4" />
+    </div>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-l-ink/8 bg-l-surface">
+      <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <img
+            src={brand.logo.src}
+            width={brand.logo.width ?? 300}
+            height={brand.logo.height ?? 98}
+            alt={brand.name}
+            class="h-14 w-auto"
+            loading="lazy"
+            data-cms-image="site:brand.logo"
+          />
+          <p class="l-display mt-4 max-w-sm text-[1.45rem] leading-snug text-l-ink/80" data-cms-text="site:brand.tagline">
+            {brand.tagline}
+          </p>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold tracking-[0.2em] text-l-leaf">ארבעת העולמות</h2>
+          <ul class="mt-4 grid gap-2.5" role="list">
+            {
+              worlds.map((world) => (
+                <li>
+                  <a href={safeHref(world.href)} data-cms-href={`worlds:items[id=${world.id}].href`} class="hover:text-l-accent">
+                    <span class="text-sm text-l-gold" data-cms-text={`worlds:items[id=${world.id}].number`}>{world.number}</span>{" "}
+                    <span data-cms-text={`worlds:items[id=${world.id}].title`}>{world.title}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <li><a href="/#letters" class="hover:text-l-accent">המלצות וכתבות</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold tracking-[0.2em] text-l-leaf">יצירת קשר</h2>
+          <ul class="mt-4 grid gap-2.5" role="list">
+            <li>
+              <a
+                href={phoneToTelHref(contact.mobileDisplay, contact.mobileHref)}
+                data-cms-tel="site:contact.mobileDisplay"
+                data-cms-text="site:contact.mobileDisplay"
+                class="hover:text-l-accent"
+                dir="ltr"
+              >
+                {contact.mobileDisplay}
+              </a>
+            </li>
+            <li data-landline-item hidden={!hasLandline || undefined}>
+              <a
+                href={phoneToTelHref(contact.landlineDisplay, contact.landlineHref)}
+                data-cms-tel="site:contact.landlineDisplay"
+                data-cms-text="site:contact.landlineDisplay"
+                class="hover:text-l-accent"
+                dir="ltr"
+              >
+                {contact.landlineDisplay}
+              </a>
+            </li>
+            <li>
+              <a
+                href={emailToMailtoHref(contact.email, contact.emailHref)}
+                data-cms-mailto="site:contact.email"
+                data-cms-text="site:contact.email"
+                class="hover:text-l-accent"
+              >
+                {contact.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={safeHref(contact.youtubeHref)}
+                data-cms-href="site:contact.youtubeHref"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 hover:text-l-accent"
+              >
+                <Icon name="youtube" class="size-4 text-[#c4302b]" />
+                ערוץ היוטיוב של טל
+              </a>
+            </li>
+            <li class="text-l-muted" data-cms-text="site:contact.location">{contact.location}</li>
+            <li><a href="/contact/" class="hover:text-l-accent">טופס יצירת קשר</a></li>
+            <li><a href="/about/" class="hover:text-l-accent">מי אני</a></li>
+          </ul>
+        </div>
+      </div>
+      <div
+        class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-l-ink/8 px-5 py-5 text-center text-sm text-l-muted max-lg:pb-24"
+      >
+        <p>
+          © {new Date().getFullYear()} <span data-cms-text="site:brand.name">{brand.name}</span> · <span data-cms-text="site:contact.location">{contact.location}</span> · האתר פועל על
+          <a
+            href="https://kitshn.com"
+            class="underline decoration-l-ink/20 underline-offset-4 hover:text-l-accent"
+            target="_blank"
+            rel="noopener"
+          >
+            kitshn
+          </a>
+        </p>
+        <span class="hidden text-l-ink/30 sm:inline" aria-hidden="true" data-cms-auth-separator hidden>·</span>
+        <span class="inline-flex items-center text-sm text-l-ink/85" data-cms-auth-slot></span>
+      </div>
+    </footer>
+
+    <TalProfile layout="mini" class="fixed inset-x-3 bottom-3 z-[58] justify-between lg:hidden" />
+
+    <script>
+      import "../scripts/cmsBoot";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,170 @@
+---
+/** Recommendation letters (#letters) and press articles & YouTube facades (#press), CMS-wired. */
+import Icon from "../components/Icon.astro";
+import YouTube from "./YouTube.astro";
+import { contact, press, recommendations } from "./shared";
+import { safeHref } from "../lib/content";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const sampleVideo = { id: "", label: "", ytTitle: "", thumbnail: "" };
+---
+
+<section id="letters" class:list={["border-y border-l-ink/8 bg-l-card py-20", className]} aria-labelledby="home-letters-heading">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">
+      <span data-letters-count>{recommendations.photos.length}</span> מכתבים
+    </p>
+    <h2 id="home-letters-heading" class="l-display mt-2 text-[2.6rem] leading-tight" data-cms-text="pages:recommendations.title">
+      {recommendations.title}
+    </h2>
+    <p class="mt-2 max-w-xl text-l-muted" data-cms-text="pages:recommendations.intro">
+      {recommendations.intro}
+    </p>
+  </div>
+  <ul
+    class="no-scrollbar mt-10 flex snap-x gap-5 overflow-x-auto v-strip pb-4"
+    role="list"
+    data-cms-gallery="pages:recommendations.photos"
+    data-gallery="letter"
+    data-no-tilt
+    data-group="home-letters"
+  >
+    {
+      recommendations.photos.map((letter, i) => (
+        <li class="w-44 shrink-0 snap-start sm:w-52">
+          <a
+            href={letter.src}
+            class="zoomable block overflow-hidden rounded-xl bg-l-surface p-2 ring-1 ring-l-ink/8"
+            data-lightbox-item
+            data-lightbox-group="home-letters"
+            data-caption={`מכתב המלצה ${i + 1}`}
+            data-serial={`${i + 1}`}
+          >
+            <img
+              src={letter.src}
+              width={letter.width ?? undefined}
+              height={letter.height ?? undefined}
+              alt={`מכתב המלצה ממטיילים, מס׳ ${i + 1}`}
+              loading="lazy"
+              decoding="async"
+              class="aspect-[3/4] w-full rounded-lg bg-white object-cover object-top"
+            />
+            <span class="mt-2 flex items-center justify-between px-1 text-sm text-l-muted">
+              <span>מכתב {i + 1}</span>
+              <Icon name="zoom-in" class="size-4 text-l-accent" />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+    <template data-tpl>
+      <li class="w-44 shrink-0 snap-start sm:w-52">
+        <a
+          href="data:,"
+          class="zoomable block overflow-hidden rounded-xl bg-l-surface p-2 ring-1 ring-l-ink/8"
+          data-lightbox-item
+          data-lightbox-group="home-letters"
+          data-slot="link"
+        >
+          <img
+            src="data:,"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="aspect-[3/4] w-full rounded-lg bg-white object-cover object-top"
+            data-slot="img"
+          />
+          <span class="mt-2 flex items-center justify-between px-1 text-sm text-l-muted">
+            <span data-slot="n"></span>
+            <Icon name="zoom-in" class="size-4 text-l-accent" />
+          </span>
+        </a>
+      </li>
+    </template>
+  </ul>
+</section>
+
+<section id="press" class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24" aria-labelledby="home-press-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold tracking-[0.25em] text-l-leaf">בתקשורת</p>
+      <h2 id="home-press-heading" class="l-display mt-2 text-[2.6rem] leading-tight" data-cms-text="pages:press.title">
+        {press.title}
+      </h2>
+    </div>
+    <a
+      href={safeHref(contact.youtubeHref)}
+      data-cms-href="site:contact.youtubeHref"
+      target="_blank"
+      rel="noopener"
+      class="inline-flex h-11 items-center gap-2 rounded-full border border-l-ink/15 bg-l-card px-5 font-semibold text-l-ink transition-colors hover:border-l-accent hover:text-l-accent"
+    >
+      <Icon name="youtube" class="size-5 text-[#c4302b]" />
+      לערוץ היוטיוב של טל
+    </a>
+  </div>
+  <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <ul
+      class="divide-y divide-l-ink/10 border-y border-l-ink/10"
+      role="list"
+      data-cms-list="pages:press.articles"
+      data-cms-renderer="articles"
+    >
+      {
+        press.articles.map((article) => (
+          <li>
+            <a href={safeHref(article.href)} target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5">
+              <span>
+                <span class="block text-xs font-semibold tracking-[0.2em] text-l-leaf">
+                  <span>{article.outlet}</span> · <span>{article.date || "פרופיל"}</span>
+                </span>
+                <span class="l-display mt-1 block text-[1.4rem] leading-snug group-hover:text-l-accent">{article.title}</span>
+              </span>
+              <Icon name="external" class="mt-1 size-5 shrink-0 text-l-muted group-hover:text-l-accent" />
+            </a>
+          </li>
+        ))
+      }
+      <template data-tpl>
+        <li>
+          <a href="/" target="_blank" rel="noopener" class="group flex items-start justify-between gap-4 py-5" data-slot="link">
+            <span>
+              <span class="block text-xs font-semibold tracking-[0.2em] text-l-leaf">
+                <span data-slot="outlet"></span> · <span data-slot="date"></span>
+              </span>
+              <span class="l-display mt-1 block text-[1.4rem] leading-snug group-hover:text-l-accent" data-slot="title"></span>
+            </span>
+            <Icon name="external" class="mt-1 size-5 shrink-0 text-l-muted group-hover:text-l-accent" />
+          </a>
+        </li>
+      </template>
+    </ul>
+    <ul
+      class="grid gap-5 sm:grid-cols-2 [&>li:first-child]:sm:col-span-2"
+      role="list"
+      data-cms-list="pages:press.videos"
+      data-cms-renderer="videos"
+    >
+      {
+        press.videos.map((video) => (
+          <li>
+            <YouTube video={video} class="rounded-2xl bg-l-surface" playClass="bg-white/90 text-l-accent" />
+            <p class="mt-2 font-semibold">{video.label}</p>
+            <p class="text-sm text-l-muted">{video.ytTitle}</p>
+          </li>
+        ))
+      }
+      <template data-tpl>
+        <li>
+          <YouTube video={sampleVideo} class="rounded-2xl bg-l-surface" playClass="bg-white/90 text-l-accent" />
+          <p class="mt-2 font-semibold" data-slot="label"></p>
+          <p class="text-sm text-l-muted" data-slot="title"></p>
+        </li>
+      </template>
+    </ul>
+  </div>
+</section>

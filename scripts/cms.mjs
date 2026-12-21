@@ -18,7 +18,7 @@ import { resolve } from "node:path";
 const DEFAULT_ORIGIN = "https://tal-raz.com";
 const FALLBACK_ORIGIN = "https://tal-raz.yarden-zamir.com";
 const CARD_ID = process.env.CMS_CARD_ID?.trim() || "app-tal-raz-com-1502387960-prod";
-const VALID_SECTIONS = new Set(["site", "pages", "tours", "jewelry"]);
+const VALID_SECTIONS = new Set(["site", "pages", "tours", "jewelry", "worlds"]);
 const DRAFT_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_ROW_BYTES = 240 * 1024;
 const TIMEOUT_MS = 15_000;

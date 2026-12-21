@@ -14,6 +14,7 @@ import {
   type Pages,
   type Site,
   type Tour,
+  type WorldsSection,
 } from "./content";
 
 export * from "./content";
@@ -29,6 +30,7 @@ interface LoadedContent {
   readonly pages: Pages;
   readonly tours: Tour[];
   readonly jewelry: Jewelry;
+  readonly worlds: WorldsSection;
   /**
    * The manifest pages may embed as `<meta name="kcms-built-manifest">`. Non-null only for a complete live build
    * without a draft; offline, fixture, partial and draft builds keep it null so the browser always hydrates.
@@ -71,7 +73,15 @@ function parseFixturePayload(raw: unknown, sourceLabel: string): LoadedContent {
 
   const manifestRevision = typeof obj.manifestRevision === "string" ? obj.manifestRevision : null;
   // Offline and fixture content may lag live SiteDO, so never let the browser skip hydration against it.
-  return { site: siteData, pages: pagesData, tours: toursData, jewelry: jewelryData, builtManifest: null, manifestRevision };
+  return {
+    site: siteData,
+    pages: pagesData,
+    tours: toursData,
+    jewelry: jewelryData,
+    worlds: merged.worlds ?? defaults.worlds,
+    builtManifest: null,
+    manifestRevision,
+  };
 }
 
 function hasRequiredSections(content: Record<string, unknown>): boolean {
@@ -135,6 +145,7 @@ async function loadBuildContent(): Promise<LoadedContent> {
         pages: content.pages,
         tours: asToursArray(content.tours),
         jewelry: content.jewelry,
+        worlds: content.worlds ?? defaults.worlds,
         builtManifest: res.complete ? res.builtManifest : null,
         manifestRevision: res.manifestRevision,
       };
@@ -167,6 +178,7 @@ export const site: Site = loaded.site;
 export const pages: Pages = loaded.pages;
 export const tours: Tour[] = loaded.tours;
 export const jewelry: Jewelry = loaded.jewelry;
+export const worldsSection: WorldsSection = loaded.worlds;
 
 export const sidebarTours = tours.filter((tour) => tour.inSidebar);
 export const natureTour: Tour | undefined = tours.find((tour) => tour.slug === NATURE_SLUG);
